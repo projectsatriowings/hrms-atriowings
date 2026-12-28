@@ -5,13 +5,17 @@
   },
   "name": "hrms-pro",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "build": "pnpm -r build",
-    "dev:api": "pnpm --filter @hrms/api dev",
-    "dev:web": "pnpm --filter @hrms/web dev",
+    "build": "npm run build --workspaces --if-present",
+    "dev:api": "npm run dev -w @hrms/api",
+    "dev:web": "npm run dev -w @hrms/web",
     "lint": "eslint \"apps/**/*.ts\" \"apps/**/*.tsx\" \"packages/**/*.ts\"",
-    "test": "pnpm --filter @hrms/api test",
-    "typecheck": "pnpm -r typecheck"
+    "test": "npm test -w @hrms/api",
+    "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "version": "0.1.0",
   "devDependencies": {

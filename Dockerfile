@@ -15,25 +15,23 @@
 # NEXT_PUBLIC_API_URL=https://attenza.example.com/api/v1.
 
 FROM node:20-alpine AS deps
-RUN corepack enable && corepack prepare pnpm@10 --activate
 WORKDIR /app
-COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
-RUN pnpm install --frozen-lockfile
+RUN npm ci
 
 FROM deps AS build
 # Build-time only: inlined into the web bundle by Next.js (see header).
 ARG NEXT_PUBLIC_API_URL=/api/v1
 COPY . .
-RUN pnpm --filter @hrms/shared build \
- && pnpm --filter @hrms/api exec prisma generate \
- && pnpm --filter @hrms/api build \
- && pnpm --filter @hrms/web build
+RUN npm run build -w @hrms/shared \
+ && npm exec -w @hrms/api -- prisma generate \
+ && npm run build -w @hrms/api \
+ && npm run build -w @hrms/web
 
 FROM node:20-alpine AS runtime
-RUN corepack enable && corepack prepare pnpm@10 --activate
 ENV NODE_ENV=production
 WORKDIR /app
 # Non-root runtime: node:20-alpine ships a built-in `node` user (uid 1000).
@@ -44,7 +42,7 @@ WORKDIR /app
 # writable-path setup is needed. If a future feature writes uploads or
 # logs to disk, add an explicit chown'ed directory for it here.
 COPY --chown=node:node --from=build /app/node_modules ./node_modules
-COPY --chown=node:node --from=build /app/package.json /app/pnpm-workspace.yaml ./
+COPY --chown=node:node --from=build /app/package.json ./
 COPY --chown=node:node --from=build /app/packages ./packages
 COPY --chown=node:node --from=build /app/apps/api/dist ./apps/api/dist
 COPY --chown=node:node --from=build /app/apps/api/prisma ./apps/api/prisma

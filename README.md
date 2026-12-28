@@ -1,6 +1,6 @@
 # Attenza — HRMS for Atriowings Technologies
 
-Premium, user-friendly HRMS web app — **Next.js 14 + NestJS 11 + PostgreSQL 18 + Prisma 6**, in a pnpm monorepo.
+Premium, user-friendly HRMS web app — **Next.js 14 + NestJS 11 + PostgreSQL 18 + Prisma 6**, in an npm workspaces monorepo.
 
 **Modules:** employees (directory, profiles, 6-step Excel/CSV import wizard), attendance (employee check-in/out, HR daily/monthly views, corrections), leave (apply, balances ledger, approvals inbox, team calendar), India payroll (PF/ESI/PT/TDS engine, guided compute → review → approve → finalize), customer GST billing (invoices, payments, PDFs), reports, dashboard, and administration (departments, holidays, leave types, users, audit log).
 
@@ -8,27 +8,27 @@ Premium, user-friendly HRMS web app — **Next.js 14 + NestJS 11 + PostgreSQL 18
 
 ## Quick start (local)
 
-Prerequisites: Node ≥ 20, pnpm, and a PostgreSQL server. The `recover-local.sh` script below assumes the
+Prerequisites: Node ≥ 20, npm, and a PostgreSQL server. The `recover-local.sh` script below assumes the
 sandbox layout (PostgreSQL binaries at `~/pgbin`, port `5433`); adapt paths for your machine.
 
 ```bash
 # 1. Install dependencies
-pnpm install
+npm install
 
 # 2. Configure the API
 cp apps/api/.env.example apps/api/.env
 # edit DATABASE_URL to point at your PostgreSQL, plus JWT secrets
 
 # 3. Migrate + seed demo data
-pnpm --filter @hrms/api exec prisma migrate deploy
-pnpm --filter @hrms/api seed
+npm exec -w @hrms/api -- prisma migrate deploy
+npm run seed -w @hrms/api
 
 # 4. Build everything
-pnpm build
+npm run build
 
 # 5. Run (two terminals)
-pnpm --filter @hrms/api start     # API on http://localhost:4000
-pnpm --filter @hrms/web start     # Web on http://localhost:3000
+npm run start -w @hrms/api     # API on http://localhost:4000
+npm run start -w @hrms/web     # Web on http://localhost:3000
 ```
 
 **One-command recovery** (rebuilds the local DB from scratch and boots both servers):
