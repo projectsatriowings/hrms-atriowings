@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +9,7 @@ import { apiGet, apiPost, ApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { daysBetween, formatDate, todayInTZ } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { LeaveTabs } from "@/components/leave/LeaveTabs";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -54,8 +55,6 @@ export default function ApplyLeavePage() {
   const [balances, setBalances] = useState<BalanceRow[]>([]);
   const [overlapInfo, setOverlapInfo] = useState<Overlap[] | null>(null);
 
-  const year = useMemo(() => todayInTZ().slice(0, 4), []);
-
   const {
     register,
     handleSubmit,
@@ -74,22 +73,28 @@ export default function ApplyLeavePage() {
   const fromDate = watch("fromDate");
   const toDate = watch("toDate");
   const dayCount = fromDate && toDate ? daysBetween(fromDate, toDate) : 0;
+  const year = fromDate && /^\d{4}/.test(fromDate) ? fromDate.slice(0, 4) : todayInTZ().slice(0, 4);
 
   useEffect(() => {
+    let active = true;
     (async () => {
       try {
         const [types, bal] = await Promise.all([
           apiGet<LeaveType[]>("/leave/types"),
           apiGet<BalanceRow[]>("/leave/balances/me", { year }),
         ]);
+        if (!active) return;
         setLeaveTypes(types.filter((t) => t.isActive));
         setBalances(bal);
       } catch (e) {
-        toast(e instanceof ApiError ? e.message : "Failed to load leave data", "error");
+        if (active) toast(e instanceof ApiError ? e.message : "Failed to load leave data", "error");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     })();
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year]);
 
@@ -120,6 +125,7 @@ export default function ApplyLeavePage() {
   return (
     <div>
       <PageHeader title="Apply for leave" description="Request time off — HR will review your request." backHref="/leave/my" />
+      <LeaveTabs active="apply" className="mb-5" />
 
       <Card className="max-w-2xl p-5 sm:p-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">

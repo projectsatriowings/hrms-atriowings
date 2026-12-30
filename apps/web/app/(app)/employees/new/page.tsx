@@ -39,6 +39,7 @@ import {
   AddressFields,
   BankDetailsFields,
   EMPLOYMENT_TYPES,
+  StatutoryFields,
   useEmployeeLookups,
   cleanEmployeePayload,
 } from "../employee-form";
@@ -77,6 +78,10 @@ const FIELD_STEP: Record<string, number> = {
   designationId: 1,
   managerId: 1,
   employmentType: 1,
+  pfApplicable: 1,
+  esiApplicable: 1,
+  tdsApplicable: 1,
+  tdsDeductedYtd: 1,
   address: 2,
   bankDetails: 3,
   emergencyContact: 0,
@@ -156,6 +161,10 @@ export default function NewEmployeePage() {
     resolver: zodResolver(createEmployeeSchema),
     defaultValues: {
       employmentType: "full_time",
+      pfApplicable: null,
+      esiApplicable: null,
+      tdsApplicable: null,
+      tdsDeductedYtd: 0,
       phone: "",
       joiningDate: todayInTZ(tz),
       address: {
@@ -495,6 +504,11 @@ export default function NewEmployeePage() {
                     ))}
                   </Select>
                 </FormField>
+                <StatutoryFields
+                  register={register}
+                  errors={errors}
+                  statutoryDefaults={lookups.statutoryDefaults}
+                />
               </div>
             )}
 
@@ -551,6 +565,46 @@ export default function NewEmployeePage() {
                   <ReviewItem
                     label="Employment type"
                     value={review.employmentType ? prettify(review.employmentType) : "—"}
+                  />
+                  <ReviewItem
+                    label="PF applicable"
+                    value={
+                      review.pfApplicable === null || review.pfApplicable === undefined
+                        ? lookups.statutoryDefaults
+                          ? `Company default (${lookups.statutoryDefaults.pfApplicable ? "Yes" : "No"})`
+                          : "Company default"
+                        : review.pfApplicable
+                          ? "Yes"
+                          : "No"
+                    }
+                  />
+                  <ReviewItem
+                    label="ESI applicable"
+                    value={
+                      review.esiApplicable === null || review.esiApplicable === undefined
+                        ? lookups.statutoryDefaults
+                          ? `Company default (${lookups.statutoryDefaults.esiApplicable ? "Yes" : "No"})`
+                          : "Company default"
+                        : review.esiApplicable
+                          ? "Yes"
+                          : "No"
+                    }
+                  />
+                  <ReviewItem
+                    label="TDS applicable"
+                    value={
+                      review.tdsApplicable === null || review.tdsApplicable === undefined
+                        ? lookups.statutoryDefaults
+                          ? `Company default (${lookups.statutoryDefaults.tdsApplicable ? "Yes" : "No"})`
+                          : "Company default"
+                        : review.tdsApplicable
+                          ? "Yes"
+                          : "No"
+                    }
+                  />
+                  <ReviewItem
+                    label="TDS deducted this FY"
+                    value={`₹${Number(review.tdsDeductedYtd ?? 0).toLocaleString("en-IN")}`}
                   />
                 </ReviewSection>
                 <ReviewSection title="Address" stepIndex={2} onEdit={setStep}>

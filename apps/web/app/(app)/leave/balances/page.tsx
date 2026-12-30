@@ -10,6 +10,7 @@ import { useAuth } from "@/context/AuthContext";
 import { formatDateTime, todayInTZ } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { LeaveTabs } from "@/components/leave/LeaveTabs";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Select } from "@/components/ui/Select";
@@ -129,6 +130,7 @@ export default function LeaveBalancesPage() {
           )
         }
       />
+      <LeaveTabs active="balances" className="mb-5" />
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="w-36">

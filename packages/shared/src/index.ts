@@ -110,6 +110,7 @@ export const createEmployeeSchema = z.object({
   /** Statutory overrides (null = company default) + TDS deducted YTD (HR-editable). */
   pfApplicable: z.boolean().nullable().optional(),
   esiApplicable: z.boolean().nullable().optional(),
+  tdsApplicable: z.boolean().nullable().optional(),
   tdsDeductedYtd: z.number().nonnegative().max(999_999_999).optional(),
   emergencyContact: z
     .object({
@@ -371,10 +372,10 @@ export const DEFAULT_STATUTORY_SETTINGS: StatutorySettings = {
 
 /** Resolve the statutory config compute() must use: company defaults,
  *  overridden per employee where the employee flag is non-null (null =
- *  "use company default"). pt/tds have no per-employee override. */
+ *  "use company default"). pt has no per-employee override. */
 export function resolveStatutory(
   companySettings: unknown,
-  employee: { pfApplicable?: boolean | null; esiApplicable?: boolean | null },
+  employee: { pfApplicable?: boolean | null; esiApplicable?: boolean | null; tdsApplicable?: boolean | null },
 ): { pf: boolean; esi: boolean; pt: boolean; tds: boolean; ptState: string } {
   const raw = (companySettings && typeof companySettings === "object"
     ? (companySettings as Record<string, unknown>).statutory : undefined) as
@@ -385,7 +386,7 @@ export function resolveStatutory(
     pf: employee.pfApplicable ?? s.pfApplicable,
     esi: employee.esiApplicable ?? s.esiApplicable,
     pt: s.ptApplicable,
-    tds: s.tdsApplicable,
+    tds: employee.tdsApplicable ?? s.tdsApplicable,
     ptState: s.ptState,
   };
 }
@@ -396,6 +397,7 @@ export function resolveStatutory(
 export const employeeStatutorySchema = z.object({
   pfApplicable: z.boolean().nullable().optional(),
   esiApplicable: z.boolean().nullable().optional(),
+  tdsApplicable: z.boolean().nullable().optional(),
   tdsDeductedYtd: z.number().nonnegative().max(999_999_999).optional(),
 });
 export type EmployeeStatutoryInput = z.infer<typeof employeeStatutorySchema>;

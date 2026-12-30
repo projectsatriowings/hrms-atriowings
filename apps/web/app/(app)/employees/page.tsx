@@ -33,6 +33,7 @@ export interface EmployeeListItem {
   dateOfExit?: string | null;
   pfApplicable?: boolean | null;
   esiApplicable?: boolean | null;
+  tdsApplicable?: boolean | null;
   tdsDeductedYtd?: number | null;
 }
 

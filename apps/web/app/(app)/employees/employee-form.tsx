@@ -22,10 +22,17 @@ export interface DesignationOpt {
   level?: number | null;
 }
 
+export interface StatutoryDefaults {
+  pfApplicable: boolean;
+  esiApplicable: boolean;
+  tdsApplicable: boolean;
+}
+
 export interface EmployeeLookups {
   departments: DepartmentOpt[];
   designations: DesignationOpt[];
   managers: EmployeeListItem[];
+  statutoryDefaults?: StatutoryDefaults;
   loading: boolean;
 }
 
@@ -175,35 +182,11 @@ export function EmployeeFormFields({
               ))}
             </Select>
           </FormField>
-          <FormField
-            label="PF applicable"
-            error={(errors as unknown as Record<string, { message?: string }>).pfApplicable?.message}
-            hint="Company default unless overridden"
-          >
-            <Select {...register("pfApplicable", { setValueAs: (v) => (v === "" ? null : v === "true") })}>
-              <option value="">Company default</option>
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </Select>
-          </FormField>
-          <FormField
-            label="ESI applicable"
-            error={(errors as unknown as Record<string, { message?: string }>).esiApplicable?.message}
-            hint="Company default unless overridden"
-          >
-            <Select {...register("esiApplicable", { setValueAs: (v) => (v === "" ? null : v === "true") })}>
-              <option value="">Company default</option>
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </Select>
-          </FormField>
-          <FormField
-            label="TDS deducted this FY (₹)"
-            error={(errors as unknown as Record<string, { message?: string }>).tdsDeductedYtd?.message}
-            hint="Already deducted this financial year; netted off at payroll compute"
-          >
-            <Input type="number" step="0.01" min="0" {...register("tdsDeductedYtd", { setValueAs: (v) => (v === "" || v == null ? undefined : Number(v)) })} placeholder="0" />
-          </FormField>
+          <StatutoryFields
+            register={register}
+            errors={errors}
+            statutoryDefaults={lookups.statutoryDefaults}
+          />
         </div>
       </Card>
 
@@ -227,34 +210,119 @@ export function EmployeeFormFields({
   );
 }
 
-/** Fetch departments / designations / managers for the employee forms. */
+/** Per-employee statutory override and FY TDS fields, shared by new & edit forms. */
+export function StatutoryFields({
+  register,
+  errors,
+  statutoryDefaults,
+}: {
+  register: UseFormRegister<CreateEmployeeInput>;
+  errors: FieldErrors<CreateEmployeeInput>;
+  statutoryDefaults?: StatutoryDefaults;
+}) {
+  const recErrors = errors as unknown as Record<string, { message?: string }>;
+  const pfDefaultLabel = statutoryDefaults
+    ? `Company default (${statutoryDefaults.pfApplicable ? "Yes" : "No"})`
+    : "Company default";
+  const esiDefaultLabel = statutoryDefaults
+    ? `Company default (${statutoryDefaults.esiApplicable ? "Yes" : "No"})`
+    : "Company default";
+  const tdsDefaultLabel = statutoryDefaults
+    ? `Company default (${statutoryDefaults.tdsApplicable ? "Yes" : "No"})`
+    : "Company default";
+
+  return (
+    <>
+      <FormField
+        label="PF applicable"
+        error={recErrors.pfApplicable?.message}
+        hint="Company default unless overridden"
+      >
+        <Select {...register("pfApplicable", { setValueAs: (v) => (v === "" ? null : v === "true") })}>
+          <option value="">{pfDefaultLabel}</option>
+          <option value="true">Yes</option>
+          <option value="false">No</option>
+        </Select>
+      </FormField>
+      <FormField
+        label="ESI applicable"
+        error={recErrors.esiApplicable?.message}
+        hint="Company default unless overridden"
+      >
+        <Select {...register("esiApplicable", { setValueAs: (v) => (v === "" ? null : v === "true") })}>
+          <option value="">{esiDefaultLabel}</option>
+          <option value="true">Yes</option>
+          <option value="false">No</option>
+        </Select>
+      </FormField>
+      <FormField
+        label="TDS applicable"
+        error={recErrors.tdsApplicable?.message}
+        hint="Company default unless overridden"
+      >
+        <Select {...register("tdsApplicable", { setValueAs: (v) => (v === "" ? null : v === "true") })}>
+          <option value="">{tdsDefaultLabel}</option>
+          <option value="true">Yes</option>
+          <option value="false">No</option>
+        </Select>
+      </FormField>
+      <FormField
+        label="TDS deducted this FY (₹)"
+        error={recErrors.tdsDeductedYtd?.message}
+        hint="Already deducted this financial year; netted off at payroll compute"
+      >
+        <Input
+          type="number"
+          step="0.01"
+          min="0"
+          {...register("tdsDeductedYtd", {
+            setValueAs: (v) => (v === "" || v == null || Number.isNaN(Number(v)) ? undefined : Number(v)),
+          })}
+          placeholder="0"
+        />
+      </FormField>
+    </>
+  );
+}
+
+/** Fetch departments / designations / managers / statutory defaults for employee forms. */
 export function useEmployeeLookups(excludeId?: string): EmployeeLookups {
   const [departments, setDepartments] = useState<DepartmentOpt[]>([]);
   const [designations, setDesignations] = useState<DesignationOpt[]>([]);
   const [managers, setManagers] = useState<EmployeeListItem[]>([]);
+  const [statutoryDefaults, setStatutoryDefaults] = useState<StatutoryDefaults | undefined>(undefined);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
       try {
-        const [depts, desigs, emps] = await Promise.all([
+        const [depts, desigs, emps, settings] = await Promise.all([
           apiGet<DepartmentOpt[]>("/admin/departments").catch(() => [] as DepartmentOpt[]),
           apiGet<DesignationOpt[]>("/admin/designations").catch(() => [] as DesignationOpt[]),
           apiGet<{ data: EmployeeListItem[] }>("/employees", {
             pageSize: 100,
             status: "active",
           }).catch(() => ({ data: [] as EmployeeListItem[] })),
+          apiGet<{ statutory?: { pfApplicable?: boolean; esiApplicable?: boolean; tdsApplicable?: boolean }; settings?: { statutory?: { pfApplicable?: boolean; esiApplicable?: boolean; tdsApplicable?: boolean } } }>("/admin/company/settings").catch(() => null),
         ]);
         setDepartments(depts);
         setDesignations(desigs);
         setManagers(emps.data.filter((e) => e.id !== excludeId));
+        const s = settings?.statutory ?? settings?.settings?.statutory;
+        if (s) {
+          setStatutoryDefaults({
+            pfApplicable: s.pfApplicable ?? true,
+            esiApplicable: s.esiApplicable ?? true,
+            tdsApplicable: s.tdsApplicable ?? true,
+          });
+        }
       } finally {
         setLoading(false);
       }
     })();
   }, [excludeId]);
 
-  return { departments, designations, managers, loading };
+  return { departments, designations, managers, statutoryDefaults, loading };
 }
 
 /** Keep only non-empty trimmed string entries of an optional nested object. */

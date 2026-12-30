@@ -6,6 +6,7 @@ import { Plus, CalendarX } from "lucide-react";
 import { apiGet, apiPost, ApiError } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { LeaveTabs } from "@/components/leave/LeaveTabs";
 import { Button } from "@/components/ui/Button";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { Table } from "@/components/ui/Table";
@@ -175,6 +176,7 @@ export default function MyLeaveRequestsPage() {
           </Link>
         }
       />
+      <LeaveTabs active="my" className="mb-5" />
 
       <FilterPills options={STATUS_OPTIONS} value={status} onChange={onFilterChange} className="mb-4" />
 

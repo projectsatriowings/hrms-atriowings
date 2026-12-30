@@ -72,6 +72,7 @@ export default function EditEmployeePage({ params }: { params: { id: string } })
           employmentType: e.employmentType ?? "full_time",
           pfApplicable: e.pfApplicable ?? null,
           esiApplicable: e.esiApplicable ?? null,
+          tdsApplicable: e.tdsApplicable ?? null,
           tdsDeductedYtd: e.tdsDeductedYtd != null ? Number(e.tdsDeductedYtd) : undefined,
           emergencyContact: {
             name: e.emergencyContact?.name ?? "",

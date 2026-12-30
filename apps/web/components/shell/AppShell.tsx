@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useRequireAuth } from "@/context/AuthContext";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
@@ -33,18 +33,18 @@ function ShellLoading() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const user = useRequireAuth();
-  const pathname = usePathname();
-  const router = useRouter();
+  const rawPathname = usePathname();
+  const pathname = rawPathname.replace(/\/+$/, "") || "/";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const allowed = user ? canAccessPath(user.role, pathname, user.employeeId) : true;
 
   useEffect(() => {
-    if (user && !allowed) {
-      router.replace("/dashboard");
+    if (user && !allowed && typeof window !== "undefined") {
+      window.location.replace("/dashboard");
     }
-  }, [user, allowed, router]);
+  }, [user, allowed]);
 
   if (!user || !allowed) return <ShellLoading />;
 

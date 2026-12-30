@@ -5,6 +5,7 @@ import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 import { apiGet, apiPost, ApiError } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { LeaveTabs } from "@/components/leave/LeaveTabs";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Avatar } from "@/components/ui/Avatar";
@@ -54,7 +55,7 @@ function WfhApprovals() {
   const fetchPending = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiGet<PendingWfh[]>("/attendance/wfh-requests/team");
+      const res = await apiGet<PendingWfh[]>("/attendance/wfh-requests/team", { status: "pending" });
       setRows(Array.isArray(res) ? res : []);
     } catch (e) {
       toast(e instanceof ApiError ? e.message : "Failed to load WFH requests", "error");
@@ -87,6 +88,10 @@ function WfhApprovals() {
       fetchPending();
     } catch (e) {
       toast(e instanceof ApiError ? e.message : "Failed to record decision", "error");
+      if (e instanceof ApiError && e.status === 409) {
+        setDeciding(null);
+        fetchPending();
+      }
     } finally {
       setDecidingBusy(false);
     }
@@ -261,6 +266,10 @@ export default function LeaveApprovalsPage() {
       fetchPending(page);
     } catch (e) {
       toast(e instanceof ApiError ? e.message : "Failed to record decision", "error");
+      if (e instanceof ApiError && e.status === 409) {
+        setDeciding(null);
+        fetchPending(page);
+      }
     } finally {
       setDecidingBusy(false);
     }
@@ -344,6 +353,7 @@ export default function LeaveApprovalsPage() {
         title="Approvals inbox"
         description="Review and decide on pending leave and work-from-home requests from your team."
       />
+      <LeaveTabs active="approvals" className="mb-5" />
 
       {loading ? (
         <PageSkeleton />

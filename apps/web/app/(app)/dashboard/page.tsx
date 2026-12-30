@@ -55,6 +55,15 @@ interface DashboardData {
     weeklyOff: boolean;
     leaveBalance: number;
     pendingLeaves: number;
+    notifications?: Array<{
+      id: string;
+      kind: "wfh" | "leave" | "payslip";
+      title: string;
+      detail?: string;
+      status: string;
+      link: string;
+      at: string;
+    }>;
   };
 }
 
@@ -406,6 +415,40 @@ export default function DashboardPage() {
           </Card>
         </div>
       </div>
+
+      {/* Personal notifications (employee only) */}
+      {!canApprove && (
+        <Card className="p-5">
+          <h2 className="mb-4 text-base font-bold tracking-tight text-ink">My notifications</h2>
+          {(data.my?.notifications ?? []).length === 0 ? (
+            <EmptyState
+              icon={Inbox}
+              title="No notifications yet"
+              description="Your leave, work-from-home, and payslip updates will appear here."
+            />
+          ) : (
+            <ul className="divide-y divide-line">
+              {(data.my?.notifications ?? []).map((n) => (
+                <li key={n.id}>
+                  <Link
+                    href={n.link}
+                    className="flex items-center justify-between gap-4 rounded-lg px-2 py-3 text-sm transition-colors hover:bg-soft"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-inksoft">{n.title}</p>
+                      {n.detail && <p className="mt-0.5 truncate text-xs text-muted">“{n.detail}”</p>}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3">
+                      <StatusBadge status={n.status} />
+                      <span className="hidden text-xs text-muted sm:inline">{formatDateTime(n.at, tz)}</span>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
 
       {/* Recent activity (hr/md only) */}
       {canApprove && (

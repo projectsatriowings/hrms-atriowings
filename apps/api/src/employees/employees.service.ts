@@ -13,7 +13,7 @@ import { randomBytes } from "crypto";
 const employeeSelect = {
   id: true, employeeCode: true, fullName: true, workEmail: true, phone: true,
   joiningDate: true, employmentStatus: true, employmentType: true, dateOfExit: true,
-  pfApplicable: true, esiApplicable: true, tdsDeductedYtd: true,
+  pfApplicable: true, esiApplicable: true, tdsApplicable: true, tdsDeductedYtd: true,
   address: true,
   department: { select: { id: true, name: true } },
   designation: { select: { id: true, title: true } },
@@ -137,6 +137,7 @@ export class EmployeesService {
         employmentType: input.employmentType,
         pfApplicable: input.pfApplicable ?? undefined,
         esiApplicable: input.esiApplicable ?? undefined,
+        tdsApplicable: input.tdsApplicable ?? undefined,
         tdsDeductedYtd: input.tdsDeductedYtd ?? undefined,
         emergencyContact: input.emergencyContact ?? undefined,
         address: input.address ?? undefined,
@@ -291,6 +292,7 @@ export class EmployeesService {
     // Statutory overrides (null = company default) + TDS deducted YTD, HR-editable.
     if (input.pfApplicable !== undefined) data.pfApplicable = input.pfApplicable;
     if (input.esiApplicable !== undefined) data.esiApplicable = input.esiApplicable;
+    if (input.tdsApplicable !== undefined) data.tdsApplicable = input.tdsApplicable;
     if (input.tdsDeductedYtd !== undefined) data.tdsDeductedYtd = input.tdsDeductedYtd;
     if (input.address !== undefined) data.address = input.address;
     // Bank details are encrypted at rest (AES-256-GCM); never stored plaintext.

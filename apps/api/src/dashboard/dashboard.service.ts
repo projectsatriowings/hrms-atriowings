@@ -61,9 +61,18 @@ export class DashboardService {
       let myPendingLeaves = 0;
       let myLeaveBalance = 0;
       const myExceptions: DashboardException[] = [];
+      const myNotifications: Array<{
+        id: string;
+        kind: "wfh" | "leave" | "payslip";
+        title: string;
+        detail?: string;
+        status: string;
+        link: string;
+        at: Date;
+      }> = [];
 
       if (user.employeeId) {
-        const [todayRec, pendingCount, ledgerAgg, openPast] = await Promise.all([
+        const [todayRec, pendingCount, ledgerAgg, openPast, wfhRows, leaveRows, payslipRows] = await Promise.all([
           this.prisma.attendanceRecord.findFirst({
             where: { companyId, employeeId: user.employeeId, workDate: dateOnly(today) },
             select: { status: true, checkInAt: true, checkOutAt: true },
@@ -84,6 +93,24 @@ export class DashboardService {
               checkOutAt: null,
             },
           }),
+          this.prisma.wfhRequest.findMany({
+            where: { companyId, employeeId: user.employeeId },
+            orderBy: { createdAt: "desc" },
+            take: 5,
+            select: { id: true, date: true, status: true, reason: true, decidedAt: true, createdAt: true },
+          }),
+          this.prisma.leaveRequest.findMany({
+            where: { companyId, employeeId: user.employeeId },
+            include: { leaveType: { select: { name: true } } },
+            orderBy: { updatedAt: "desc" },
+            take: 5,
+          }),
+          this.prisma.payrollRecord.findMany({
+            where: { employeeId: user.employeeId, period: { companyId, status: "finalized" } },
+            select: { id: true, period: { select: { year: true, month: true, lockedAt: true, updatedAt: true } } },
+            orderBy: [{ period: { year: "desc" } }, { period: { month: "desc" } }],
+            take: 3,
+          }),
         ]);
         myToday = todayRec;
         myPendingLeaves = pendingCount;
@@ -96,6 +123,56 @@ export class DashboardService {
             link: "/attendance",
           });
         }
+
+        const fmtYmd = (d: Date) => d.toISOString().slice(0, 10);
+        for (const w of wfhRows) {
+          const dStr = fmtYmd(w.date);
+          myNotifications.push({
+            id: `wfh-${w.id}`,
+            kind: "wfh",
+            title:
+              w.status === "approved"
+                ? `Work from home approved (${dStr})`
+                : w.status === "rejected"
+                  ? `Work from home rejected (${dStr})`
+                  : `Work from home pending (${dStr})`,
+            detail: w.reason ?? undefined,
+            status: w.status,
+            link: "/attendance",
+            at: w.decidedAt ?? w.createdAt,
+          });
+        }
+        for (const l of leaveRows) {
+          const from = fmtYmd(l.fromDate);
+          const to = fmtYmd(l.toDate);
+          const range = from === to ? from : `${from} → ${to}`;
+          myNotifications.push({
+            id: `leave-${l.id}`,
+            kind: "leave",
+            title:
+              l.status === "approved"
+                ? `${l.leaveType.name} approved (${range})`
+                : l.status === "rejected"
+                  ? `${l.leaveType.name} rejected (${range})`
+                  : `${l.leaveType.name} pending (${range})`,
+            detail: l.reviewerComment ?? undefined,
+            status: l.status,
+            link: "/leave/my",
+            at: l.updatedAt,
+          });
+        }
+        for (const p of payslipRows) {
+          const ym = `${p.period.year}-${String(p.period.month).padStart(2, "0")}`;
+          myNotifications.push({
+            id: `payslip-${p.id}`,
+            kind: "payslip",
+            title: `Payslip ready (${ym})`,
+            status: "finalized",
+            link: "/payroll/payslips",
+            at: p.period.lockedAt ?? p.period.updatedAt,
+          });
+        }
+        myNotifications.sort((a, b) => b.at.getTime() - a.at.getTime());
       }
 
       return {
@@ -111,6 +188,7 @@ export class DashboardService {
           weeklyOff,
           leaveBalance: myLeaveBalance,
           pendingLeaves: myPendingLeaves,
+          notifications: myNotifications.slice(0, 8),
         },
         serverTime: new Date().toISOString(),
         timezone: tz,

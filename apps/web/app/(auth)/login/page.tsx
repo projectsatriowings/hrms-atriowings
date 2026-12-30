@@ -24,8 +24,21 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
+
+  const DEMO_ACCOUNTS = [
+    { role: "MD", email: "admin@atriowings.in" },
+    { role: "HR", email: "hr@atriowings.in" },
+    { role: "Employee", email: "thalha@gmail.com" },
+  ] as const;
+
+  const fillDemo = (email: string) => {
+    setServerError(null);
+    setValue("email", email, { shouldValidate: true });
+    setValue("password", "Admin@1234", { shouldValidate: true });
+  };
 
   useEffect(() => {
     if (!loading && user) router.replace("/dashboard");
@@ -101,6 +114,25 @@ export default function LoginPage() {
               </Link>
             </p>
           </form>
+
+          <div className="mt-6 border-t border-line pt-4">
+            <p className="mb-2.5 text-center text-xs font-medium text-muted">
+              Demo credentials (password: <span className="font-mono text-inksoft">Admin@1234</span>)
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.email}
+                  type="button"
+                  onClick={() => fillDemo(acc.email)}
+                  className="rounded-lg border border-line bg-soft/60 px-2.5 py-2 text-left transition-colors hover:border-accent/40 hover:bg-accent-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <span className="block text-xs font-semibold text-ink">{acc.role}</span>
+                  <span className="block truncate text-[11px] text-muted">{acc.email}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </Card>
 
         <p className="mt-6 text-center text-xs text-faint">
