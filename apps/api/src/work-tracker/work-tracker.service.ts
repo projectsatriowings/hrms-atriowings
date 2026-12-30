@@ -12,8 +12,11 @@ import {
   type ClassifyIdleInput,
   type CollectorUsageBatchInput,
   type CompleteWorkTaskInput,
+  type CreateOvertimeRequestInput,
   type CreateWorkActivityInput,
   type CreateWorkTaskInput,
+  type DecideOvertimeInput,
+  type ListOvertimeQuery,
   type ListWorkTasksQuery,
   type MonitoringPolicyInput,
   type RegisterDeviceInput,
@@ -26,6 +29,7 @@ import {
   type WorkSessionHistoryQuery,
   type WorkSessionStartInput,
   type WorkSessionStopInput,
+  type WorkTrackerReportsQuery,
 } from "@hrms/shared";
 
 export interface TimelineEvent {
@@ -1298,5 +1302,370 @@ export class WorkTrackerService {
     });
 
     return { stored, redacted };
+  }
+
+  // ── Phase 6: Overtime & Management Reports ────────────────────────
+
+  async createOvertimeRequest(user: RequestUser, dto: CreateOvertimeRequestInput) {
+    const company = await this.companyOf(user.companyId);
+    const employee = await this.employeeOf(user);
+    const start = new Date(dto.startedAt);
+    const end = new Date(dto.endedAt);
+    if (end <= start) {
+      throw new BadRequestException({ code: "invalid_time_range", message: "End time must be after start time" });
+    }
+    const workDate = dateOnly(dto.workDate ?? todayInTz(company.timezone));
+    const durationMinutes = minutesBetween(start, end);
+
+    const created = await this.prisma.overtimeRequest.create({
+      data: {
+        companyId: company.id,
+        employeeId: employee.id,
+        workDate,
+        startedAt: start,
+        endedAt: end,
+        durationMinutes,
+        type: dto.type,
+        reason: dto.reason,
+        taskId: dto.taskId,
+        customerId: dto.customerId,
+        projectName: dto.projectName,
+        status: "pending",
+        payableApproved: false,
+      },
+    });
+    await this.audit.log({
+      companyId: company.id,
+      actorId: user.userId,
+      action: "work_tracker.overtime_requested",
+      entityType: "OvertimeRequest",
+      entityId: created.id,
+      after: { durationMinutes, type: dto.type },
+    });
+    return created;
+  }
+
+  async listOvertimeRequests(user: RequestUser, query: ListOvertimeQuery) {
+    const { skip, take, page, pageSize } = pageParams(query.page, query.pageSize);
+    const isAdmin = user.role === "hr" || user.role === "md";
+
+    const where: Record<string, unknown> = {
+      companyId: user.companyId,
+      ...(query.status ? { status: query.status } : {}),
+    };
+
+    if (isAdmin) {
+      if (query.employeeId) where.employeeId = query.employeeId;
+    } else {
+      if (!user.employeeId) return pageResult([], 0, page, pageSize);
+      where.OR = [
+        { employeeId: user.employeeId },
+        { employee: { managerId: user.employeeId } },
+        { employee: { department: { headEmployeeId: user.employeeId } } },
+      ];
+    }
+
+    const [rows, total] = await Promise.all([
+      this.prisma.overtimeRequest.findMany({
+        where,
+        orderBy: [{ createdAt: "desc" }],
+        skip,
+        take,
+        include: {
+          employee: { select: { id: true, fullName: true, employeeCode: true } },
+        },
+      }),
+      this.prisma.overtimeRequest.count({ where }),
+    ]);
+
+    return pageResult(
+      rows.map((r) => ({ ...r, workDate: ymdOf(r.workDate) })),
+      total,
+      page,
+      pageSize,
+    );
+  }
+
+  async decideOvertimeRequest(user: RequestUser, id: string, dto: DecideOvertimeInput) {
+    const req = await this.prisma.overtimeRequest.findFirst({
+      where: { id, companyId: user.companyId },
+    });
+    if (!req) throw new NotFoundException({ code: "not_found", message: "Overtime request not found" });
+
+    const allowed = await this.canManageEmployee(user, req.employeeId);
+    if (!allowed) {
+      throw new ForbiddenException({ code: "forbidden", message: "Only HR, MD, or the employee's manager can decide overtime" });
+    }
+    if (req.status !== "pending") {
+      throw new ConflictException({ code: "already_decided", message: "Overtime request has already been decided" });
+    }
+
+    const payableApproved = dto.decision === "approved" ? Boolean(dto.payableApproved) : false;
+    const updated = await this.prisma.overtimeRequest.update({
+      where: { id: req.id },
+      data: {
+        status: dto.decision,
+        payableApproved,
+        decidedById: user.employeeId ?? user.userId,
+        decidedAt: new Date(),
+        decisionNote: dto.decisionNote,
+      },
+    });
+    await this.audit.log({
+      companyId: user.companyId,
+      actorId: user.userId,
+      action: `work_tracker.overtime_${dto.decision}`,
+      entityType: "OvertimeRequest",
+      entityId: req.id,
+      after: { status: dto.decision, payableApproved },
+    });
+    return updated;
+  }
+
+  async managementReport(user: RequestUser, query: WorkTrackerReportsQuery) {
+    const company = await this.companyOf(user.companyId);
+    const policy = await this.getOrCreatePolicy(company.id, company.timezone);
+    const tz = policy.timezone || company.timezone || "Asia/Kolkata";
+    const dateStr = query.date ?? todayInTz(tz);
+    const workDate = dateOnly(dateStr);
+
+    const isAdmin = user.role === "hr" || user.role === "md";
+    const empWhere: Record<string, unknown> = {
+      companyId: company.id,
+      employmentStatus: "active",
+      ...(query.departmentId ? { departmentId: query.departmentId } : {}),
+      ...(query.employeeId ? { id: query.employeeId } : {}),
+    };
+    if (!isAdmin) {
+      if (!user.employeeId) {
+        throw new ForbiddenException({ code: "forbidden", message: "Management access required" });
+      }
+      empWhere.OR = [
+        { managerId: user.employeeId },
+        { department: { headEmployeeId: user.employeeId } },
+      ];
+    }
+
+    const employees = await this.prisma.employee.findMany({
+      where: empWhere,
+      select: {
+        id: true,
+        fullName: true,
+        employeeCode: true,
+        department: { select: { id: true, name: true } },
+        designation: { select: { title: true } },
+      },
+      orderBy: { fullName: "asc" },
+    });
+
+    const empIds = employees.map((e) => e.id);
+    if (empIds.length === 0) {
+      return {
+        date: dateStr,
+        timezone: tz,
+        summary: {
+          checkedInCount: 0,
+          activeSessionsCount: 0,
+          stoppedSessionsCount: 0,
+          totalActiveMinutes: 0,
+          totalIdleMinutes: 0,
+          totalBreakMinutes: 0,
+          manualActivitiesCount: 0,
+          fieldVisitsCount: 0,
+          pendingOvertimeCount: 0,
+        },
+        employees: [],
+        departments: [],
+        appUsageSummary: [],
+      };
+    }
+
+    const [attendances, sessions, activities, visits, pendingOvertime, appUsages] = await Promise.all([
+      this.prisma.attendanceRecord.findMany({
+        where: { companyId: company.id, employeeId: { in: empIds }, workDate },
+      }),
+      this.prisma.workSession.findMany({
+        where: { companyId: company.id, employeeId: { in: empIds }, workDate },
+      }),
+      this.prisma.workActivity.findMany({
+        where: {
+          companyId: company.id,
+          employeeId: { in: empIds },
+          session: { workDate },
+          ...(query.category ? { category: query.category } : {}),
+        },
+      }),
+      this.prisma.fieldVisit.findMany({
+        where: { companyId: company.id, employeeId: { in: empIds }, visitDate: workDate },
+      }),
+      this.prisma.overtimeRequest.count({
+        where: { companyId: company.id, employeeId: { in: empIds }, status: "pending" },
+      }),
+      this.prisma.applicationUsage.findMany({
+        where: {
+          companyId: company.id,
+          employeeId: { in: empIds },
+          classification: "work",
+          session: { workDate },
+        },
+      }),
+    ]);
+
+    const attByEmp = new Map<string, (typeof attendances)[number]>(attendances.map((a) => [a.employeeId, a]));
+    const sessByEmp = new Map<string, (typeof sessions)[number]>(sessions.map((s) => [s.employeeId, s]));
+
+    const employeeRows = employees.map((emp) => {
+      const att = attByEmp.get(emp.id);
+      const sess = sessByEmp.get(emp.id);
+      const empActs = activities.filter((a) => a.employeeId === emp.id);
+      const empVisits = visits.filter((v) => v.employeeId === emp.id);
+      const empApps = appUsages.filter((u) => u.employeeId === emp.id);
+
+      return {
+        employeeId: emp.id,
+        employeeCode: emp.employeeCode,
+        fullName: emp.fullName,
+        department: emp.department?.name ?? "Unassigned",
+        designation: emp.designation?.title ?? "—",
+        checkedIn: Boolean(att?.checkInAt),
+        checkInAt: att?.checkInAt ?? null,
+        checkOutAt: att?.checkOutAt ?? null,
+        sessionStatus: sess?.status ?? "not_started",
+        activeMinutes: sess?.activeMinutes ?? 0,
+        idleMinutes: sess?.idleMinutes ?? 0,
+        breakMinutes: sess?.breakMinutes ?? 0,
+        manualActivitiesCount: empActs.length,
+        fieldVisitsCount: empVisits.length,
+        collectorDataStatus: empApps.length > 0 ? "available" : "unavailable",
+      };
+    });
+
+    const deptMap = new Map<string, { department: string; employees: number; activeSessions: number; activeMinutes: number; breakMinutes: number; fieldVisits: number }>();
+    for (const row of employeeRows) {
+      const cur = deptMap.get(row.department) ?? {
+        department: row.department,
+        employees: 0,
+        activeSessions: 0,
+        activeMinutes: 0,
+        breakMinutes: 0,
+        fieldVisits: 0,
+      };
+      cur.employees += 1;
+      if (row.sessionStatus === "active" || row.sessionStatus === "on_break") cur.activeSessions += 1;
+      cur.activeMinutes += row.activeMinutes;
+      cur.breakMinutes += row.breakMinutes;
+      cur.fieldVisits += row.fieldVisitsCount;
+      deptMap.set(row.department, cur);
+    }
+
+    const appMap = new Map<string, number>();
+    for (const u of appUsages) {
+      appMap.set(u.appOrDomain, (appMap.get(u.appOrDomain) ?? 0) + u.durationMinutes);
+    }
+
+    return {
+      date: dateStr,
+      timezone: tz,
+      summary: {
+        checkedInCount: employeeRows.filter((r) => r.checkedIn).length,
+        activeSessionsCount: employeeRows.filter((r) => r.sessionStatus === "active" || r.sessionStatus === "on_break").length,
+        stoppedSessionsCount: employeeRows.filter((r) => r.sessionStatus === "stopped" || r.sessionStatus === "completed" || r.sessionStatus === "interrupted").length,
+        totalActiveMinutes: employeeRows.reduce((s, r) => s + r.activeMinutes, 0),
+        totalIdleMinutes: employeeRows.reduce((s, r) => s + r.idleMinutes, 0),
+        totalBreakMinutes: employeeRows.reduce((s, r) => s + r.breakMinutes, 0),
+        manualActivitiesCount: activities.length,
+        fieldVisitsCount: visits.length,
+        pendingOvertimeCount: pendingOvertime,
+      },
+      employees: employeeRows,
+      departments: Array.from(deptMap.values()),
+      appUsageSummary: Array.from(appMap.entries())
+        .map(([appOrDomain, durationMinutes]) => ({ appOrDomain, durationMinutes }))
+        .sort((a, b) => b.durationMinutes - a.durationMinutes),
+    };
+  }
+
+  async employeeTimeline(user: RequestUser, targetEmployeeId: string, dateStr?: string) {
+    const allowed = user.employeeId === targetEmployeeId || (await this.canManageEmployee(user, targetEmployeeId));
+    if (!allowed) {
+      throw new ForbiddenException({ code: "forbidden", message: "You do not have permission to view this timeline" });
+    }
+    const company = await this.companyOf(user.companyId);
+    const target = await this.prisma.employee.findFirst({
+      where: { id: targetEmployeeId, companyId: company.id },
+      select: { id: true, fullName: true, employeeCode: true },
+    });
+    if (!target) throw new NotFoundException({ code: "not_found", message: "Employee not found" });
+
+    const ymd = dateStr ?? todayInTz(company.timezone);
+    const workDate = dateOnly(ymd);
+
+    const [attendance, session, visits] = await Promise.all([
+      this.prisma.attendanceRecord.findUnique({
+        where: { employeeId_workDate: { employeeId: target.id, workDate } },
+      }),
+      this.prisma.workSession.findUnique({
+        where: { employeeId_workDate: { employeeId: target.id, workDate } },
+      }),
+      this.prisma.fieldVisit.findMany({
+        where: { companyId: company.id, employeeId: target.id, visitDate: workDate },
+        include: { customer: { select: { name: true } } },
+      }),
+    ]);
+
+    const [activities, breaks] = session
+      ? await Promise.all([
+          this.prisma.workActivity.findMany({ where: { sessionId: session.id }, orderBy: { startedAt: "asc" } }),
+          this.prisma.workBreak.findMany({ where: { sessionId: session.id }, orderBy: { startedAt: "asc" } }),
+        ])
+      : [[], []];
+
+    const timeline: TimelineEvent[] = [];
+    if (attendance?.checkInAt) {
+      timeline.push({ timestamp: attendance.checkInAt.toISOString(), label: "Checked in", kind: "checkin" });
+    }
+    if (session) {
+      timeline.push({ timestamp: session.startedAt.toISOString(), label: "Work tracking started", kind: "tracking_start" });
+      for (const act of activities) {
+        timeline.push({
+          timestamp: act.startedAt.toISOString(),
+          label: `${WORK_ACTIVITY_LABELS[act.category] ?? act.category}: ${act.description}`,
+          kind: "activity",
+          detail: act.endedAt ? `${act.durationMinutes}m` : "In progress",
+          isManual: act.isManualSubmission,
+        });
+      }
+      for (const brk of breaks) {
+        timeline.push({
+          timestamp: brk.startedAt.toISOString(),
+          label: WORK_BREAK_LABELS[brk.category] ?? brk.category,
+          kind: "break",
+          detail: brk.endedAt ? `${brk.durationMinutes}m` : "On break",
+        });
+      }
+      if (session.endedAt) {
+        timeline.push({
+          timestamp: session.endedAt.toISOString(),
+          label: `Tracking stopped (${session.stopReason ?? "stopped"})`,
+          kind: session.stopReason === "interrupted" ? "interrupted" : "tracking_stop",
+        });
+      }
+    }
+    for (const v of visits) {
+      if (v.startedAt) {
+        timeline.push({
+          timestamp: v.startedAt.toISOString(),
+          label: `Field visit: ${v.customer.name}`,
+          kind: "activity",
+          detail: v.endedAt ? `${v.durationMinutes}m` : "Active",
+        });
+      }
+    }
+    if (attendance?.checkOutAt) {
+      timeline.push({ timestamp: attendance.checkOutAt.toISOString(), label: "Checked out", kind: "checkout" });
+    }
+    timeline.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+
+    return { employee: target, date: ymd, attendance, session, timeline };
   }
 }

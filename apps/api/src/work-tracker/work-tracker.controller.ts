@@ -6,8 +6,12 @@ import {
   classifyIdleSchema,
   collectorUsageBatchSchema,
   completeWorkTaskSchema,
+  createOvertimeRequestSchema,
   createWorkActivitySchema,
   createWorkTaskSchema,
+  dateString,
+  decideOvertimeSchema,
+  listOvertimeQuerySchema,
   listWorkTasksQuerySchema,
   monitoringPolicySchema,
   registerDeviceSchema,
@@ -20,6 +24,7 @@ import {
   workSessionHistoryQuerySchema,
   workSessionStartSchema,
   workSessionStopSchema,
+  workTrackerReportsQuerySchema,
   z,
 } from "@hrms/shared";
 
@@ -244,5 +249,50 @@ export class WorkTrackerController {
     @Body(ZodBody(collectorUsageBatchSchema)) body: z.infer<typeof collectorUsageBatchSchema>,
   ) {
     return this.workTracker.ingestCollectorUsage(token ?? "", body);
+  }
+
+  // ── Phase 6: Overtime & Management Reports ──
+
+  @Get("overtime")
+  listOvertime(
+    @CurrentUser() user: RequestUser,
+    @Query(ZodQuery(listOvertimeQuerySchema)) q: z.infer<typeof listOvertimeQuerySchema>,
+  ) {
+    return this.workTracker.listOvertimeRequests(user, q);
+  }
+
+  @Post("overtime")
+  createOvertime(
+    @CurrentUser() user: RequestUser,
+    @Body(ZodBody(createOvertimeRequestSchema)) body: z.infer<typeof createOvertimeRequestSchema>,
+  ) {
+    return this.workTracker.createOvertimeRequest(user, body);
+  }
+
+  @Post("overtime/:id/decide")
+  @HttpCode(200)
+  decideOvertime(
+    @CurrentUser() user: RequestUser,
+    @Param("id") id: string,
+    @Body(ZodBody(decideOvertimeSchema)) body: z.infer<typeof decideOvertimeSchema>,
+  ) {
+    return this.workTracker.decideOvertimeRequest(user, id, body);
+  }
+
+  @Get("reports")
+  managementReport(
+    @CurrentUser() user: RequestUser,
+    @Query(ZodQuery(workTrackerReportsQuerySchema)) q: z.infer<typeof workTrackerReportsQuerySchema>,
+  ) {
+    return this.workTracker.managementReport(user, q);
+  }
+
+  @Get("employee/:id/timeline")
+  employeeTimeline(
+    @CurrentUser() user: RequestUser,
+    @Param("id") id: string,
+    @Query(ZodQuery(z.object({ date: dateString.optional() }))) q: { date?: string },
+  ) {
+    return this.workTracker.employeeTimeline(user, id, q.date);
   }
 }

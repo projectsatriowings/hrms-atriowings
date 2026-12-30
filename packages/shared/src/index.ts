@@ -765,3 +765,44 @@ export const collectorUsageBatchSchema = z.object({
   items: z.array(collectorUsageItemSchema).min(1).max(50),
 });
 export type CollectorUsageBatchInput = z.infer<typeof collectorUsageBatchSchema>;
+
+// ── Work Tracker (Phase 6: Overtime & Management Reports) ──────────────
+
+export const overtimeTypeSchema = z.enum(["pre_approved", "employee_initiated", "unplanned_client"]);
+export type OvertimeType = z.infer<typeof overtimeTypeSchema>;
+
+export const overtimeStatusSchema = z.enum(["pending", "approved", "rejected"]);
+export type OvertimeStatus = z.infer<typeof overtimeStatusSchema>;
+
+export const createOvertimeRequestSchema = z.object({
+  workDate: dateString.optional(),
+  startedAt: z.string().datetime(),
+  endedAt: z.string().datetime(),
+  type: overtimeTypeSchema.default("employee_initiated"),
+  reason: z.string().trim().min(3).max(500),
+  taskId: z.string().min(1).optional(),
+  customerId: z.string().min(1).optional(),
+  projectName: z.string().max(150).optional(),
+});
+export type CreateOvertimeRequestInput = z.infer<typeof createOvertimeRequestSchema>;
+
+export const decideOvertimeSchema = z.object({
+  decision: z.enum(["approved", "rejected"]),
+  payableApproved: z.boolean().default(false),
+  decisionNote: z.string().max(500).optional(),
+});
+export type DecideOvertimeInput = z.infer<typeof decideOvertimeSchema>;
+
+export const listOvertimeQuerySchema = paginationQuerySchema.extend({
+  status: overtimeStatusSchema.optional(),
+  employeeId: z.string().optional(),
+});
+export type ListOvertimeQuery = z.infer<typeof listOvertimeQuerySchema>;
+
+export const workTrackerReportsQuerySchema = z.object({
+  date: dateString.optional(),
+  departmentId: z.string().optional(),
+  employeeId: z.string().optional(),
+  category: workActivityCategorySchema.optional(),
+});
+export type WorkTrackerReportsQuery = z.infer<typeof workTrackerReportsQuerySchema>;

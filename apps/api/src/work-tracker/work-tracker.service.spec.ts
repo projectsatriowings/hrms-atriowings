@@ -2,7 +2,7 @@ jest.mock("@nestjs/schedule", () => ({
   Cron: () => () => undefined,
 }));
 
-import { ConflictException } from "@nestjs/common";
+import { ConflictException, ForbiddenException } from "@nestjs/common";
 import { WorkTrackerService } from "./work-tracker.service";
 import type { RequestUser } from "../common/decorators";
 
@@ -43,6 +43,7 @@ function makeMocks() {
     },
     attendanceRecord: {
       findUnique: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
     },
     workSession: {
       findUnique: jest.fn(),
@@ -93,7 +94,18 @@ function makeMocks() {
       upsert: jest.fn().mockImplementation(({ create }) => Promise.resolve({ id: "ar-1", ...create })),
     },
     applicationUsage: {
+      findMany: jest.fn().mockResolvedValue([]),
       create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: "au-1", ...data })),
+    },
+    overtimeRequest: {
+      findMany: jest.fn().mockResolvedValue([]),
+      findFirst: jest.fn(),
+      count: jest.fn().mockResolvedValue(0),
+      create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: "ot-1", ...data })),
+      update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
+    },
+    fieldVisit: {
+      findMany: jest.fn().mockResolvedValue([]),
     },
   };
   const audit = { log: jest.fn().mockResolvedValue(undefined) };
@@ -441,5 +453,47 @@ describe("WorkTrackerService (Phase 1)", () => {
     });
     expect(res).toEqual({ stored: 1, redacted: 1 });
     expect(prisma.applicationUsage.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("creates overtime request isolated from payroll and allows HR decision", async () => {
+    const { svc, prisma, audit } = makeMocks();
+    const start = new Date("2026-12-30T13:00:00.000Z");
+    const end = new Date("2026-12-30T14:30:00.000Z");
+
+    const created = await svc.createOvertimeRequest(empUser, {
+      startedAt: start.toISOString(),
+      endedAt: end.toISOString(),
+      type: "unplanned_client",
+      reason: "Urgent production hotfix",
+    });
+    expect(created.durationMinutes).toBe(90);
+    expect(created.payableApproved).toBe(false);
+
+    prisma.overtimeRequest.findFirst.mockResolvedValue({
+      id: "ot-1",
+      companyId: "c-1",
+      employeeId: "e-1",
+      status: "pending",
+    });
+    const hrUser: RequestUser = { userId: "u-hr", companyId: "c-1", role: "hr", email: "hr@example.com", employeeId: "e-hr" };
+    const decided = await svc.decideOvertimeRequest(hrUser, "ot-1", {
+      decision: "approved",
+      payableApproved: false,
+      decisionNote: "Approved as comp-off",
+    });
+    expect(decided.status).toBe("approved");
+    expect(decided.payableApproved).toBe(false);
+    expect(audit.log).toHaveBeenCalledWith(expect.objectContaining({ action: "work_tracker.overtime_approved" }));
+  });
+
+  it("blocks an employee from viewing another employee's timeline without permission", async () => {
+    const { svc, prisma } = makeMocks();
+    prisma.employee.findFirst.mockResolvedValue({
+      id: "e-other",
+      managerId: "e-mgr",
+      department: { headEmployeeId: "e-head" },
+    });
+
+    await expect(svc.employeeTimeline(empUser, "e-other", "2026-12-30")).rejects.toThrow(ForbiddenException);
   });
 });

@@ -175,6 +175,18 @@ enum DeviceStatus {
   revoked
 }
 
+enum OvertimeType {
+  pre_approved
+  employee_initiated
+  unplanned_client
+}
+
+enum OvertimeStatus {
+  pending
+  approved
+  rejected
+}
+
 // ── Company & auth ─────────────────────────────────────────────────────
 
 model Company {
@@ -211,6 +223,7 @@ model Company {
   fieldVisits        FieldVisit[]
   deviceRegistrations DeviceRegistration[]
   applicationRules   ApplicationRule[]
+  overtimeRequests   OvertimeRequest[]
 }
 
 model User {
@@ -333,6 +346,7 @@ model Employee {
   createdTasks     WorkTask[]         @relation("TaskAssigner")
   fieldVisits      FieldVisit[]
   deviceRegistrations DeviceRegistration[]
+  overtimeRequests OvertimeRequest[]
 
   @@unique([companyId, employeeCode])
   @@unique([companyId, workEmail])
@@ -1067,4 +1081,34 @@ model ApplicationUsage {
 
   @@index([sessionId, startedAt])
   @@index([companyId, employeeId, startedAt])
+}
+
+// ── Work Tracker (Phase 6: Overtime & Extra Work) ──────────────────────
+
+model OvertimeRequest {
+  id              String         @id @default(cuid())
+  companyId       String
+  company         Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId      String
+  employee        Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  workDate        DateTime       @db.Date
+  startedAt       DateTime
+  endedAt         DateTime
+  durationMinutes Int
+  type            OvertimeType   @default(employee_initiated)
+  reason          String
+  taskId          String?
+  customerId      String?
+  projectName     String?
+  status          OvertimeStatus @default(pending)
+  payableApproved Boolean        @default(false)
+  decidedById     String?
+  decidedAt       DateTime?
+  decisionNote    String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([companyId, workDate])
+  @@index([companyId, status])
+  @@index([companyId, employeeId, workDate])
 }
