@@ -47,7 +47,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-[min(92vw,380px)] flex-col gap-2">
+      <div className="pointer-events-none fixed right-4 top-4 z-[100] flex w-[min(92vw,380px)] flex-col gap-2">
         {items.map((t) => {
           const Icon = ICONS[t.type];
           return (
@@ -58,6 +58,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <Icon className={cn("mt-0.5 h-5 w-5 shrink-0", COLORS[t.type])} />
               <p className="flex-1 text-sm text-inksoft">{t.message}</p>
               <button
+                type="button"
                 onClick={() => dismiss(t.id)}
                 className="rounded p-0.5 text-faint transition-colors duration-150 hover:bg-soft hover:text-muted"
                 aria-label="Dismiss"

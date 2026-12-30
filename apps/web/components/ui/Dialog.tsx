@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
+
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function Dialog({
   open,
@@ -21,16 +24,42 @@ export function Dialog({
   footer?: React.ReactNode;
   wide?: boolean;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!open) return;
+    const prev = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusTimer = requestAnimationFrame(() => {
+      const first = panelRef.current?.querySelector<HTMLElement>(FOCUSABLE);
+      (first ?? panelRef.current)?.focus();
+    });
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key === "Tab" && panelRef.current) {
+        const items = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+        if (items.length === 0) return;
+        const first = items[0]!;
+        const last = items[items.length - 1]!;
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
+      cancelAnimationFrame(focusTimer);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      prev?.focus();
     };
   }, [open, onClose]);
 
@@ -40,10 +69,12 @@ export function Dialog({
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onClose} aria-hidden />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         className={cn(
-          "animate-pop relative flex max-h-[92vh] w-full flex-col rounded-t-2xl border border-line bg-surface/90 shadow-2xl backdrop-blur-xl sm:rounded-2xl",
+          "animate-pop relative flex max-h-[92vh] w-full flex-col rounded-t-2xl border border-line bg-surface/90 shadow-2xl backdrop-blur-xl focus:outline-none sm:rounded-2xl",
           wide ? "sm:max-w-3xl" : "sm:max-w-lg",
         )}
       >

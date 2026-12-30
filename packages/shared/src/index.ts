@@ -58,6 +58,7 @@ export interface AuthUser {
   companyTimezone: string;
   employeeId: string | null;
   employeeName: string | null;
+  mustChangePassword?: boolean;
 }
 
 export interface LoginResponse {
@@ -90,11 +91,17 @@ export const bankDetailsSchema = z.object({
 });
 export type BankDetails = z.infer<typeof bankDetailsSchema>;
 
+/** 10-digit phone number (optional when blank/omitted). */
+export const phoneSchema = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? undefined : typeof v === "string" ? v.trim() : v),
+  z.string().regex(/^\d{10}$/, "Phone number must be exactly 10 digits").optional(),
+);
+
 export const createEmployeeSchema = z.object({
-  employeeCode: z.string().min(1).max(20),
+  employeeCode: z.string().trim().max(20).optional(),
   fullName: z.string().min(2).max(120),
   workEmail: z.string().email(),
-  phone: z.string().max(20).optional(),
+  phone: phoneSchema,
   joiningDate: dateString,
   departmentId: z.string().optional(),
   designationId: z.string().optional(),
@@ -104,7 +111,14 @@ export const createEmployeeSchema = z.object({
   pfApplicable: z.boolean().nullable().optional(),
   esiApplicable: z.boolean().nullable().optional(),
   tdsDeductedYtd: z.number().nonnegative().max(999_999_999).optional(),
-  emergencyContact: z.record(z.string()).optional(),
+  emergencyContact: z
+    .object({
+      name: z.string().max(120).optional(),
+      phone: phoneSchema,
+      relationship: z.string().max(60).optional(),
+    })
+    .catchall(z.string())
+    .optional(),
   address: employeeAddressSchema.optional(),
   bankDetails: bankDetailsSchema.optional(),
 });
@@ -262,7 +276,7 @@ export const customerSchema = z.object({
   name: z.string().min(1),
   gstin: z.string().max(15).optional(),
   email: z.string().email().optional(),
-  phone: z.string().max(20).optional(),
+  phone: phoneSchema,
   address: z.record(z.string()).optional(),
 });
 export type CustomerInput = z.infer<typeof customerSchema>;

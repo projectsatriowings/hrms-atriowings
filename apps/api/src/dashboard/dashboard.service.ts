@@ -50,6 +50,73 @@ export class DashboardService {
     const companyId = user.companyId;
     const isHr = user.role === "hr" || user.role === "md";
 
+    if (!isHr) {
+      // Employee personal dashboard — never return company-wide headcount,
+      // attendance, leave inbox, payroll totals, invoices, or audit logs.
+      const policy = await this.prisma.attendancePolicy.findFirst({ where: { companyId, isDefault: true } });
+      const weeklyOff = (policy?.weeklyOffs ?? [0]).includes(new Date(`${today}T00:00:00Z`).getUTCDay());
+      const year = Number(today.slice(0, 4));
+
+      let myToday: { status: string; checkInAt: Date | null; checkOutAt: Date | null } | null = null;
+      let myPendingLeaves = 0;
+      let myLeaveBalance = 0;
+      const myExceptions: DashboardException[] = [];
+
+      if (user.employeeId) {
+        const [todayRec, pendingCount, ledgerAgg, openPast] = await Promise.all([
+          this.prisma.attendanceRecord.findFirst({
+            where: { companyId, employeeId: user.employeeId, workDate: dateOnly(today) },
+            select: { status: true, checkInAt: true, checkOutAt: true },
+          }),
+          this.prisma.leaveRequest.count({
+            where: { companyId, employeeId: user.employeeId, status: "pending" },
+          }),
+          this.prisma.leaveLedger.aggregate({
+            where: { companyId, employeeId: user.employeeId, year },
+            _sum: { deltaDays: true },
+          }),
+          this.prisma.attendanceRecord.count({
+            where: {
+              companyId,
+              employeeId: user.employeeId,
+              workDate: { lt: dateOnly(today) },
+              checkInAt: { not: null },
+              checkOutAt: null,
+            },
+          }),
+        ]);
+        myToday = todayRec;
+        myPendingLeaves = pendingCount;
+        myLeaveBalance = round2(Number(ledgerAgg._sum.deltaDays ?? 0));
+        if (openPast > 0) {
+          myExceptions.push({
+            kind: "missing_checkout",
+            label: `${openPast} missing check-out${openPast > 1 ? "s" : ""} on your attendance`,
+            count: openPast,
+            link: "/attendance",
+          });
+        }
+      }
+
+      return {
+        headcount: null,
+        today: null,
+        pendingLeaves: myPendingLeaves,
+        exceptions: myExceptions,
+        payroll: null,
+        outstandingInvoices: null,
+        recentActivity: [],
+        my: {
+          today: myToday,
+          weeklyOff,
+          leaveBalance: myLeaveBalance,
+          pendingLeaves: myPendingLeaves,
+        },
+        serverTime: new Date().toISOString(),
+        timezone: tz,
+      };
+    }
+
     const [activeCount, onNoticeCount] = await Promise.all([
       this.prisma.employee.count({ where: { companyId, employmentStatus: "active" } }),
       this.prisma.employee.count({ where: { companyId, employmentStatus: "on_notice" } }),
@@ -125,13 +192,15 @@ export class DashboardService {
       outstanding = { count: open.length, total: round2(open.reduce((s, i) => s + (Number(i.total) - Number(i.amountPaid)), 0)) };
     }
 
-    // Recent activity (sanitized)
-    const activity = await this.prisma.auditLog.findMany({
-      where: { companyId },
-      orderBy: { createdAt: "desc" },
-      take: 10,
-      select: { action: true, entityType: true, createdAt: true },
-    });
+    // Recent activity (hr/md only — employees must not see application audit logs)
+    const activity = isHr
+      ? await this.prisma.auditLog.findMany({
+          where: { companyId },
+          orderBy: { createdAt: "desc" },
+          take: 10,
+          select: { action: true, entityType: true, createdAt: true },
+        })
+      : [];
 
     return {
       headcount: { active: activeCount, onNotice: onNoticeCount },

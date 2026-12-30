@@ -97,18 +97,36 @@ export class EmployeesService {
     }
   }
 
+  /** Compute the next sequential EMP### code for a company (e.g. EMP013). */
+  async nextCode(companyId: string): Promise<string> {
+    const existing = await this.prisma.employee.findMany({
+      where: { companyId },
+      select: { employeeCode: true },
+    });
+    let maxNum = 0;
+    for (const { employeeCode } of existing) {
+      const m = /^EMP(\d+)$/i.exec(employeeCode.trim());
+      if (m) {
+        const n = Number(m[1]);
+        if (n > maxNum) maxNum = n;
+      }
+    }
+    return `EMP${String(maxNum + 1).padStart(3, "0")}`;
+  }
+
   async create(user: RequestUser, input: CreateEmployeeInput) {
     await this.assertRefs(user.companyId, input);
     const email = input.workEmail.toLowerCase().trim();
+    const employeeCode = input.employeeCode?.trim() || (await this.nextCode(user.companyId));
     const dup = await this.prisma.employee.findFirst({
-      where: { companyId: user.companyId, OR: [{ employeeCode: input.employeeCode }, { workEmail: email }] },
+      where: { companyId: user.companyId, OR: [{ employeeCode }, { workEmail: email }] },
     });
     if (dup) throw new ConflictException({ code: "duplicate_employee", message: "Employee code or email already exists" });
 
     const created = await this.prisma.employee.create({
       data: {
         companyId: user.companyId,
-        employeeCode: input.employeeCode.trim(),
+        employeeCode,
         fullName: input.fullName.trim(),
         workEmail: email,
         phone: input.phone,
@@ -465,6 +483,7 @@ export class EmployeesService {
       else if (existingEmails.has(email)) errors.push({ field: "workEmail", message: "Email already exists" });
       if (!r.joiningDate) errors.push({ field: "joiningDate", message: "Joining date is required" });
       else if (!DATE_RE.test(r.joiningDate)) errors.push({ field: "joiningDate", message: "Use YYYY-MM-DD" });
+      if (r.phone && !/^\d{10}$/.test(r.phone.trim())) errors.push({ field: "phone", message: "Phone number must be 10 digits" });
       if (r.department && !deptByName.has(r.department.toLowerCase())) errors.push({ field: "department", message: `Unknown department "${r.department}"` });
       if (r.designation && !desigByTitle.has(r.designation.toLowerCase())) errors.push({ field: "designation", message: `Unknown designation "${r.designation}"` });
       if (r.managerCode && !managerCodeSet.has(r.managerCode.toLowerCase())) errors.push({ field: "managerCode", message: `Unknown manager code "${r.managerCode}"` });

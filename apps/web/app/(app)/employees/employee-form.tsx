@@ -122,7 +122,7 @@ export function EmployeeFormFields({
             <Input {...register("workEmail")} type="email" placeholder="priya@company.com" />
           </FormField>
           <FormField label="Phone" error={errors.phone?.message}>
-            <Input {...register("phone")} placeholder="+91 98765 43210" />
+            <Input {...register("phone")} inputMode="numeric" maxLength={10} placeholder="9876543210" />
           </FormField>
         </div>
       </Card>
@@ -216,7 +216,7 @@ export function EmployeeFormFields({
             <Input {...register("emergencyContact.name")} placeholder="Contact person" />
           </FormField>
           <FormField label="Contact phone" error={ecErrors.phone?.message}>
-            <Input {...register("emergencyContact.phone")} placeholder="+91 98765 43210" />
+            <Input {...register("emergencyContact.phone")} inputMode="numeric" maxLength={10} placeholder="9876543210" />
           </FormField>
           <FormField label="Relationship" error={ecErrors.relationship?.message}>
             <Input {...register("emergencyContact.relationship")} placeholder="e.g. Spouse" />

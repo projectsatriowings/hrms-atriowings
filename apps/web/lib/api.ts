@@ -122,6 +122,11 @@ async function request<T>(path: string, opts: RequestOpts = {}): Promise<T> {
     } catch {
       /* non-JSON error body */
     }
+    if (res.status === 403 && code === "password_change_required" && typeof window !== "undefined") {
+      if (window.location.pathname !== "/change-password") {
+        window.location.replace("/change-password");
+      }
+    }
     throw new ApiError(res.status, code, message, details);
   }
 

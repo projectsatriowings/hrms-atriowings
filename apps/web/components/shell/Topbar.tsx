@@ -50,13 +50,20 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
     };
   }, [user, isApprover, pathname]);
 
-  // Close user menu on outside click
+  // Close user menu on outside click or Escape
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
     document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   const runSearch = async () => {
@@ -131,7 +138,10 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
         {user && (
           <div className="relative" ref={menuRef}>
             <button
+              type="button"
               onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
               className="flex items-center gap-2 rounded-lg p-1.5 transition-colors duration-150 hover:bg-soft"
               aria-label="User menu"
             >

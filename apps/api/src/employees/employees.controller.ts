@@ -37,6 +37,12 @@ export class EmployeesController {
     return this.employees.create(user, body);
   }
 
+  @Get("next-code")
+  @Roles("hr", "md")
+  async nextCode(@CurrentUser() user: RequestUser) {
+    return { employeeCode: await this.employees.nextCode(user.companyId) };
+  }
+
   @Get(":id")
   get(@CurrentUser() user: RequestUser, @Param("id") id: string) {
     return this.employees.get(user, id);
