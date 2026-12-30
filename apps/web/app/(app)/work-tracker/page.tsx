@@ -5,11 +5,12 @@ import Link from "next/link";
 import {
   WORK_ACTIVITY_LABELS,
   WORK_BREAK_LABELS,
+  type OvertimeType,
   type WorkActivityCategory,
   type WorkBreakCategory,
 } from "@hrms/shared";
-import { Activity, Clock, Coffee, PauseCircle, PlayCircle, Plus, Power, RefreshCw, ShieldCheck, Square } from "lucide-react";
-import { ApiError, apiGet, apiPost } from "@/lib/api";
+import { Activity, Clock, Coffee, Laptop, PauseCircle, PlayCircle, Plus, Power, RefreshCw, ShieldCheck, Square, Trash2 } from "lucide-react";
+import { apiBase, ApiError, apiGet, apiPost } from "@/lib/api";
 import { DEFAULT_TZ, formatDate, formatMinutes, formatPolicyTime, formatTime, prettify } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -105,6 +106,15 @@ interface HistoryResponse {
   total: number;
 }
 
+interface DeviceRecord {
+  id: string;
+  deviceName: string;
+  platform: "windows" | "browser_extension";
+  status: "active" | "revoked";
+  lastSeenAt: string | null;
+  createdAt: string;
+}
+
 function sessionVariant(status?: string): "emerald" | "amber" | "rose" | "slate" | "blue" {
   switch (status) {
     case "active":
@@ -142,14 +152,31 @@ export default function WorkTrackerPage() {
   const [brkCategory, setBrkCategory] = useState<WorkBreakCategory>("tea");
   const [brkNote, setBrkNote] = useState("");
 
+  // Extra Work / OT modal state
+  const [otOpen, setOtOpen] = useState(false);
+  const [otType, setOtType] = useState<OvertimeType>("employee_initiated");
+  const [otStartTime, setOtStartTime] = useState("18:00");
+  const [otEndTime, setOtEndTime] = useState("19:30");
+  const [otReason, setOtReason] = useState("");
+  const [otProject, setOtProject] = useState("");
+
+  // Collector Devices state
+  const [devices, setDevices] = useState<DeviceRecord[]>([]);
+  const [devOpen, setDevOpen] = useState(false);
+  const [devName, setDevName] = useState("");
+  const [devPlatform, setDevPlatform] = useState<"windows" | "browser_extension">("windows");
+  const [newToken, setNewToken] = useState<string | null>(null);
+
   const load = useCallback(async () => {
     try {
-      const [cur, hist] = await Promise.all([
+      const [cur, hist, devs] = await Promise.all([
         apiGet<CurrentSessionResponse>("/work-tracker/session/current"),
         apiGet<HistoryResponse>("/work-tracker/session/history", { page: 1, pageSize: 10 }),
+        apiGet<DeviceRecord[]>("/work-tracker/devices"),
       ]);
       setData(cur);
       setHistory(hist.data ?? []);
+      setDevices(devs ?? []);
     } catch (e) {
       toast(e instanceof ApiError ? e.message : "Failed to load work tracker", "error");
     } finally {
@@ -273,6 +300,71 @@ export default function WorkTrackerPage() {
     }
   };
 
+  const onMentionOvertime = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otReason.trim()) {
+      toast("Please mention the reason for extra work", "error");
+      return;
+    }
+    setBusy(true);
+    try {
+      const today = data?.today ?? new Date().toISOString().slice(0, 10);
+      await apiPost("/work-tracker/overtime", {
+        workDate: today,
+        startedAt: new Date(`${today}T${otStartTime}:00+05:30`).toISOString(),
+        endedAt: new Date(`${today}T${otEndTime}:00+05:30`).toISOString(),
+        type: otType,
+        reason: otReason.trim(),
+        projectName: otProject.trim() || undefined,
+      });
+      toast("Extra work (OT) recorded", "success");
+      setOtOpen(false);
+      setOtReason("");
+      setOtProject("");
+      await load();
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : "Could not record extra work", "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onRegisterDevice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!devName.trim()) {
+      toast("Enter a device name", "error");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await apiPost<{ device: DeviceRecord; token: string }>("/work-tracker/devices/register", {
+        deviceName: devName.trim(),
+        platform: devPlatform,
+      });
+      setNewToken(res.token);
+      setDevName("");
+      toast("Device registered — copy your token now", "success");
+      await load();
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : "Could not register device", "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onRevokeDevice = async (id: string) => {
+    setBusy(true);
+    try {
+      await apiPost(`/work-tracker/devices/${id}/revoke`, {});
+      toast("Device revoked", "success");
+      await load();
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : "Could not revoke device", "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (loading) return <PageSkeleton />;
 
   const tz = data?.timezone ?? DEFAULT_TZ;
@@ -306,6 +398,12 @@ export default function WorkTrackerPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" onClick={load} disabled={busy}>
               <RefreshCw className="h-4 w-4" /> Refresh
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setOtOpen(true)} disabled={busy}>
+              <Clock className="h-4 w-4" /> Mention Extra Work (OT)
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => { setNewToken(null); setDevOpen(true); }} disabled={busy}>
+              <Laptop className="h-4 w-4" /> Collector Devices
             </Button>
             {trackingOn && policy?.allowManualActivities && (
               <Button size="sm" onClick={() => setActOpen(true)} disabled={busy}>
@@ -685,6 +783,136 @@ export default function WorkTrackerPage() {
             </Button>
           </div>
         </form>
+      </Dialog>
+      {/* Collector Devices */}
+      <Card className="p-5">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h3 className="text-base font-semibold text-ink">Desktop &amp; Browser Collector Devices</h3>
+            <p className="text-xs text-muted">
+              Register your Windows laptop or browser extension to connect optional metadata-only tracking during active sessions.
+            </p>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => { setNewToken(null); setDevOpen(true); }}>
+            <Plus className="h-4 w-4" /> Register Device
+          </Button>
+        </div>
+        <Table<DeviceRecord>
+          columns={[
+            { key: "name", header: "Device", render: (r) => r.deviceName },
+            { key: "platform", header: "Platform", render: (r) => prettify(r.platform) },
+            {
+              key: "status",
+              header: "Status",
+              render: (r) => <Badge variant={r.status === "active" ? "emerald" : "rose"}>{prettify(r.status)}</Badge>,
+            },
+            {
+              key: "lastSeen",
+              header: "Last Seen",
+              render: (r) => (r.lastSeenAt ? formatTime(r.lastSeenAt, tz) : "Never"),
+            },
+            {
+              key: "action",
+              header: "",
+              render: (r) =>
+                r.status === "active" ? (
+                  <Button size="sm" variant="destructive" onClick={() => onRevokeDevice(r.id)} disabled={busy}>
+                    <Trash2 className="h-3.5 w-3.5" /> Revoke
+                  </Button>
+                ) : null,
+            },
+          ]}
+          rows={devices}
+          rowKey={(r) => r.id}
+          empty={
+            <EmptyState
+              icon={Laptop}
+              title="No collector devices registered"
+              description="Register a device to generate a token for the Windows collector or Chrome/Edge extension."
+            />
+          }
+        />
+      </Card>
+
+      {/* Mention Extra Work (OT) Dialog */}
+      <Dialog open={otOpen} onClose={() => setOtOpen(false)} title="Mention Extra Work (OT)">
+        <form onSubmit={onMentionOvertime} className="space-y-4">
+          <FormField label="Extra Work Type">
+            <Select value={otType} onChange={(e) => setOtType(e.target.value as OvertimeType)}>
+              <option value="employee_initiated">Voluntary / Employee Initiated</option>
+              <option value="unplanned_client">Unplanned Client Work</option>
+              <option value="pre_approved">Pre-approved Overtime</option>
+            </Select>
+          </FormField>
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="Start Time" required>
+              <Input type="time" value={otStartTime} onChange={(e) => setOtStartTime(e.target.value)} />
+            </FormField>
+            <FormField label="End Time" required>
+              <Input type="time" value={otEndTime} onChange={(e) => setOtEndTime(e.target.value)} />
+            </FormField>
+          </div>
+          <FormField label="What extra work did you do?" required>
+            <Textarea
+              rows={2}
+              value={otReason}
+              onChange={(e) => setOtReason(e.target.value)}
+              placeholder="e.g. Completed release deployment / client support after 6:00 PM"
+            />
+          </FormField>
+          <FormField label="Client / Project (optional)">
+            <Input value={otProject} onChange={(e) => setOtProject(e.target.value)} placeholder="Optional" />
+          </FormField>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={() => setOtOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={busy}>
+              Save Extra Work
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+
+      {/* Register Collector Device Dialog */}
+      <Dialog open={devOpen} onClose={() => setDevOpen(false)} title="Register Collector Device">
+        {newToken ? (
+          <div className="space-y-3">
+            <p className="text-sm font-medium text-ink">
+              Copy this Device Token now — it will not be shown again:
+            </p>
+            <div className="break-all rounded-lg border border-line bg-soft p-3 font-mono text-xs text-ink">
+              {newToken}
+            </div>
+            <p className="text-xs text-muted">Run the Windows collector POC with:</p>
+            <div className="break-all rounded-lg border border-line bg-soft p-2.5 font-mono text-[11px] text-muted">
+              .\poc\windows-collector\attenza-collector.ps1 -ApiBase &quot;{apiBase()}&quot; -DeviceToken &quot;{newToken}&quot;
+            </div>
+            <div className="flex justify-end pt-2">
+              <Button onClick={() => setDevOpen(false)}>Done</Button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={onRegisterDevice} className="space-y-4">
+            <FormField label="Device Name" required>
+              <Input value={devName} onChange={(e) => setDevName(e.target.value)} placeholder="e.g. Karthik Windows Laptop" />
+            </FormField>
+            <FormField label="Platform" required>
+              <Select value={devPlatform} onChange={(e) => setDevPlatform(e.target.value as "windows" | "browser_extension")}>
+                <option value="windows">Windows Desktop Collector</option>
+                <option value="browser_extension">Chrome / Edge Browser Extension</option>
+              </Select>
+            </FormField>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={() => setDevOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" loading={busy}>
+                Generate Token
+              </Button>
+            </div>
+          </form>
+        )}
       </Dialog>
     </div>
   );

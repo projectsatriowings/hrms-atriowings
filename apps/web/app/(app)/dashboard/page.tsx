@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  Activity,
   AlertTriangle,
   CalendarOff,
   CalendarPlus,
@@ -64,6 +65,14 @@ interface InboxResponse {
   total: number;
 }
 
+interface WorkTrackerSummary {
+  checkedInCount: number;
+  activeSessionsCount: number;
+  manualActivitiesCount: number;
+  fieldVisitsCount: number;
+  pendingOvertimeCount: number;
+}
+
 function errMsg(e: unknown, fallback: string): string {
   return e instanceof ApiError ? e.message : fallback;
 }
@@ -76,6 +85,7 @@ export default function DashboardPage() {
   const canApprove = user?.role === "hr" || user?.role === "md";
 
   const [data, setData] = useState<DashboardData | null>(null);
+  const [wtSummary, setWtSummary] = useState<WorkTrackerSummary | null>(null);
   const [inbox, setInbox] = useState<PendingLeave[]>([]);
   const [inboxTotal, setInboxTotal] = useState(0);
   const [inboxLoading, setInboxLoading] = useState(true);
@@ -95,6 +105,15 @@ export default function DashboardPage() {
     }
   }, [toast]);
 
+  const loadWorkTracker = useCallback(async () => {
+    try {
+      const rep = await apiGet<{ summary: WorkTrackerSummary }>("/work-tracker/reports");
+      setWtSummary(rep.summary ?? null);
+    } catch {
+      /* non-fatal */
+    }
+  }, []);
+
   const loadInbox = useCallback(async () => {
     setInboxLoading(true);
     try {
@@ -110,9 +129,11 @@ export default function DashboardPage() {
 
   useEffect(() => {
     loadDashboard();
-    if (canApprove) loadInbox();
-    else setInboxLoading(false);
-  }, [loadDashboard, loadInbox, canApprove]);
+    if (canApprove) {
+      loadInbox();
+      loadWorkTracker();
+    } else setInboxLoading(false);
+  }, [loadDashboard, loadInbox, loadWorkTracker, canApprove]);
 
   const decide = async () => {
     if (!decideTarget) return;
@@ -296,6 +317,43 @@ export default function DashboardPage() {
 
         {/* Right column */}
         <div className="space-y-6">
+          {canApprove && (
+            <Card className="p-5">
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Activity className="h-4 w-4 text-accent" />
+                  <h2 className="text-base font-bold tracking-tight text-ink">Work Tracker</h2>
+                </div>
+                <Link href="/work-tracker/team" className="text-xs font-medium text-accent-ink hover:underline">
+                  View team
+                </Link>
+              </div>
+              {wtSummary ? (
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <p className="text-xs text-muted">Active Sessions</p>
+                    <p className="text-lg font-semibold text-ink">{wtSummary.activeSessionsCount}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted">Activities / Visits</p>
+                    <p className="text-lg font-semibold text-ink">
+                      {wtSummary.manualActivitiesCount} / {wtSummary.fieldVisitsCount}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted">Checked In</p>
+                    <p className="text-sm font-medium text-ink">{wtSummary.checkedInCount}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted">Extra Work (OT)</p>
+                    <p className="text-sm font-medium text-ink">{wtSummary.pendingOvertimeCount} pending</p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-muted">Loading work tracker summary…</p>
+              )}
+            </Card>
+          )}
           <Card className="p-5">
             <h2 className="mb-3 text-base font-bold tracking-tight text-ink">Payroll</h2>
             {data.payroll ? (
