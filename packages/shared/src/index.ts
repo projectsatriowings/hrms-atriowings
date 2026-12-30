@@ -806,3 +806,27 @@ export const workTrackerReportsQuerySchema = z.object({
   category: workActivityCategorySchema.optional(),
 });
 export type WorkTrackerReportsQuery = z.infer<typeof workTrackerReportsQuerySchema>;
+
+/** Converts YYYY-MM-DD + HH:mm in an IANA timezone (DST-safe) to a UTC ISO string. */
+export function zonedLocalToIso(ymd: string, hm: string, timeZone: string): string {
+  const [Y, M, D] = ymd.split("-").map(Number);
+  const [h, m] = hm.split(":").map(Number);
+  const base = Date.UTC(Y, M - 1, D, h, m);
+  let guess = base;
+  for (let i = 0; i < 4; i++) {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hour12: false,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    }).formatToParts(new Date(guess));
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "0";
+    const asUtc = Date.UTC(+get("year"), +get("month") - 1, +get("day"), (+get("hour")) % 24, +get("minute"), +get("second"));
+    guess = base - (asUtc - guess);
+  }
+  return new Date(guess).toISOString();
+}

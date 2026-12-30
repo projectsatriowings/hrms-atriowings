@@ -5,6 +5,12 @@ import type { FieldVisitStatus } from "@hrms/shared";
 import { Camera, CheckCircle2, CloudOff, MapPin, Play, Plus, RefreshCw, Upload } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { apiBase, ApiError, apiGet, apiPost, getAccessToken } from "@/lib/api";
+import {
+  enqueueOfflineAction,
+  listOfflineActions,
+  removeOfflineAction,
+  type OfflineVisitAction,
+} from "@/lib/offline-field-visits";
 import { DEFAULT_TZ, formatDate, formatMinutes, formatTime, prettify } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -56,20 +62,6 @@ interface CustomerOption {
   phone: string | null;
 }
 
-interface PendingOfflineVisit {
-  clientSyncId: string;
-  customerId: string;
-  customerName: string;
-  notes?: string;
-  latitude?: number;
-  longitude?: number;
-  accuracy?: number;
-  gpsExceptionReason?: string;
-  createdAt: string;
-}
-
-const OFFLINE_KEY = "attenza-pending-field-visits";
-
 function statusVariant(s: FieldVisitStatus): "slate" | "blue" | "emerald" | "rose" {
   switch (s) {
     case "active":
@@ -107,7 +99,7 @@ export default function FieldVisitsPage() {
 
   const [visits, setVisits] = useState<FieldVisitRow[]>([]);
   const [customers, setCustomers] = useState<CustomerOption[]>([]);
-  const [pendingOffline, setPendingOffline] = useState<PendingOfflineVisit[]>([]);
+  const [pendingOffline, setPendingOffline] = useState<OfflineVisitAction[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -125,23 +117,14 @@ export default function FieldVisitsPage() {
   // Photo viewer
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  const loadOffline = useCallback(() => {
+  const loadOffline = useCallback(async () => {
     try {
-      const raw = window.localStorage.getItem(OFFLINE_KEY);
-      setPendingOffline(raw ? (JSON.parse(raw) as PendingOfflineVisit[]) : []);
+      const items = await listOfflineActions();
+      setPendingOffline(items);
     } catch {
       setPendingOffline([]);
     }
   }, []);
-
-  const saveOffline = (items: PendingOfflineVisit[]) => {
-    setPendingOffline(items);
-    try {
-      window.localStorage.setItem(OFFLINE_KEY, JSON.stringify(items));
-    } catch {
-      /* ignore */
-    }
-  };
 
   const load = useCallback(async () => {
     try {
@@ -161,33 +144,65 @@ export default function FieldVisitsPage() {
   const syncOffline = useCallback(async () => {
     if (pendingOffline.length === 0 || (typeof navigator !== "undefined" && !navigator.onLine)) return;
     setBusy(true);
-    const remaining: PendingOfflineVisit[] = [];
+    let syncedCount = 0;
     for (const item of pendingOffline) {
       try {
-        const created = await apiPost<FieldVisitRow>("/field-visits", {
-          customerId: item.customerId,
-          notes: item.notes,
-          clientSyncId: item.clientSyncId,
-        });
-        if (item.latitude !== undefined || item.gpsExceptionReason) {
-          await apiPost(`/field-visits/${created.id}/start`, {
+        if (item.kind === "create") {
+          await apiPost<FieldVisitRow>("/field-visits", {
+            customerId: item.customerId,
+            notes: item.notes,
+            clientSyncId: item.clientSyncId,
+          });
+        } else if (item.kind === "start") {
+          await apiPost(`/field-visits/${item.visitId}/start`, {
             latitude: item.latitude,
             longitude: item.longitude,
             accuracy: item.accuracy,
             gpsExceptionReason: item.gpsExceptionReason,
           });
+        } else if (item.kind === "photo") {
+          const form = new FormData();
+          form.append("file", item.blob, item.fileName);
+          if (item.latitude !== undefined && item.longitude !== undefined) {
+            form.append("latitude", String(item.latitude));
+            form.append("longitude", String(item.longitude));
+            if (item.accuracy !== undefined) form.append("accuracy", String(item.accuracy));
+          }
+          const token = getAccessToken();
+          const res = await fetch(`${apiBase()}/field-visits/${item.visitId}/photos`, {
+            method: "POST",
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+            credentials: "include",
+            body: form,
+          });
+          if (!res.ok) throw new Error("Photo sync failed");
+        } else if (item.kind === "end") {
+          await apiPost(`/field-visits/${item.visitId}/end`, {
+            latitude: item.latitude,
+            longitude: item.longitude,
+            accuracy: item.accuracy,
+            gpsExceptionReason: item.gpsExceptionReason,
+            notes: item.notes,
+            interactionSummary: item.interactionSummary,
+          });
         }
-      } catch {
-        remaining.push(item);
+        await removeOfflineAction(item.id);
+        syncedCount += 1;
+      } catch (err) {
+        await enqueueOfflineAction({
+          ...item,
+          status: "failed",
+          lastError: err instanceof Error ? err.message : "Sync failed",
+        }).catch(() => {});
       }
     }
-    saveOffline(remaining);
+    await loadOffline();
     setBusy(false);
-    if (remaining.length === 0) {
-      toast("Offline field visits synced", "success");
+    if (syncedCount > 0) {
+      toast(`Synced ${syncedCount} offline field item(s)`, "success");
       await load();
     }
-  }, [pendingOffline, load, toast]);
+  }, [pendingOffline, loadOffline, load, toast]);
 
   useEffect(() => {
     loadOffline();
@@ -220,18 +235,23 @@ export default function FieldVisitsPage() {
       await load();
     } catch {
       const cust = customers.find((c) => c.id === customerId);
-      saveOffline([
-        ...pendingOffline,
-        {
+      try {
+        await enqueueOfflineAction({
+          id: clientSyncId,
+          kind: "create",
           clientSyncId,
           customerId,
-          customerName: cust?.name ?? "Customer",
+          customerName: cust?.name,
           notes: notes.trim() || undefined,
+          status: "pending",
           createdAt: new Date().toISOString(),
-        },
-      ]);
-      toast("Offline: visit queued locally and will sync when online", "info");
-      setCreateOpen(false);
+        });
+        await loadOffline();
+        toast("Offline: visit queued in IndexedDB and will sync when online", "info");
+        setCreateOpen(false);
+      } catch (qErr) {
+        toast(qErr instanceof Error ? qErr.message : "Could not store offline visit", "error");
+      }
     } finally {
       setBusy(false);
     }
@@ -252,7 +272,24 @@ export default function FieldVisitsPage() {
       toast("Field visit started with GPS coordinates", "success");
       await load();
     } catch (e) {
-      toast(e instanceof ApiError ? e.message : "Could not start visit", "error");
+      if (e instanceof ApiError) {
+        toast(e.message, "error");
+      } else {
+        try {
+          await enqueueOfflineAction({
+            id: `start-${visit.id}`,
+            kind: "start",
+            visitId: visit.id,
+            ...gps,
+            status: "pending",
+            createdAt: new Date().toISOString(),
+          });
+          await loadOffline();
+          toast("Offline: visit start queued in IndexedDB", "info");
+        } catch (qErr) {
+          toast(qErr instanceof Error ? qErr.message : "Could not queue visit start", "error");
+        }
+      }
     } finally {
       setBusy(false);
     }
@@ -290,8 +327,22 @@ export default function FieldVisitsPage() {
                 notes: endNotes.trim() || undefined,
                 interactionSummary: interactionSummary.trim() || undefined,
               };
-        await apiPost(`/field-visits/${gpsModal.visit.id}/end`, payload);
-        toast("Field visit completed", "success");
+        try {
+          await apiPost(`/field-visits/${gpsModal.visit.id}/end`, payload);
+          toast("Field visit completed", "success");
+        } catch (err) {
+          if (err instanceof ApiError) throw err;
+          await enqueueOfflineAction({
+            id: `end-${gpsModal.visit.id}`,
+            kind: "end",
+            visitId: gpsModal.visit.id,
+            ...payload,
+            status: "pending",
+            createdAt: new Date().toISOString(),
+          });
+          await loadOffline();
+          toast("Offline: visit completion queued in IndexedDB", "info");
+        }
       }
       setGpsModal(null);
       await load();
@@ -305,8 +356,8 @@ export default function FieldVisitsPage() {
   const onUploadPhoto = async (visitId: string, file: File | undefined) => {
     if (!file) return;
     setBusy(true);
+    const gps = await captureGps();
     try {
-      const gps = await captureGps();
       const form = new FormData();
       form.append("file", file);
       if (!("error" in gps)) {
@@ -328,7 +379,23 @@ export default function FieldVisitsPage() {
       toast("Visit photo uploaded", "success");
       await load();
     } catch (err) {
-      toast(err instanceof Error ? err.message : "Could not upload photo", "error");
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        await enqueueOfflineAction({
+          id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          kind: "photo",
+          visitId,
+          fileName: file.name,
+          mimeType: file.type || "image/jpeg",
+          blob: file,
+          ...(!("error" in gps) ? gps : {}),
+          status: "pending",
+          createdAt: new Date().toISOString(),
+        });
+        await loadOffline();
+        toast("Offline: photo saved in IndexedDB and will upload when online", "info");
+      } else {
+        toast(err instanceof Error ? err.message : "Could not upload photo", "error");
+      }
     } finally {
       setBusy(false);
     }
@@ -381,6 +448,29 @@ export default function FieldVisitsPage() {
           </span>
         </div>
       </Card>
+
+      {pendingOffline.length > 0 && (
+        <Card className="p-4">
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-ink">Offline Sync Queue ({pendingOffline.length})</h3>
+            <Button size="sm" variant="outline" onClick={syncOffline} loading={busy}>
+              Sync Now
+            </Button>
+          </div>
+          <ul className="space-y-1.5 text-xs">
+            {pendingOffline.map((item) => (
+              <li key={item.id} className="flex items-center justify-between gap-2 rounded border border-line px-2.5 py-1.5">
+                <span className="text-ink">
+                  {prettify(item.kind)} {item.kind === "photo" ? `(${item.fileName})` : item.kind === "create" && item.customerName ? `(${item.customerName})` : ""}
+                </span>
+                <Badge variant={item.status === "failed" ? "rose" : "amber"}>
+                  {item.status === "failed" ? `Failed${item.lastError ? `: ${item.lastError}` : ""}` : "Pending Sync"}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card className="p-5">
         <Table<FieldVisitRow>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   WORK_ACTIVITY_LABELS,
   WORK_BREAK_LABELS,
+  zonedLocalToIso,
   type OvertimeType,
   type WorkActivityCategory,
   type WorkBreakCategory,
@@ -238,8 +239,8 @@ export default function WorkTrackerPage() {
               description: actDesc.trim(),
               projectName: actProject.trim() || undefined,
               notes: actNotes.trim() || undefined,
-              startedAt: new Date(`${today}T${actStartTime}:00+05:30`).toISOString(),
-              endedAt: new Date(`${today}T${actEndTime}:00+05:30`).toISOString(),
+              startedAt: zonedLocalToIso(today, actStartTime, tz),
+              endedAt: zonedLocalToIso(today, actEndTime, tz),
             };
       await apiPost("/work-tracker/activities", payload);
       toast(actMode === "live" ? "Work activity started" : "Manual work activity recorded", "success");
@@ -311,8 +312,8 @@ export default function WorkTrackerPage() {
       const today = data?.today ?? new Date().toISOString().slice(0, 10);
       await apiPost("/work-tracker/overtime", {
         workDate: today,
-        startedAt: new Date(`${today}T${otStartTime}:00+05:30`).toISOString(),
-        endedAt: new Date(`${today}T${otEndTime}:00+05:30`).toISOString(),
+        startedAt: zonedLocalToIso(today, otStartTime, tz),
+        endedAt: zonedLocalToIso(today, otEndTime, tz),
         type: otType,
         reason: otReason.trim(),
         projectName: otProject.trim() || undefined,

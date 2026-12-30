@@ -85,6 +85,7 @@ export class FieldVisitController {
   async getPhotoFile(@CurrentUser() user: RequestUser, @Param("photoId") photoId: string, @Res() res: Response) {
     const { photo, buffer } = await this.visits.getPhotoFile(user, photoId);
     res.setHeader("Content-Type", photo.mimeType);
+    res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cache-Control", "private, max-age=300");
     res.send(buffer);
   }

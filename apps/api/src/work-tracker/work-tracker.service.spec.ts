@@ -3,6 +3,7 @@ jest.mock("@nestjs/schedule", () => ({
 }));
 
 import { ConflictException, ForbiddenException } from "@nestjs/common";
+import { zonedLocalToIso } from "@hrms/shared";
 import { WorkTrackerService } from "./work-tracker.service";
 import type { RequestUser } from "../common/decorators";
 
@@ -51,6 +52,7 @@ function makeMocks() {
       count: jest.fn().mockResolvedValue(0),
       create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: "ws-1", ...data })),
       update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
     workActivity: {
       findMany: jest.fn().mockResolvedValue([]),
@@ -294,8 +296,8 @@ describe("WorkTrackerService (Phase 1)", () => {
 
     const started = await svc.startBreak(empUser, { category: "lunch", note: "Lunch break" });
     expect(started.category).toBe("lunch");
-    expect(prisma.workSession.update).toHaveBeenCalledWith({
-      where: { id: "ws-1" },
+    expect(prisma.workSession.updateMany).toHaveBeenCalledWith({
+      where: { id: "ws-1", status: "active", endedAt: null },
       data: { status: "on_break" },
     });
 
@@ -495,5 +497,95 @@ describe("WorkTrackerService (Phase 1)", () => {
     });
 
     await expect(svc.employeeTimeline(empUser, "e-other", "2026-12-30")).rejects.toThrow(ForbiddenException);
+  });
+
+  it("blocks starting a live activity while on break, auto-ends live activity on break start, and prevents concurrent break race", async () => {
+    const { svc, prisma } = makeMocks();
+    const sessionStart = new Date(Date.now() - 2 * 3600_000);
+    const sessionEnd = new Date(Date.now() + 3 * 3600_000);
+
+    // 1. Break followed by live activity -> rejected
+    prisma.workSession.findUnique.mockResolvedValue({
+      id: "ws-1",
+      employeeId: "e-1",
+      status: "on_break",
+      startedAt: sessionStart,
+      expectedEndAt: sessionEnd,
+      endedAt: null,
+      isTrackingEnabled: true,
+    });
+    await expect(
+      svc.createActivity(empUser, {
+        mode: "live",
+        category: "development_programming",
+        description: "Coding while on break",
+      }),
+    ).rejects.toThrow(ConflictException);
+
+    // 2. Live activity followed by break start -> safely ends live activity & starts break
+    prisma.workSession.findUnique.mockResolvedValue({
+      id: "ws-1",
+      employeeId: "e-1",
+      status: "active",
+      startedAt: sessionStart,
+      expectedEndAt: sessionEnd,
+      endedAt: null,
+      isTrackingEnabled: true,
+    });
+    prisma.workSession.updateMany.mockResolvedValue({ count: 1 });
+    prisma.workBreak.findFirst.mockResolvedValue(null);
+    prisma.workActivity.findFirst.mockResolvedValue({
+      id: "wa-open",
+      startedAt: new Date(Date.now() - 20 * 60_000),
+      endedAt: null,
+    });
+
+    const brk = await svc.startBreak(empUser, { category: "tea" });
+    expect(brk.category).toBe("tea");
+    expect(prisma.workActivity.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "wa-open" },
+        data: expect.objectContaining({ endedAt: expect.any(Date) }),
+      }),
+    );
+
+    // 3. Concurrent break start when atomic updateMany sees count === 0 -> rejected
+    prisma.workSession.updateMany.mockResolvedValue({ count: 0 });
+    await expect(svc.startBreak(empUser, { category: "lunch" })).rejects.toThrow(ConflictException);
+  });
+
+  it("closes open activities and breaks on checkout", async () => {
+    const { svc, prisma } = makeMocks();
+    const checkOutAt = new Date("2026-12-30T12:00:00.000Z");
+    prisma.workSession.findUnique.mockResolvedValue({
+      id: "ws-1",
+      status: "on_break",
+      endedAt: null,
+      isTrackingEnabled: true,
+    });
+    prisma.workActivity.findMany.mockResolvedValue([
+      { id: "wa-1", startedAt: new Date("2026-12-30T10:00:00.000Z"), endedAt: null },
+    ]);
+    prisma.workBreak.findMany.mockResolvedValue([
+      { id: "wb-1", startedAt: new Date("2026-12-30T11:45:00.000Z"), endedAt: null },
+    ]);
+
+    const res = await svc.stopSessionForCheckOut("c-1", "e-1", "2026-12-30", checkOutAt);
+    expect(res?.status).toBe("completed");
+    expect(prisma.workActivity.update).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "wa-1" } }),
+    );
+    expect(prisma.workBreak.update).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "wb-1" } }),
+    );
+  });
+
+  it("converts policy local times accurately for Asia/Kolkata and DST timezone America/New_York", () => {
+    // Asia/Kolkata is always UTC+05:30 -> 09:30 IST = 04:00 UTC
+    expect(zonedLocalToIso("2026-12-30", "09:30", "Asia/Kolkata")).toBe("2026-12-30T04:00:00.000Z");
+    // America/New_York winter (EST, UTC-05:00) -> 09:30 EST = 14:30 UTC
+    expect(zonedLocalToIso("2026-01-15", "09:30", "America/New_York")).toBe("2026-01-15T14:30:00.000Z");
+    // America/New_York summer (EDT, UTC-04:00) -> 09:30 EDT = 13:30 UTC
+    expect(zonedLocalToIso("2026-07-15", "09:30", "America/New_York")).toBe("2026-07-15T13:30:00.000Z");
   });
 });

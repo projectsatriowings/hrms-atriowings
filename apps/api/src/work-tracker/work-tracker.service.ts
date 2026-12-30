@@ -587,27 +587,97 @@ export class WorkTrackerService {
   }
 
   async createActivity(user: RequestUser, dto: CreateWorkActivityInput) {
-    const { policy, session } = await this.getTodaySessionOrThrow(user);
+    const { policy, session: initialSession } = await this.getTodaySessionOrThrow(user);
     if (!policy.allowManualActivities) {
       throw new ForbiddenException({ code: "manual_activities_disabled", message: "Manual work activity logging is disabled" });
     }
 
-    const now = new Date();
-    if (session.endedAt || !session.isTrackingEnabled || now >= session.expectedEndAt) {
-      throw new ConflictException({ code: "session_closed", message: "Cannot add activities after checkout or scheduled cutoff" });
-    }
-
-    const existing = await this.prisma.workActivity.findMany({
-      where: { sessionId: session.id },
-      orderBy: { startedAt: "asc" },
-    });
-
-    if (dto.mode === "live") {
-      const open = existing.find((a) => !a.endedAt);
-      if (open) {
-        throw new ConflictException({ code: "overlapping_activity", message: "End your current activity before starting another" });
+    const run = async (tx: Pick<PrismaService, "workSession" | "workActivity" | "workBreak">) => {
+      const session = (await tx.workSession.findUnique({ where: { id: initialSession.id } })) ?? initialSession;
+      const now = new Date();
+      if (session.endedAt || !session.isTrackingEnabled || now >= session.expectedEndAt) {
+        throw new ConflictException({ code: "session_closed", message: "Cannot add activities after checkout or scheduled cutoff" });
       }
-      return this.prisma.workActivity.create({
+
+      const [existing, breaks] = await Promise.all([
+        tx.workActivity.findMany({
+          where: { sessionId: session.id },
+          orderBy: { startedAt: "asc" },
+        }),
+        tx.workBreak.findMany({
+          where: { sessionId: session.id },
+          orderBy: { startedAt: "asc" },
+        }),
+      ]);
+
+      if (dto.mode === "live") {
+        if (session.status === "on_break") {
+          throw new ConflictException({ code: "on_break", message: "End your break before starting a live work activity" });
+        }
+        const open = existing.find((a) => !a.endedAt);
+        if (open) {
+          throw new ConflictException({ code: "overlapping_activity", message: "End your current activity before starting another" });
+        }
+        return tx.workActivity.create({
+          data: {
+            companyId: user.companyId,
+            employeeId: session.employeeId,
+            sessionId: session.id,
+            source: "manual",
+            category: dto.category,
+            description: dto.description,
+            notes: dto.notes,
+            taskId: dto.taskId,
+            customerId: dto.customerId,
+            projectName: dto.projectName,
+            startedAt: now,
+            endedAt: null,
+            durationMinutes: 0,
+            isManualSubmission: false,
+          },
+        });
+      }
+
+      // Manual missed-activity submission
+      if (!dto.startedAt) {
+        throw new BadRequestException({ code: "missing_start_time", message: "Start time is required for manual activity entry" });
+      }
+      const start = new Date(dto.startedAt);
+      let end: Date;
+      if (dto.endedAt) {
+        end = new Date(dto.endedAt);
+      } else if (dto.durationMinutes) {
+        end = new Date(start.getTime() + dto.durationMinutes * 60_000);
+      } else {
+        throw new BadRequestException({ code: "missing_end_or_duration", message: "Provide an end time or duration" });
+      }
+
+      if (end <= start) {
+        throw new BadRequestException({ code: "invalid_time_range", message: "End time must be after start time" });
+      }
+      if (start < session.startedAt || end > session.expectedEndAt) {
+        throw new BadRequestException({
+          code: "outside_session_window",
+          message: "Activity time must fall within today's permitted work session window",
+        });
+      }
+
+      const overlapsActivity = existing.some((a) => {
+        const aEnd = a.endedAt ?? now;
+        return a.startedAt < end && aEnd > start;
+      });
+      if (overlapsActivity) {
+        throw new ConflictException({ code: "overlapping_activity", message: "This time range overlaps with an existing activity" });
+      }
+      const overlapsBreak = breaks.some((b) => {
+        const bEnd = b.endedAt ?? now;
+        return b.startedAt < end && bEnd > start;
+      });
+      if (overlapsBreak) {
+        throw new ConflictException({ code: "overlapping_break", message: "This time range overlaps with a recorded break" });
+      }
+
+      return tx.workActivity.create({
         data: {
           companyId: user.companyId,
           employeeId: session.employeeId,
@@ -619,64 +689,18 @@ export class WorkTrackerService {
           taskId: dto.taskId,
           customerId: dto.customerId,
           projectName: dto.projectName,
-          startedAt: now,
-          endedAt: null,
-          durationMinutes: 0,
-          isManualSubmission: false,
+          startedAt: start,
+          endedAt: end,
+          durationMinutes: minutesBetween(start, end),
+          isManualSubmission: true,
         },
       });
-    }
+    };
 
-    // Manual missed-activity submission
-    if (!dto.startedAt) {
-      throw new BadRequestException({ code: "missing_start_time", message: "Start time is required for manual activity entry" });
+    if (typeof this.prisma.$transaction === "function") {
+      return this.prisma.$transaction((tx) => run(tx));
     }
-    const start = new Date(dto.startedAt);
-    let end: Date;
-    if (dto.endedAt) {
-      end = new Date(dto.endedAt);
-    } else if (dto.durationMinutes) {
-      end = new Date(start.getTime() + dto.durationMinutes * 60_000);
-    } else {
-      throw new BadRequestException({ code: "missing_end_or_duration", message: "Provide an end time or duration" });
-    }
-
-    if (end <= start) {
-      throw new BadRequestException({ code: "invalid_time_range", message: "End time must be after start time" });
-    }
-    if (start < session.startedAt || end > session.expectedEndAt) {
-      throw new BadRequestException({
-        code: "outside_session_window",
-        message: "Activity time must fall within today's permitted work session window",
-      });
-    }
-
-    const overlaps = existing.some((a) => {
-      const aEnd = a.endedAt ?? now;
-      return a.startedAt < end && aEnd > start;
-    });
-    if (overlaps) {
-      throw new ConflictException({ code: "overlapping_activity", message: "This time range overlaps with an existing activity" });
-    }
-
-    return this.prisma.workActivity.create({
-      data: {
-        companyId: user.companyId,
-        employeeId: session.employeeId,
-        sessionId: session.id,
-        source: "manual",
-        category: dto.category,
-        description: dto.description,
-        notes: dto.notes,
-        taskId: dto.taskId,
-        customerId: dto.customerId,
-        projectName: dto.projectName,
-        startedAt: start,
-        endedAt: end,
-        durationMinutes: minutesBetween(start, end),
-        isManualSubmission: true,
-      },
-    });
+    return run(this.prisma);
   }
 
   async endActivity(user: RequestUser, id: string) {
@@ -729,24 +753,60 @@ export class WorkTrackerService {
     });
   }
 
+  /**
+   * Starts a break for the current active session.
+   * Consistent rule: if a live WorkActivity is open, it is safely ended at `now`
+   * inside the same transaction so activity and break records never overlap.
+   */
   async startBreak(user: RequestUser, dto: StartBreakInput) {
-    const { session } = await this.getTodaySessionOrThrow(user);
-    const now = new Date();
-    if (session.endedAt || !session.isTrackingEnabled || now >= session.expectedEndAt) {
-      throw new ConflictException({ code: "session_closed", message: "Cannot start a break after checkout or cutoff" });
-    }
-    if (session.status === "on_break") {
-      throw new ConflictException({ code: "already_on_break", message: "A break is already in progress" });
-    }
-    const openBreak = await this.prisma.workBreak.findFirst({
-      where: { sessionId: session.id, endedAt: null },
-    });
-    if (openBreak) {
-      throw new ConflictException({ code: "already_on_break", message: "A break is already in progress" });
-    }
+    const { session: initialSession } = await this.getTodaySessionOrThrow(user);
 
-    const [brk] = await Promise.all([
-      this.prisma.workBreak.create({
+    const run = async (tx: Pick<PrismaService, "workSession" | "workActivity" | "workBreak">) => {
+      const session = (await tx.workSession.findUnique({ where: { id: initialSession.id } })) ?? initialSession;
+      const now = new Date();
+      if (session.endedAt || !session.isTrackingEnabled || now >= session.expectedEndAt) {
+        throw new ConflictException({ code: "session_closed", message: "Cannot start a break after checkout or cutoff" });
+      }
+      if (session.status === "on_break") {
+        throw new ConflictException({ code: "already_on_break", message: "A break is already in progress" });
+      }
+      const openBreak = await tx.workBreak.findFirst({ where: { sessionId: session.id, endedAt: null } });
+      if (openBreak) {
+        throw new ConflictException({ code: "already_on_break", message: "A break is already in progress" });
+      }
+
+      // Atomic state transition: prevents concurrent startBreak race conditions
+      if (typeof tx.workSession.updateMany === "function") {
+        const transitioned = await tx.workSession.updateMany({
+          where: { id: session.id, status: "active", endedAt: null },
+          data: { status: "on_break" },
+        });
+        if (transitioned.count === 0) {
+          throw new ConflictException({
+            code: "already_on_break",
+            message: "A break is already in progress or session is not active",
+          });
+        }
+      } else {
+        await tx.workSession.update({
+          where: { id: session.id },
+          data: { status: "on_break" },
+        });
+      }
+
+      // Safely end any open live WorkActivity at `now`
+      const openActivity = await tx.workActivity.findFirst({ where: { sessionId: session.id, endedAt: null } });
+      if (openActivity) {
+        await tx.workActivity.update({
+          where: { id: openActivity.id },
+          data: {
+            endedAt: now,
+            durationMinutes: minutesBetween(openActivity.startedAt, now),
+          },
+        });
+      }
+
+      return tx.workBreak.create({
         data: {
           companyId: user.companyId,
           employeeId: session.employeeId,
@@ -755,13 +815,13 @@ export class WorkTrackerService {
           note: dto.note,
           startedAt: now,
         },
-      }),
-      this.prisma.workSession.update({
-        where: { id: session.id },
-        data: { status: "on_break" },
-      }),
-    ]);
-    return brk;
+      });
+    };
+
+    if (typeof this.prisma.$transaction === "function") {
+      return this.prisma.$transaction((tx) => run(tx));
+    }
+    return run(this.prisma);
   }
 
   async endBreak(user: RequestUser) {

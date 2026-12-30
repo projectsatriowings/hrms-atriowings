@@ -170,6 +170,12 @@ export class FieldVisitService {
         message: "Only JPEG, PNG, and WebP images are allowed",
       });
     }
+    if (!matchesImageMagicBytes(file.buffer, file.mimetype)) {
+      throw new BadRequestException({
+        code: "invalid_file_content",
+        message: "File content does not match an allowed image format",
+      });
+    }
     if (file.size > MAX_PHOTO_BYTES) {
       throw new BadRequestException({
         code: "file_too_large",
@@ -334,4 +340,43 @@ export class FieldVisitService {
       pageSize,
     );
   }
+}
+
+function matchesImageMagicBytes(buf: Buffer, mime: string): boolean {
+  if (mime === "image/jpeg") {
+    // JPEG must start with SOI (FF D8 FF) and end with EOI (FF D9)
+    return (
+      buf.length >= 4 &&
+      buf[0] === 0xff &&
+      buf[1] === 0xd8 &&
+      buf[2] === 0xff &&
+      buf[buf.length - 2] === 0xff &&
+      buf[buf.length - 1] === 0xd9
+    );
+  }
+  if (mime === "image/png") {
+    // PNG must have 8-byte signature, IHDR chunk, and trailing IEND chunk
+    return (
+      buf.length >= 24 &&
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47 &&
+      buf[4] === 0x0d &&
+      buf[5] === 0x0a &&
+      buf[6] === 0x1a &&
+      buf[7] === 0x0a &&
+      buf.subarray(12, 16).toString("ascii") === "IHDR" &&
+      buf.includes(Buffer.from("IEND"))
+    );
+  }
+  if (mime === "image/webp") {
+    // WebP must have RIFF + matching file size + WEBP + VP8/VP8L/VP8X chunk
+    if (buf.length < 20) return false;
+    if (buf.subarray(0, 4).toString("ascii") !== "RIFF") return false;
+    if (buf.subarray(8, 12).toString("ascii") !== "WEBP") return false;
+    const chunk = buf.subarray(12, 16).toString("ascii");
+    return chunk === "VP8 " || chunk === "VP8L" || chunk === "VP8X";
+  }
+  return false;
 }

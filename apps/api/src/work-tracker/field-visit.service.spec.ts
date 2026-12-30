@@ -80,6 +80,68 @@ describe("FieldVisitService (Phase 4)", () => {
     ).rejects.toThrow(BadRequestException);
   });
 
+  it("rejects spoofed image MIME header when magic bytes do not match", async () => {
+    const { svc, prisma } = makeMocks();
+    prisma.fieldVisit.findFirst.mockResolvedValue({ id: "fv-1", status: "active" });
+
+    await expect(
+      svc.uploadPhoto(
+        empUser,
+        "fv-1",
+        {
+          originalname: "evil.jpg",
+          mimetype: "image/jpeg",
+          size: 32,
+          buffer: Buffer.from("<script>alert(1)</script>"),
+        },
+        {},
+      ),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it("rejects truncated/malformed JPEG lacking EOI marker even when header starts with FF D8 FF", async () => {
+    const { svc, prisma } = makeMocks();
+    prisma.fieldVisit.findFirst.mockResolvedValue({ id: "fv-1", status: "active" });
+
+    await expect(
+      svc.uploadPhoto(
+        empUser,
+        "fv-1",
+        {
+          originalname: "malformed.jpg",
+          mimetype: "image/jpeg",
+          size: 16,
+          buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46]),
+        },
+        {},
+      ),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it("rejects oversized uploads above 5 MB", async () => {
+    const { svc, prisma } = makeMocks();
+    prisma.fieldVisit.findFirst.mockResolvedValue({ id: "fv-1", status: "active" });
+    const bigBuf = Buffer.concat([
+      Buffer.from([0xff, 0xd8, 0xff, 0xe0]),
+      Buffer.alloc(5 * 1024 * 1024 + 10),
+      Buffer.from([0xff, 0xd9]),
+    ]);
+
+    await expect(
+      svc.uploadPhoto(
+        empUser,
+        "fv-1",
+        {
+          originalname: "huge.jpg",
+          mimetype: "image/jpeg",
+          size: bigBuf.length,
+          buffer: bigBuf,
+        },
+        {},
+      ),
+    ).rejects.toThrow(BadRequestException);
+  });
+
   it("denies photo access to unauthorized employees", async () => {
     const { svc, prisma } = makeMocks();
     prisma.fieldVisitPhoto.findFirst.mockResolvedValue({

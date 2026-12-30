@@ -5,41 +5,30 @@
 let currentDomain = null;
 let segmentStart = null;
 let sessionActive = false;
+let expectedEndMs = null;
+let pollTimer = null;
 
 async function getConfig() {
   return chrome.storage.local.get(["apiBase", "deviceToken"]);
 }
 
-async function checkSessionStatus() {
-  const { apiBase, deviceToken } = await getConfig();
-  if (!apiBase || !deviceToken) {
-    sessionActive = false;
-    return false;
-  }
-  try {
-    const res = await fetch(`${apiBase}/work-tracker/collector/status`, {
-      headers: { "x-device-token": deviceToken },
-    });
-    if (!res.ok) {
-      sessionActive = false;
-      return false;
-    }
-    const data = await res.json();
-    sessionActive = Boolean(data.active);
-    if (!sessionActive) {
-      currentDomain = null;
-      segmentStart = null;
-    }
-    return sessionActive;
-  } catch {
-    sessionActive = false;
-    return false;
+function stopLocalCollection() {
+  sessionActive = false;
+  expectedEndMs = null;
+  currentDomain = null;
+  segmentStart = null;
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
   }
 }
 
 async function flushSegment(endAt) {
   if (!sessionActive || !currentDomain || !segmentStart) return;
-  if (endAt.getTime() - segmentStart.getTime() < 60_000) return;
+  if (expectedEndMs && endAt.getTime() > expectedEndMs) {
+    endAt = new Date(expectedEndMs);
+  }
+  if (endAt.getTime() - segmentStart.getTime() < 5_000) return;
 
   const { apiBase, deviceToken } = await getConfig();
   if (!apiBase || !deviceToken) return;
@@ -70,7 +59,60 @@ async function flushSegment(endAt) {
   }
 }
 
+async function checkSessionStatus() {
+  if (expectedEndMs && Date.now() >= expectedEndMs) {
+    await flushSegment(new Date(expectedEndMs));
+    stopLocalCollection();
+    return false;
+  }
+
+  const { apiBase, deviceToken } = await getConfig();
+  if (!apiBase || !deviceToken) {
+    stopLocalCollection();
+    return false;
+  }
+  try {
+    const res = await fetch(`${apiBase}/work-tracker/collector/status`, {
+      headers: { "x-device-token": deviceToken },
+    });
+    if (!res.ok) {
+      stopLocalCollection();
+      return false;
+    }
+    const data = await res.json();
+    const nextActive = Boolean(data.active);
+    expectedEndMs = data.expectedEndAt ? new Date(data.expectedEndAt).getTime() : null;
+
+    if (!nextActive || (expectedEndMs && Date.now() >= expectedEndMs)) {
+      if (sessionActive) {
+        await flushSegment(new Date());
+      }
+      stopLocalCollection();
+      return false;
+    }
+
+    sessionActive = true;
+    if (expectedEndMs) {
+      chrome.alarms.create("attenza-cutoff", { when: expectedEndMs });
+    }
+    if (!pollTimer) {
+      pollTimer = setInterval(() => {
+        checkSessionStatus();
+      }, 5000);
+    }
+    return true;
+  } catch {
+    stopLocalCollection();
+    return false;
+  }
+}
+
 async function handleActiveTabChange() {
+  if (expectedEndMs && Date.now() >= expectedEndMs) {
+    await flushSegment(new Date(expectedEndMs));
+    stopLocalCollection();
+    return;
+  }
   const active = await checkSessionStatus();
   if (!active) return;
 
@@ -89,9 +131,14 @@ async function handleActiveTabChange() {
 }
 
 chrome.alarms.create("attenza-session-check", { periodInMinutes: 1 });
-chrome.alarms.onAlarm.addListener((alarm) => {
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name === "attenza-cutoff") {
+    await flushSegment(new Date(expectedEndMs ?? Date.now()));
+    stopLocalCollection();
+    return;
+  }
   if (alarm.name === "attenza-session-check") {
-    handleActiveTabChange();
+    await handleActiveTabChange();
   }
 });
 chrome.tabs.onActivated.addListener(() => handleActiveTabChange());
