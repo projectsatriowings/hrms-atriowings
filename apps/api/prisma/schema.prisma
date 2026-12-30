@@ -86,6 +86,61 @@ enum QuotationStatus {
   converted
 }
 
+enum WorkSessionStatus {
+  active
+  on_break
+  stopped
+  interrupted
+  completed
+}
+
+enum WorkSessionStopReason {
+  checkout
+  cutoff
+  manual
+  interrupted
+}
+
+enum WorkActivityCategory {
+  development_programming
+  debugging_testing
+  research_analysis
+  client_call
+  internal_team_discussion
+  external_meeting
+  document_reading_review
+  documentation_report_preparation
+  video_editing
+  graphic_design
+  excel_data_entry
+  telecalling
+  marketing_lead_generation
+  field_visit
+  training_learning
+  administrative_work
+  other
+}
+
+enum WorkActivitySource {
+  manual
+  desktop_agent
+  browser_extension
+}
+
+enum WorkBreakCategory {
+  tea
+  lunch
+  personal
+  other
+}
+
+enum IdleClassification {
+  unclassified
+  idle
+  break
+  offline_work
+}
+
 // ── Company & auth ─────────────────────────────────────────────────────
 
 model Company {
@@ -116,6 +171,8 @@ model Company {
   invoices           Invoice[]
   quotations         Quotation[]
   auditLogs          AuditLog[]
+  monitoringPolicies MonitoringPolicy[]
+  workSessions       WorkSession[]
 }
 
 model User {
@@ -233,6 +290,7 @@ model Employee {
   leaveRequests    LeaveRequest[]
   payrollRecords   PayrollRecord[]
   payrollAdjustments PayrollAdjustment[]
+  workSessions     WorkSession[]
 
   @@unique([companyId, employeeCode])
   @@unique([companyId, workEmail])
@@ -315,6 +373,7 @@ model AttendanceRecord {
 
   corrections AttendanceCorrection[]
   biometricPunches BiometricPunch[]
+  workSessions WorkSession[]
 
   @@unique([employeeId, workDate])
   @@index([companyId, workDate])
@@ -690,4 +749,117 @@ model QuotationItem {
   amount      Decimal   @db.Decimal(12, 2)
 
   @@index([quotationId])
+}
+
+// ── Work Tracker (Phase 1: Sessions & Policy) ──────────────────────────
+
+model MonitoringPolicy {
+  id                    String   @id @default(cuid())
+  companyId             String   @unique
+  company               Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  enabled               Boolean  @default(true)
+  workStart             String   @default("09:30") // HH:mm in timezone
+  workEnd               String   @default("18:00")
+  timezone              String   @default("Asia/Kolkata")
+  idleThresholdMinutes  Int      @default(10)
+  cutoffGraceMinutes    Int      @default(0)
+  allowManualActivities Boolean  @default(true)
+  allowDesktopCollector Boolean  @default(false)
+  allowBrowserExtension Boolean  @default(false)
+  requireFieldPhoto     Boolean  @default(true)
+  dataRetentionDays     Int      @default(90)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model WorkSession {
+  id                 String                 @id @default(cuid())
+  companyId          String
+  company            Company                @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId         String
+  employee           Employee               @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  attendanceRecordId String?
+  attendanceRecord   AttendanceRecord?      @relation(fields: [attendanceRecordId], references: [id], onDelete: SetNull)
+  workDate           DateTime               @db.Date
+  status             WorkSessionStatus      @default(active)
+  startedAt          DateTime
+  expectedEndAt      DateTime
+  endedAt            DateTime?
+  stopReason         WorkSessionStopReason?
+  lastHeartbeatAt    DateTime?
+  activeMinutes      Int                    @default(0)
+  idleMinutes        Int                    @default(0)
+  breakMinutes       Int                    @default(0)
+  isTrackingEnabled  Boolean                @default(true)
+  notes              String?
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  activities         WorkActivity[]
+  breaks             WorkBreak[]
+  idleIntervals      WorkIdleInterval[]
+
+  @@unique([employeeId, workDate])
+  @@index([companyId, workDate])
+  @@index([companyId, status])
+  @@index([attendanceRecordId])
+}
+
+model WorkActivity {
+  id                 String               @id @default(cuid())
+  companyId          String
+  employeeId         String
+  sessionId          String
+  session            WorkSession          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  source             WorkActivitySource   @default(manual)
+  category           WorkActivityCategory
+  description        String
+  notes              String?
+  taskId             String?
+  customerId         String?
+  projectName        String?
+  startedAt          DateTime
+  endedAt            DateTime?
+  durationMinutes    Int                  @default(0)
+  isManualSubmission Boolean              @default(false)
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@index([sessionId, startedAt])
+  @@index([companyId, employeeId, startedAt])
+}
+
+model WorkBreak {
+  id              String            @id @default(cuid())
+  companyId       String
+  employeeId      String
+  sessionId       String
+  session         WorkSession       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  category        WorkBreakCategory
+  note            String?
+  startedAt       DateTime
+  endedAt         DateTime?
+  durationMinutes Int               @default(0)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([sessionId, startedAt])
+  @@index([companyId, employeeId, startedAt])
+}
+
+model WorkIdleInterval {
+  id              String             @id @default(cuid())
+  companyId       String
+  employeeId      String
+  sessionId       String
+  session         WorkSession        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  startedAt       DateTime
+  endedAt         DateTime
+  durationMinutes Int
+  classification  IdleClassification @default(unclassified)
+  note            String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([sessionId, startedAt])
 }

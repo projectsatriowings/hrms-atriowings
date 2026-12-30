@@ -1,0 +1,292 @@
+jest.mock("@nestjs/schedule", () => ({
+  Cron: () => () => undefined,
+}));
+
+import { ConflictException } from "@nestjs/common";
+import { WorkTrackerService } from "./work-tracker.service";
+import type { RequestUser } from "../common/decorators";
+
+const empUser: RequestUser = {
+  userId: "u-1",
+  companyId: "c-1",
+  role: "employee",
+  email: "emp@example.com",
+  employeeId: "e-1",
+};
+
+function makeMocks() {
+  const prisma = {
+    company: {
+      findUnique: jest.fn().mockResolvedValue({ id: "c-1", timezone: "Asia/Kolkata" }),
+    },
+    employee: {
+      findFirst: jest.fn().mockResolvedValue({ id: "e-1", companyId: "c-1", employmentStatus: "active" }),
+    },
+    monitoringPolicy: {
+      findUnique: jest.fn().mockResolvedValue({
+        id: "mp-1",
+        companyId: "c-1",
+        enabled: true,
+        workStart: "09:30",
+        workEnd: "18:00",
+        timezone: "Asia/Kolkata",
+        idleThresholdMinutes: 10,
+        cutoffGraceMinutes: 0,
+        allowManualActivities: true,
+        allowDesktopCollector: false,
+        allowBrowserExtension: false,
+        requireFieldPhoto: true,
+        dataRetentionDays: 90,
+      }),
+      create: jest.fn(),
+      update: jest.fn(),
+    },
+    attendanceRecord: {
+      findUnique: jest.fn(),
+    },
+    workSession: {
+      findUnique: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
+      count: jest.fn().mockResolvedValue(0),
+      create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: "ws-1", ...data })),
+      update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
+    },
+    workActivity: {
+      findMany: jest.fn().mockResolvedValue([]),
+      findFirst: jest.fn(),
+      create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: "wa-1", ...data })),
+      update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
+    },
+    workBreak: {
+      findMany: jest.fn().mockResolvedValue([]),
+      findFirst: jest.fn(),
+      create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: "wb-1", ...data })),
+      update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
+    },
+    workIdleInterval: {
+      findMany: jest.fn().mockResolvedValue([]),
+      findFirst: jest.fn(),
+      update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
+    },
+  };
+  const audit = { log: jest.fn().mockResolvedValue(undefined) };
+  const svc = new WorkTrackerService(prisma as never, audit as never);
+  return { svc, prisma, audit };
+}
+
+describe("WorkTrackerService (Phase 1)", () => {
+  it("starts a work session on check-in before cutoff", async () => {
+    const { svc, prisma } = makeMocks();
+    // 09:30 IST = 04:00 UTC
+    const checkInAt = new Date("2026-12-30T04:00:00.000Z");
+    prisma.workSession.findUnique.mockResolvedValue(null);
+
+    const session = await svc.startSessionForCheckIn("c-1", "e-1", "att-1", "2026-12-30", checkInAt);
+    expect(session).toBeTruthy();
+    expect(session?.status).toBe("active");
+    expect(session?.isTrackingEnabled).toBe(true);
+    expect(prisma.workSession.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not start a work session when monitoring policy is disabled", async () => {
+    const { svc, prisma } = makeMocks();
+    prisma.monitoringPolicy.findUnique.mockResolvedValue({
+      id: "mp-1",
+      companyId: "c-1",
+      enabled: false,
+      workStart: "09:30",
+      workEnd: "18:00",
+      timezone: "Asia/Kolkata",
+      cutoffGraceMinutes: 0,
+    });
+
+    const session = await svc.startSessionForCheckIn(
+      "c-1",
+      "e-1",
+      "att-1",
+      "2026-12-30",
+      new Date("2026-12-30T04:00:00.000Z"),
+    );
+    expect(session).toBeNull();
+    expect(prisma.workSession.create).not.toHaveBeenCalled();
+  });
+
+  it("stops the work session immediately on check-out", async () => {
+    const { svc, prisma } = makeMocks();
+    const checkOutAt = new Date("2026-12-30T12:00:00.000Z");
+    prisma.workSession.findUnique.mockResolvedValue({
+      id: "ws-1",
+      status: "active",
+      endedAt: null,
+      isTrackingEnabled: true,
+    });
+
+    const stopped = await svc.stopSessionForCheckOut("c-1", "e-1", "2026-12-30", checkOutAt);
+    expect(stopped?.status).toBe("completed");
+    expect(stopped?.stopReason).toBe("checkout");
+    expect(stopped?.isTrackingEnabled).toBe(false);
+    expect(stopped?.endedAt).toEqual(checkOutAt);
+  });
+
+  it("rejects heartbeat after session is stopped or past cutoff", async () => {
+    const { svc, prisma } = makeMocks();
+    prisma.workSession.findUnique.mockResolvedValue({
+      id: "ws-1",
+      status: "completed",
+      endedAt: new Date("2026-12-30T12:00:00.000Z"),
+      expectedEndAt: new Date("2026-12-30T12:30:00.000Z"),
+      isTrackingEnabled: false,
+    });
+
+    await expect(svc.heartbeat(empUser, { activeDeltaMinutes: 1, idleDeltaMinutes: 0 })).rejects.toThrow(
+      ConflictException,
+    );
+  });
+
+  it("autoStopAtCutoff stops expired active sessions with cutoff reason", async () => {
+    const { svc, prisma } = makeMocks();
+    const expectedEndAt = new Date("2026-12-30T12:30:00.000Z");
+    prisma.workSession.findMany.mockResolvedValue([{ id: "ws-1", expectedEndAt }]);
+
+    const res = await svc.autoStopAtCutoff();
+    expect(res).toEqual({ stopped: 1 });
+    expect(prisma.workSession.update).toHaveBeenCalledWith({
+      where: { id: "ws-1" },
+      data: {
+        status: "stopped",
+        stopReason: "cutoff",
+        endedAt: expectedEndAt,
+        isTrackingEnabled: false,
+      },
+    });
+  });
+
+  it("marks session as interrupted when stop reason is interrupted", async () => {
+    const { svc, prisma } = makeMocks();
+    prisma.workSession.findUnique.mockResolvedValue({
+      id: "ws-1",
+      status: "active",
+      endedAt: null,
+      isTrackingEnabled: true,
+      notes: null,
+    });
+
+    const res = await svc.stopSession(empUser, { reason: "interrupted", notes: "Laptop shutdown" });
+    expect(res.status).toBe("interrupted");
+    expect(res.stopReason).toBe("interrupted");
+    expect(res.isTrackingEnabled).toBe(false);
+  });
+
+  it("records a manual missed activity and marks it as manual submission", async () => {
+    const { svc, prisma } = makeMocks();
+    const sessionStart = new Date(Date.now() - 3 * 3600_000);
+    const sessionEnd = new Date(Date.now() + 3 * 3600_000);
+    prisma.workSession.findUnique.mockResolvedValue({
+      id: "ws-1",
+      employeeId: "e-1",
+      status: "active",
+      startedAt: sessionStart,
+      expectedEndAt: sessionEnd,
+      endedAt: null,
+      isTrackingEnabled: true,
+    });
+    prisma.workActivity.findMany.mockResolvedValue([]);
+
+    const actStart = new Date(Date.now() - 2 * 3600_000);
+    const actEnd = new Date(Date.now() - 1 * 3600_000);
+    const created = await svc.createActivity(empUser, {
+      mode: "manual",
+      category: "client_call",
+      description: "Client requirement discussion",
+      startedAt: actStart.toISOString(),
+      endedAt: actEnd.toISOString(),
+    });
+    expect(created.isManualSubmission).toBe(true);
+    expect(created.durationMinutes).toBe(60);
+    expect(created.category).toBe("client_call");
+  });
+
+  it("prevents overlapping work activity entries", async () => {
+    const { svc, prisma } = makeMocks();
+    const sessionStart = new Date(Date.now() - 3 * 3600_000);
+    const sessionEnd = new Date(Date.now() + 3 * 3600_000);
+    prisma.workSession.findUnique.mockResolvedValue({
+      id: "ws-1",
+      employeeId: "e-1",
+      status: "active",
+      startedAt: sessionStart,
+      expectedEndAt: sessionEnd,
+      endedAt: null,
+      isTrackingEnabled: true,
+    });
+    prisma.workActivity.findMany.mockResolvedValue([
+      {
+        id: "wa-existing",
+        startedAt: new Date(Date.now() - 2 * 3600_000),
+        endedAt: new Date(Date.now() - 1 * 3600_000),
+      },
+    ]);
+
+    await expect(
+      svc.createActivity(empUser, {
+        mode: "manual",
+        category: "document_reading_review",
+        description: "Reading spec",
+        startedAt: new Date(Date.now() - 90 * 60_000).toISOString(),
+        endedAt: new Date(Date.now() - 30 * 60_000).toISOString(),
+      }),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it("starts and ends a break and increments breakMinutes", async () => {
+    const { svc, prisma } = makeMocks();
+    const sessionStart = new Date(Date.now() - 2 * 3600_000);
+    const sessionEnd = new Date(Date.now() + 4 * 3600_000);
+    prisma.workSession.findUnique.mockResolvedValue({
+      id: "ws-1",
+      employeeId: "e-1",
+      status: "active",
+      startedAt: sessionStart,
+      expectedEndAt: sessionEnd,
+      endedAt: null,
+      isTrackingEnabled: true,
+    });
+    prisma.workBreak.findFirst.mockResolvedValue(null);
+
+    const started = await svc.startBreak(empUser, { category: "lunch", note: "Lunch break" });
+    expect(started.category).toBe("lunch");
+    expect(prisma.workSession.update).toHaveBeenCalledWith({
+      where: { id: "ws-1" },
+      data: { status: "on_break" },
+    });
+
+    prisma.workBreak.findFirst.mockResolvedValue({
+      id: "wb-1",
+      startedAt: new Date(Date.now() - 30 * 60_000),
+      endedAt: null,
+    });
+    const ended = await svc.endBreak(empUser);
+    expect(ended.durationMinutes).toBeGreaterThanOrEqual(29);
+    expect(prisma.workSession.update).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: { id: "ws-1" },
+        data: expect.objectContaining({ status: "active" }),
+      }),
+    );
+  });
+
+  it("classifies an idle interval without converting all idle to breaks", async () => {
+    const { svc, prisma } = makeMocks();
+    prisma.workIdleInterval.findFirst.mockResolvedValue({
+      id: "wi-1",
+      classification: "unclassified",
+      note: null,
+    });
+
+    const updated = await svc.classifyIdle(empUser, "wi-1", {
+      classification: "offline_work",
+      note: "Reading physical contract",
+    });
+    expect(updated.classification).toBe("offline_work");
+  });
+});

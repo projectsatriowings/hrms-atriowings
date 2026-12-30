@@ -1,10 +1,11 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, Optional, UnauthorizedException } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit.service";
 import { dateInTz, dateOnly, haversineMeters, minutesBetween, pageParams, pageResult, toCsv, todayInTz, ymdOf } from "../common/utils";
 import { RequestUser } from "../common/decorators";
+import { WorkTrackerService } from "../work-tracker/work-tracker.service";
 import type { AttendancePolicyInput, BiometricPunchInput, CheckInInput, CorrectAttendanceInput, WfhDayInput, WfhRequestInput } from "@hrms/shared";
 
 /** UTC instant of HH:mm on a YYYY-MM-DD in the given IANA zone (converges for fixed-offset zones). */
@@ -33,7 +34,11 @@ const recordSelect = {
 
 @Injectable()
 export class AttendanceService {
-  constructor(private prisma: PrismaService, private audit: AuditService) {}
+  constructor(
+    private prisma: PrismaService,
+    private audit: AuditService,
+    @Optional() private workTracker?: WorkTrackerService,
+  ) {}
 
   private async companyOf(user: RequestUser) {
     const company = await this.prisma.company.findUnique({ where: { id: user.companyId } });
@@ -146,7 +151,7 @@ export class AttendanceService {
 
     const now = new Date();
     try {
-      return await this.prisma.attendanceRecord.create({
+      const created = await this.prisma.attendanceRecord.create({
         data: {
           companyId: user.companyId, employeeId: employee.id,
           workDate: dateOnly(today), checkInAt: now, status: "present", source: "self",
@@ -154,6 +159,8 @@ export class AttendanceService {
         },
         select: recordSelect,
       });
+      await this.workTracker?.startSessionForCheckIn(user.companyId, employee.id, created.id, today, now).catch(() => {});
+      return created;
     } catch (e) {
       // Lost a race with a simultaneous check-in: the (employeeId, workDate)
       // unique key fired. Report the same clean conflict as the pre-check.
@@ -181,6 +188,7 @@ export class AttendanceService {
       data: { checkOutAt: now, workingMinutes: computed.workingMinutes, lateMinutes: computed.lateMinutes, status: computed.status },
       select: recordSelect,
     });
+    await this.workTracker?.stopSessionForCheckOut(user.companyId, employee.id, today, now).catch(() => {});
     return updated;
   }
 

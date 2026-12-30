@@ -1,4 +1,5 @@
 import {
+  Activity,
   BarChart3,
   Building2,
   CalendarDays,
@@ -40,6 +41,7 @@ export const NAV: NavSection[] = [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ALL },
       { href: "/employees", label: "Employees", icon: Users, roles: ["hr", "md"] },
       { href: "/attendance", label: "Attendance", icon: Clock, roles: ALL },
+      { href: "/work-tracker", label: "Work Tracker", icon: Activity, roles: ALL },
       { href: "/leave", label: "Leave", icon: CalendarDays, roles: ALL },
       { href: "/payroll/payslips", label: "My Payslips", icon: Receipt, roles: ["employee"] },
     ],
@@ -81,6 +83,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/employees$/, "Employees"],
   [/^\/attendance\/monthly$/, "Monthly Attendance"],
   [/^\/attendance$/, "Attendance"],
+  [/^\/work-tracker$/, "Work Tracker"],
   [/^\/leave\/apply$/, "Apply for Leave"],
   [/^\/leave\/my$/, "My Leave"],
   [/^\/leave\/balances$/, "Leave Balances"],
