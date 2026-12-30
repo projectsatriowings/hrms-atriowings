@@ -1,5 +1,6 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
+import { createHash, randomBytes } from "node:crypto";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit.service";
 import { RequestUser } from "../common/decorators";
@@ -9,10 +10,18 @@ import {
   WORK_ACTIVITY_LABELS,
   WORK_BREAK_LABELS,
   type ClassifyIdleInput,
+  type CollectorUsageBatchInput,
+  type CompleteWorkTaskInput,
   type CreateWorkActivityInput,
+  type CreateWorkTaskInput,
+  type ListWorkTasksQuery,
   type MonitoringPolicyInput,
+  type RegisterDeviceInput,
+  type ReviewWorkTaskInput,
   type StartBreakInput,
   type UpdateWorkActivityInput,
+  type UpdateWorkTaskInput,
+  type UpsertAppRuleInput,
   type WorkSessionHeartbeatInput,
   type WorkSessionHistoryQuery,
   type WorkSessionStartInput,
@@ -142,11 +151,12 @@ export class WorkTrackerService {
     });
   }
 
-  /** Closes any open activities and breaks when a session ends. */
+  /** Closes any open activities, breaks, and task timers when a session ends. */
   private async closeOpenIntervals(sessionId: string, endAt: Date) {
-    const [openActivities, openBreaks] = await Promise.all([
+    const [openActivities, openBreaks, openTaskEntries] = await Promise.all([
       this.prisma.workActivity.findMany({ where: { sessionId, endedAt: null } }),
       this.prisma.workBreak.findMany({ where: { sessionId, endedAt: null } }),
+      this.prisma.taskTimeEntry.findMany({ where: { sessionId, endedAt: null } }),
     ]);
     let addedBreakMinutes = 0;
     await Promise.all([
@@ -162,6 +172,20 @@ export class WorkTrackerService {
         return this.prisma.workBreak.update({
           where: { id: b.id },
           data: { endedAt: endAt, durationMinutes: mins },
+        });
+      }),
+      ...openTaskEntries.map(async (te) => {
+        const mins = minutesBetween(te.startedAt, endAt);
+        await this.prisma.taskTimeEntry.update({
+          where: { id: te.id },
+          data: { endedAt: endAt, durationMinutes: mins },
+        });
+        await this.prisma.workTask.update({
+          where: { id: te.taskId },
+          data: {
+            actualMinutes: { increment: mins },
+            status: "paused",
+          },
         });
       }),
     ]);
@@ -783,5 +807,496 @@ export class WorkTrackerService {
         note: dto.note ?? idle.note,
       },
     });
+  }
+
+  // ── Phase 3: Task Management ──────────────────────────────────────
+
+  private async canManageEmployee(user: RequestUser, targetEmployeeId: string): Promise<boolean> {
+    if (user.role === "hr" || user.role === "md") return true;
+    if (!user.employeeId) return false;
+    const target = await this.prisma.employee.findFirst({
+      where: { id: targetEmployeeId, companyId: user.companyId },
+      select: { id: true, managerId: true, department: { select: { headEmployeeId: true } } },
+    });
+    if (!target) return false;
+    return target.managerId === user.employeeId || target.department?.headEmployeeId === user.employeeId;
+  }
+
+  async createTask(user: RequestUser, dto: CreateWorkTaskInput) {
+    const assignee = await this.prisma.employee.findFirst({
+      where: { id: dto.assignedToId, companyId: user.companyId },
+      select: { id: true, fullName: true },
+    });
+    if (!assignee) {
+      throw new NotFoundException({ code: "employee_not_found", message: "Assigned employee not found" });
+    }
+    const allowed = await this.canManageEmployee(user, assignee.id);
+    if (!allowed) {
+      throw new ForbiddenException({ code: "forbidden", message: "Only HR, MD, or the employee's manager can assign tasks" });
+    }
+
+    const task = await this.prisma.workTask.create({
+      data: {
+        companyId: user.companyId,
+        assignedToId: assignee.id,
+        assignedById: user.employeeId ?? undefined,
+        customerId: dto.customerId,
+        projectName: dto.projectName,
+        title: dto.title,
+        description: dto.description,
+        priority: dto.priority,
+        dueDate: dto.dueDate ? dateOnly(dto.dueDate) : undefined,
+        estimatedMinutes: dto.estimatedMinutes,
+      },
+      include: {
+        assignedTo: { select: { id: true, fullName: true, employeeCode: true } },
+        customer: { select: { id: true, name: true } },
+      },
+    });
+    await this.audit.log({
+      companyId: user.companyId,
+      actorId: user.userId,
+      action: "work_tracker.task_created",
+      entityType: "WorkTask",
+      entityId: task.id,
+      after: { title: task.title, assignedToId: task.assignedToId, priority: task.priority },
+    });
+    return task;
+  }
+
+  async listTasks(user: RequestUser, query: ListWorkTasksQuery) {
+    const { skip, take, page, pageSize } = pageParams(query.page, query.pageSize);
+    const isAdmin = user.role === "hr" || user.role === "md";
+
+    const where: Record<string, unknown> = {
+      companyId: user.companyId,
+      ...(query.status ? { status: query.status } : {}),
+    };
+
+    if (isAdmin) {
+      if (query.assignedToId) where.assignedToId = query.assignedToId;
+    } else {
+      if (!user.employeeId) {
+        return pageResult([], 0, page, pageSize);
+      }
+      if (query.assignedToId && query.assignedToId !== user.employeeId) {
+        const canManage = await this.canManageEmployee(user, query.assignedToId);
+        if (!canManage) {
+          throw new ForbiddenException({ code: "forbidden", message: "You can only view your own or direct-report tasks" });
+        }
+        where.assignedToId = query.assignedToId;
+      } else if (!query.assignedToId) {
+        where.OR = [
+          { assignedToId: user.employeeId },
+          { assignedTo: { managerId: user.employeeId } },
+          { assignedTo: { department: { headEmployeeId: user.employeeId } } },
+        ];
+      } else {
+        where.assignedToId = user.employeeId;
+      }
+    }
+
+    if (query.search) {
+      where.title = { contains: query.search, mode: "insensitive" };
+    }
+
+    const [rows, total] = await Promise.all([
+      this.prisma.workTask.findMany({
+        where,
+        orderBy: [{ createdAt: "desc" }],
+        skip,
+        take,
+        include: {
+          assignedTo: { select: { id: true, fullName: true, employeeCode: true } },
+          assignedBy: { select: { id: true, fullName: true } },
+          customer: { select: { id: true, name: true } },
+        },
+      }),
+      this.prisma.workTask.count({ where }),
+    ]);
+
+    return pageResult(
+      rows.map((t) => ({
+        ...t,
+        dueDate: t.dueDate ? ymdOf(t.dueDate) : null,
+      })),
+      total,
+      page,
+      pageSize,
+    );
+  }
+
+  async updateTask(user: RequestUser, id: string, dto: UpdateWorkTaskInput) {
+    const task = await this.prisma.workTask.findFirst({
+      where: { id, companyId: user.companyId },
+    });
+    if (!task) throw new NotFoundException({ code: "not_found", message: "Task not found" });
+
+    const isManager = await this.canManageEmployee(user, task.assignedToId);
+    const isAssignee = user.employeeId === task.assignedToId;
+    if (!isManager && !isAssignee) {
+      throw new ForbiddenException({ code: "forbidden", message: "You do not have permission to update this task" });
+    }
+
+    return this.prisma.workTask.update({
+      where: { id: task.id },
+      data: {
+        ...(isManager && dto.title !== undefined ? { title: dto.title } : {}),
+        ...(isManager && dto.description !== undefined ? { description: dto.description } : {}),
+        ...(isManager && dto.priority !== undefined ? { priority: dto.priority } : {}),
+        ...(isManager && dto.dueDate !== undefined ? { dueDate: dto.dueDate ? dateOnly(dto.dueDate) : null } : {}),
+        ...(isManager && dto.estimatedMinutes !== undefined ? { estimatedMinutes: dto.estimatedMinutes } : {}),
+        ...(dto.progressNotes !== undefined ? { progressNotes: dto.progressNotes } : {}),
+        ...(dto.deliverableUrl !== undefined ? { deliverableUrl: dto.deliverableUrl || null } : {}),
+      },
+    });
+  }
+
+  async startTask(user: RequestUser, id: string) {
+    const { session, employee } = await this.getTodaySessionOrThrow(user);
+    const now = new Date();
+    if (session.endedAt || !session.isTrackingEnabled || now >= session.expectedEndAt) {
+      throw new ConflictException({ code: "session_closed", message: "Start an active work session before starting a task" });
+    }
+
+    const task = await this.prisma.workTask.findFirst({
+      where: { id, companyId: user.companyId, assignedToId: employee.id },
+    });
+    if (!task) throw new NotFoundException({ code: "not_found", message: "Task not found" });
+    if (task.status === "approved" || task.status === "in_review") {
+      throw new ConflictException({ code: "task_closed", message: "Task is already submitted or approved" });
+    }
+
+    const openTimer = await this.prisma.taskTimeEntry.findFirst({
+      where: { companyId: user.companyId, employeeId: employee.id, endedAt: null },
+    });
+    if (openTimer) {
+      throw new ConflictException({
+        code: "task_timer_already_running",
+        message: "Pause your currently running task before starting another",
+      });
+    }
+
+    const [, updatedTask] = await Promise.all([
+      this.prisma.taskTimeEntry.create({
+        data: {
+          companyId: user.companyId,
+          employeeId: employee.id,
+          taskId: task.id,
+          sessionId: session.id,
+          startedAt: now,
+        },
+      }),
+      this.prisma.workTask.update({
+        where: { id: task.id },
+        data: {
+          status: "in_progress",
+          startedAt: task.startedAt ?? now,
+        },
+      }),
+    ]);
+    return updatedTask;
+  }
+
+  async pauseTask(user: RequestUser, id: string) {
+    const employee = await this.employeeOf(user);
+    const task = await this.prisma.workTask.findFirst({
+      where: { id, companyId: user.companyId, assignedToId: employee.id },
+    });
+    if (!task) throw new NotFoundException({ code: "not_found", message: "Task not found" });
+
+    const openTimer = await this.prisma.taskTimeEntry.findFirst({
+      where: { taskId: task.id, employeeId: employee.id, endedAt: null },
+      orderBy: { startedAt: "desc" },
+    });
+    if (!openTimer) {
+      throw new ConflictException({ code: "no_active_timer", message: "This task does not have an active timer" });
+    }
+
+    const now = new Date();
+    const mins = minutesBetween(openTimer.startedAt, now);
+    const [, updatedTask] = await Promise.all([
+      this.prisma.taskTimeEntry.update({
+        where: { id: openTimer.id },
+        data: { endedAt: now, durationMinutes: mins },
+      }),
+      this.prisma.workTask.update({
+        where: { id: task.id },
+        data: {
+          status: "paused",
+          actualMinutes: { increment: mins },
+        },
+      }),
+    ]);
+    return updatedTask;
+  }
+
+  async completeTask(user: RequestUser, id: string, dto: CompleteWorkTaskInput) {
+    const employee = await this.employeeOf(user);
+    const task = await this.prisma.workTask.findFirst({
+      where: { id, companyId: user.companyId, assignedToId: employee.id },
+    });
+    if (!task) throw new NotFoundException({ code: "not_found", message: "Task not found" });
+    if (task.status === "approved") {
+      throw new ConflictException({ code: "already_approved", message: "Task is already approved" });
+    }
+
+    const now = new Date();
+    const openTimer = await this.prisma.taskTimeEntry.findFirst({
+      where: { taskId: task.id, employeeId: employee.id, endedAt: null },
+      orderBy: { startedAt: "desc" },
+    });
+    let addedMins = 0;
+    if (openTimer) {
+      addedMins = minutesBetween(openTimer.startedAt, now);
+      await this.prisma.taskTimeEntry.update({
+        where: { id: openTimer.id },
+        data: { endedAt: now, durationMinutes: addedMins },
+      });
+    }
+
+    return this.prisma.workTask.update({
+      where: { id: task.id },
+      data: {
+        status: "in_review",
+        completedAt: now,
+        ...(addedMins > 0 ? { actualMinutes: { increment: addedMins } } : {}),
+        ...(dto.progressNotes !== undefined ? { progressNotes: dto.progressNotes } : {}),
+        ...(dto.deliverableUrl !== undefined ? { deliverableUrl: dto.deliverableUrl || null } : {}),
+      },
+    });
+  }
+
+  async reviewTask(user: RequestUser, id: string, dto: ReviewWorkTaskInput) {
+    const task = await this.prisma.workTask.findFirst({
+      where: { id, companyId: user.companyId },
+    });
+    if (!task) throw new NotFoundException({ code: "not_found", message: "Task not found" });
+
+    const allowed = await this.canManageEmployee(user, task.assignedToId);
+    if (!allowed) {
+      throw new ForbiddenException({ code: "forbidden", message: "Only HR, MD, or the employee's manager can review tasks" });
+    }
+    if (task.status !== "in_review") {
+      throw new ConflictException({ code: "not_in_review", message: "Only submitted tasks in review can be approved or rejected" });
+    }
+
+    const updated = await this.prisma.workTask.update({
+      where: { id: task.id },
+      data: {
+        status: dto.decision,
+        reviewedById: user.employeeId ?? user.userId,
+        reviewedAt: new Date(),
+        reviewNote: dto.reviewNote,
+      },
+    });
+    await this.audit.log({
+      companyId: user.companyId,
+      actorId: user.userId,
+      action: `work_tracker.task_${dto.decision}`,
+      entityType: "WorkTask",
+      entityId: task.id,
+      after: { status: dto.decision, reviewNote: dto.reviewNote },
+    });
+    return updated;
+  }
+
+  // ── Phase 5: Optional Collector, Devices & App Rules ──────────────
+
+  private hashDeviceToken(token: string) {
+    return createHash("sha256").update(token).digest("hex");
+  }
+
+  async registerDevice(user: RequestUser, dto: RegisterDeviceInput) {
+    const employee = await this.employeeOf(user);
+    const rawToken = randomBytes(32).toString("hex");
+    const tokenHash = this.hashDeviceToken(rawToken);
+    const device = await this.prisma.deviceRegistration.create({
+      data: {
+        companyId: user.companyId,
+        employeeId: employee.id,
+        deviceName: dto.deviceName,
+        platform: dto.platform,
+        tokenHash,
+        status: "active",
+      },
+      select: { id: true, deviceName: true, platform: true, status: true, createdAt: true },
+    });
+    await this.audit.log({
+      companyId: user.companyId,
+      actorId: user.userId,
+      action: "work_tracker.device_registered",
+      entityType: "DeviceRegistration",
+      entityId: device.id,
+      after: { deviceName: device.deviceName, platform: device.platform },
+    });
+    return { device, token: rawToken };
+  }
+
+  async listDevices(user: RequestUser) {
+    const isAdmin = user.role === "hr" || user.role === "md";
+    return this.prisma.deviceRegistration.findMany({
+      where: {
+        companyId: user.companyId,
+        ...(!isAdmin && user.employeeId ? { employeeId: user.employeeId } : {}),
+      },
+      select: {
+        id: true,
+        employeeId: true,
+        deviceName: true,
+        platform: true,
+        status: true,
+        lastSeenAt: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  }
+
+  async revokeDevice(user: RequestUser, id: string) {
+    const device = await this.prisma.deviceRegistration.findFirst({
+      where: { id, companyId: user.companyId },
+    });
+    if (!device) throw new NotFoundException({ code: "not_found", message: "Device not found" });
+    const isAdmin = user.role === "hr" || user.role === "md";
+    if (!isAdmin && device.employeeId !== user.employeeId) {
+      throw new ForbiddenException({ code: "forbidden", message: "You can only revoke your own device" });
+    }
+    const updated = await this.prisma.deviceRegistration.update({
+      where: { id: device.id },
+      data: { status: "revoked" },
+      select: { id: true, deviceName: true, status: true },
+    });
+    await this.audit.log({
+      companyId: user.companyId,
+      actorId: user.userId,
+      action: "work_tracker.device_revoked",
+      entityType: "DeviceRegistration",
+      entityId: device.id,
+    });
+    return updated;
+  }
+
+  async listAppRules(user: RequestUser) {
+    return this.prisma.applicationRule.findMany({
+      where: { companyId: user.companyId },
+      orderBy: { displayName: "asc" },
+    });
+  }
+
+  async upsertAppRule(user: RequestUser, dto: UpsertAppRuleInput) {
+    return this.prisma.applicationRule.upsert({
+      where: { companyId_pattern: { companyId: user.companyId, pattern: dto.pattern.toLowerCase() } },
+      update: { displayName: dto.displayName, classification: dto.classification },
+      create: {
+        companyId: user.companyId,
+        pattern: dto.pattern.toLowerCase(),
+        displayName: dto.displayName,
+        classification: dto.classification,
+      },
+    });
+  }
+
+  private async authenticateDevice(deviceToken: string) {
+    if (!deviceToken) {
+      throw new UnauthorizedException({ code: "missing_device_token", message: "Device token required" });
+    }
+    const device = await this.prisma.deviceRegistration.findUnique({
+      where: { tokenHash: this.hashDeviceToken(deviceToken) },
+    });
+    if (!device || device.status !== "active") {
+      throw new UnauthorizedException({ code: "invalid_device_token", message: "Device token is invalid or revoked" });
+    }
+    return device;
+  }
+
+  async collectorStatus(deviceToken: string) {
+    const device = await this.authenticateDevice(deviceToken);
+    const company = await this.companyOf(device.companyId);
+    const policy = await this.getOrCreatePolicy(company.id, company.timezone);
+    const tz = policy.timezone || company.timezone || "Asia/Kolkata";
+    const workDate = dateOnly(todayInTz(tz));
+    const session = await this.prisma.workSession.findUnique({
+      where: { employeeId_workDate: { employeeId: device.employeeId, workDate } },
+    });
+    const now = new Date();
+    const active = Boolean(
+      policy.enabled &&
+        session &&
+        session.isTrackingEnabled &&
+        !session.endedAt &&
+        now < session.expectedEndAt &&
+        (device.platform === "browser_extension" ? policy.allowBrowserExtension : policy.allowDesktopCollector),
+    );
+    return { active, expectedEndAt: session?.expectedEndAt ?? null };
+  }
+
+  async ingestCollectorUsage(deviceToken: string, dto: CollectorUsageBatchInput) {
+    const device = await this.authenticateDevice(deviceToken);
+    const company = await this.companyOf(device.companyId);
+    const policy = await this.getOrCreatePolicy(company.id, company.timezone);
+
+    if (!policy.enabled) {
+      throw new ForbiddenException({ code: "monitoring_disabled", message: "Work tracking is disabled" });
+    }
+    if (dto.source === "desktop_agent" && !policy.allowDesktopCollector) {
+      throw new ForbiddenException({ code: "collector_disabled", message: "Desktop collector is disabled by policy" });
+    }
+    if (dto.source === "browser_extension" && !policy.allowBrowserExtension) {
+      throw new ForbiddenException({ code: "extension_disabled", message: "Browser extension is disabled by policy" });
+    }
+
+    const tz = policy.timezone || company.timezone || "Asia/Kolkata";
+    const workDate = dateOnly(todayInTz(tz));
+    const session = await this.prisma.workSession.findUnique({
+      where: { employeeId_workDate: { employeeId: device.employeeId, workDate } },
+    });
+    const now = new Date();
+    if (!session || session.endedAt || !session.isTrackingEnabled || now >= session.expectedEndAt) {
+      throw new ConflictException({ code: "session_closed", message: "No active work session; collection stopped" });
+    }
+
+    const rules = await this.prisma.applicationRule.findMany({ where: { companyId: company.id } });
+    let stored = 0;
+    let redacted = 0;
+
+    for (const item of dto.items) {
+      const start = new Date(item.startedAt);
+      const end = new Date(item.endedAt);
+      if (end <= start || start < session.startedAt || end > session.expectedEndAt) continue;
+
+      const lower = item.appOrDomain.toLowerCase();
+      const matched = rules.find((r) => lower.includes(r.pattern));
+      const classification = matched?.classification ?? "work";
+
+      // Privacy boundary: never store detailed personal or restricted application activity
+      if (classification === "personal" || classification === "restricted") {
+        redacted += 1;
+        continue;
+      }
+
+      await this.prisma.applicationUsage.create({
+        data: {
+          companyId: company.id,
+          employeeId: device.employeeId,
+          sessionId: session.id,
+          source: dto.source,
+          appOrDomain: matched ? matched.displayName : item.appOrDomain,
+          classification,
+          startedAt: start,
+          endedAt: end,
+          durationMinutes: minutesBetween(start, end),
+          idleMinutes: item.idleMinutes,
+        },
+      });
+      stored += 1;
+    }
+
+    await this.prisma.deviceRegistration.update({
+      where: { id: device.id },
+      data: { lastSeenAt: now },
+    });
+
+    return { stored, redacted };
   }
 }

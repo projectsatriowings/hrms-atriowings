@@ -141,6 +141,40 @@ enum IdleClassification {
   offline_work
 }
 
+enum WorkTaskPriority {
+  low
+  medium
+  high
+  urgent
+}
+
+enum WorkTaskStatus {
+  todo
+  in_progress
+  paused
+  in_review
+  approved
+  rejected
+}
+
+enum FieldVisitStatus {
+  planned
+  active
+  completed
+  cancelled
+}
+
+enum AppClassification {
+  work
+  personal
+  restricted
+}
+
+enum DeviceStatus {
+  active
+  revoked
+}
+
 // ── Company & auth ─────────────────────────────────────────────────────
 
 model Company {
@@ -173,6 +207,10 @@ model Company {
   auditLogs          AuditLog[]
   monitoringPolicies MonitoringPolicy[]
   workSessions       WorkSession[]
+  workTasks          WorkTask[]
+  fieldVisits        FieldVisit[]
+  deviceRegistrations DeviceRegistration[]
+  applicationRules   ApplicationRule[]
 }
 
 model User {
@@ -291,6 +329,10 @@ model Employee {
   payrollRecords   PayrollRecord[]
   payrollAdjustments PayrollAdjustment[]
   workSessions     WorkSession[]
+  assignedTasks    WorkTask[]         @relation("TaskAssignee")
+  createdTasks     WorkTask[]         @relation("TaskAssigner")
+  fieldVisits      FieldVisit[]
+  deviceRegistrations DeviceRegistration[]
 
   @@unique([companyId, employeeCode])
   @@unique([companyId, workEmail])
@@ -639,6 +681,8 @@ model Customer {
 
   invoices   Invoice[]
   quotations Quotation[]
+  workTasks  WorkTask[]
+  fieldVisits FieldVisit[]
 
   @@index([companyId, name])
 }
@@ -798,6 +842,8 @@ model WorkSession {
   activities         WorkActivity[]
   breaks             WorkBreak[]
   idleIntervals      WorkIdleInterval[]
+  taskTimeEntries    TaskTimeEntry[]
+  applicationUsages  ApplicationUsage[]
 
   @@unique([employeeId, workDate])
   @@index([companyId, workDate])
@@ -862,4 +908,163 @@ model WorkIdleInterval {
   updatedAt       DateTime           @updatedAt
 
   @@index([sessionId, startedAt])
+}
+
+// ── Work Tracker (Phase 3: Task Management) ────────────────────────────
+
+model WorkTask {
+  id               String           @id @default(cuid())
+  companyId        String
+  company          Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  assignedToId     String
+  assignedTo       Employee         @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: Cascade)
+  assignedById     String?
+  assignedBy       Employee?        @relation("TaskAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+  customerId       String?
+  customer         Customer?        @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  projectName      String?
+  title            String
+  description      String?
+  priority         WorkTaskPriority @default(medium)
+  status           WorkTaskStatus   @default(todo)
+  dueDate          DateTime?        @db.Date
+  estimatedMinutes Int              @default(60)
+  actualMinutes    Int              @default(0)
+  startedAt        DateTime?
+  completedAt      DateTime?
+  progressNotes    String?
+  deliverableUrl   String?
+  reviewedById     String?
+  reviewedAt       DateTime?
+  reviewNote       String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  timeEntries      TaskTimeEntry[]
+
+  @@index([companyId, assignedToId, status])
+  @@index([companyId, status])
+}
+
+model TaskTimeEntry {
+  id              String      @id @default(cuid())
+  companyId       String
+  employeeId      String
+  taskId          String
+  task            WorkTask    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  sessionId       String
+  session         WorkSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  startedAt       DateTime
+  endedAt         DateTime?
+  durationMinutes Int         @default(0)
+  createdAt       DateTime    @default(now())
+
+  @@index([taskId, startedAt])
+  @@index([sessionId, startedAt])
+}
+
+// ── Work Tracker (Phase 4: Field Work & Visits) ────────────────────────
+
+model FieldVisit {
+  id                 String           @id @default(cuid())
+  companyId          String
+  company            Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId         String
+  employee           Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  customerId         String
+  customer           Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  visitDate          DateTime         @db.Date
+  status             FieldVisitStatus @default(planned)
+  startedAt          DateTime?
+  endedAt            DateTime?
+  durationMinutes    Int              @default(0)
+  startLat           Float?
+  startLng           Float?
+  startAccuracy      Float?
+  endLat             Float?
+  endLng             Float?
+  endAccuracy        Float?
+  gpsExceptionReason String?
+  notes              String?
+  interactionSummary String?
+  clientSyncId       String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  photos             FieldVisitPhoto[]
+
+  @@unique([companyId, employeeId, clientSyncId])
+  @@index([companyId, visitDate])
+  @@index([companyId, employeeId, visitDate])
+}
+
+model FieldVisitPhoto {
+  id           String     @id @default(cuid())
+  companyId    String
+  employeeId   String
+  visitId      String
+  visit        FieldVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  storageKey   String
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  lat          Float?
+  lng          Float?
+  accuracy     Float?
+  caption      String?
+  uploadedAt   DateTime   @default(now())
+
+  @@index([visitId])
+  @@index([companyId, employeeId])
+}
+
+// ── Work Tracker (Phase 5: Optional Collector & App Rules) ─────────────
+
+model DeviceRegistration {
+  id         String       @id @default(cuid())
+  companyId  String
+  company    Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  deviceName String
+  platform   String       // windows | browser_extension
+  tokenHash  String       @unique
+  status     DeviceStatus @default(active)
+  lastSeenAt DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([companyId, employeeId])
+}
+
+model ApplicationRule {
+  id             String            @id @default(cuid())
+  companyId      String
+  company        Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  pattern        String
+  displayName    String
+  classification AppClassification @default(work)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@unique([companyId, pattern])
+}
+
+model ApplicationUsage {
+  id              String             @id @default(cuid())
+  companyId       String
+  employeeId      String
+  sessionId       String
+  session         WorkSession        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  source          WorkActivitySource
+  appOrDomain     String
+  classification  AppClassification  @default(work)
+  startedAt       DateTime
+  endedAt         DateTime
+  durationMinutes Int                @default(0)
+  idleMinutes     Int                @default(0)
+  createdAt       DateTime           @default(now())
+
+  @@index([sessionId, startedAt])
+  @@index([companyId, employeeId, startedAt])
 }

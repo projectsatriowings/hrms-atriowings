@@ -68,6 +68,33 @@ function makeMocks() {
       findFirst: jest.fn(),
       update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
     },
+    workTask: {
+      findMany: jest.fn().mockResolvedValue([]),
+      findFirst: jest.fn(),
+      count: jest.fn().mockResolvedValue(0),
+      create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: "wt-1", ...data })),
+      update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
+    },
+    taskTimeEntry: {
+      findMany: jest.fn().mockResolvedValue([]),
+      findFirst: jest.fn(),
+      create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: "tte-1", ...data })),
+      update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
+    },
+    deviceRegistration: {
+      findMany: jest.fn().mockResolvedValue([]),
+      findFirst: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: "dev-1", ...data })),
+      update: jest.fn().mockImplementation(({ where, data }) => Promise.resolve({ id: where.id, ...data })),
+    },
+    applicationRule: {
+      findMany: jest.fn().mockResolvedValue([]),
+      upsert: jest.fn().mockImplementation(({ create }) => Promise.resolve({ id: "ar-1", ...create })),
+    },
+    applicationUsage: {
+      create: jest.fn().mockImplementation(({ data }) => Promise.resolve({ id: "au-1", ...data })),
+    },
   };
   const audit = { log: jest.fn().mockResolvedValue(undefined) };
   const svc = new WorkTrackerService(prisma as never, audit as never);
@@ -288,5 +315,131 @@ describe("WorkTrackerService (Phase 1)", () => {
       note: "Reading physical contract",
     });
     expect(updated.classification).toBe("offline_work");
+  });
+
+  it("prevents starting a second task timer while another task timer is active", async () => {
+    const { svc, prisma } = makeMocks();
+    prisma.workSession.findUnique.mockResolvedValue({
+      id: "ws-1",
+      employeeId: "e-1",
+      status: "active",
+      startedAt: new Date(Date.now() - 3600_000),
+      expectedEndAt: new Date(Date.now() + 3600_000),
+      endedAt: null,
+      isTrackingEnabled: true,
+    });
+    prisma.workTask.findFirst.mockResolvedValue({
+      id: "wt-2",
+      companyId: "c-1",
+      assignedToId: "e-1",
+      status: "todo",
+      startedAt: null,
+    });
+    prisma.taskTimeEntry.findFirst.mockResolvedValue({ id: "tte-open", taskId: "wt-1", endedAt: null });
+
+    await expect(svc.startTask(empUser, "wt-2")).rejects.toThrow(ConflictException);
+  });
+
+  it("completes a task and allows HR/MD review approval", async () => {
+    const { svc, prisma, audit } = makeMocks();
+    prisma.workTask.findFirst.mockResolvedValue({
+      id: "wt-1",
+      companyId: "c-1",
+      assignedToId: "e-1",
+      status: "in_progress",
+    });
+    prisma.taskTimeEntry.findFirst.mockResolvedValue({
+      id: "tte-1",
+      startedAt: new Date(Date.now() - 45 * 60_000),
+      endedAt: null,
+    });
+
+    const completed = await svc.completeTask(empUser, "wt-1", {
+      progressNotes: "Finished API",
+      deliverableUrl: "https://example.com/pr/1",
+    });
+    expect(completed.status).toBe("in_review");
+
+    prisma.workTask.findFirst.mockResolvedValue({
+      id: "wt-1",
+      companyId: "c-1",
+      assignedToId: "e-1",
+      status: "in_review",
+    });
+    const hrUser: RequestUser = { userId: "u-hr", companyId: "c-1", role: "hr", email: "hr@example.com", employeeId: "e-hr" };
+    const approved = await svc.reviewTask(hrUser, "wt-1", { decision: "approved", reviewNote: "Looks good" });
+    expect(approved.status).toBe("approved");
+    expect(audit.log).toHaveBeenCalledWith(expect.objectContaining({ action: "work_tracker.task_approved" }));
+  });
+
+  it("registers a device with hashed token and allows revocation", async () => {
+    const { svc, prisma } = makeMocks();
+    const res = await svc.registerDevice(empUser, { deviceName: "Work Laptop", platform: "windows" });
+    expect(res.token).toHaveLength(64);
+    expect(prisma.deviceRegistration.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          tokenHash: expect.not.stringMatching(res.token),
+        }),
+      }),
+    );
+
+    prisma.deviceRegistration.findFirst.mockResolvedValue({ id: "dev-1", employeeId: "e-1" });
+    const revoked = await svc.revokeDevice(empUser, "dev-1");
+    expect(revoked.status).toBe("revoked");
+  });
+
+  it("redacts personal/restricted apps and stores only work apps during active session", async () => {
+    const { svc, prisma } = makeMocks();
+    prisma.monitoringPolicy.findUnique.mockResolvedValue({
+      id: "mp-1",
+      companyId: "c-1",
+      enabled: true,
+      workStart: "09:30",
+      workEnd: "18:00",
+      timezone: "Asia/Kolkata",
+      allowDesktopCollector: true,
+      allowBrowserExtension: true,
+    });
+    prisma.deviceRegistration.findUnique.mockResolvedValue({
+      id: "dev-1",
+      companyId: "c-1",
+      employeeId: "e-1",
+      platform: "windows",
+      status: "active",
+    });
+    const sessionStart = new Date(Date.now() - 2 * 3600_000);
+    const sessionEnd = new Date(Date.now() + 3 * 3600_000);
+    prisma.workSession.findUnique.mockResolvedValue({
+      id: "ws-1",
+      startedAt: sessionStart,
+      expectedEndAt: sessionEnd,
+      endedAt: null,
+      isTrackingEnabled: true,
+    });
+    prisma.applicationRule.findMany.mockResolvedValue([
+      { pattern: "code.exe", displayName: "VS Code", classification: "work" },
+      { pattern: "whatsapp.exe", displayName: "WhatsApp", classification: "personal" },
+    ]);
+
+    const res = await svc.ingestCollectorUsage("raw-token", {
+      source: "desktop_agent",
+      items: [
+        {
+          appOrDomain: "Code.exe",
+          startedAt: new Date(Date.now() - 30 * 60_000).toISOString(),
+          endedAt: new Date(Date.now() - 10 * 60_000).toISOString(),
+          idleMinutes: 0,
+        },
+        {
+          appOrDomain: "WhatsApp.exe",
+          startedAt: new Date(Date.now() - 10 * 60_000).toISOString(),
+          endedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+          idleMinutes: 0,
+        },
+      ],
+    });
+    expect(res).toEqual({ stored: 1, redacted: 1 });
+    expect(prisma.applicationUsage.create).toHaveBeenCalledTimes(1);
   });
 });

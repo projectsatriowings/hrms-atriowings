@@ -646,3 +646,122 @@ export const classifyIdleSchema = z.object({
   note: z.string().max(300).optional(),
 });
 export type ClassifyIdleInput = z.infer<typeof classifyIdleSchema>;
+
+// ── Work Tracker (Phase 3: Task Management) ────────────────────────────
+
+export const workTaskPrioritySchema = z.enum(["low", "medium", "high", "urgent"]);
+export type WorkTaskPriority = z.infer<typeof workTaskPrioritySchema>;
+
+export const workTaskStatusSchema = z.enum(["todo", "in_progress", "paused", "in_review", "approved", "rejected"]);
+export type WorkTaskStatus = z.infer<typeof workTaskStatusSchema>;
+
+export const createWorkTaskSchema = z.object({
+  title: z.string().trim().min(2).max(200),
+  description: z.string().max(2000).optional(),
+  assignedToId: z.string().min(1),
+  priority: workTaskPrioritySchema.default("medium"),
+  dueDate: dateString.optional(),
+  estimatedMinutes: z.coerce.number().int().min(5).max(10000).default(60),
+  customerId: z.string().min(1).optional(),
+  projectName: z.string().max(150).optional(),
+});
+export type CreateWorkTaskInput = z.infer<typeof createWorkTaskSchema>;
+
+export const updateWorkTaskSchema = z.object({
+  title: z.string().trim().min(2).max(200).optional(),
+  description: z.string().max(2000).optional(),
+  priority: workTaskPrioritySchema.optional(),
+  dueDate: dateString.nullable().optional(),
+  estimatedMinutes: z.coerce.number().int().min(5).max(10000).optional(),
+  progressNotes: z.string().max(2000).optional(),
+  deliverableUrl: z.string().url().max(500).or(z.literal("")).optional(),
+});
+export type UpdateWorkTaskInput = z.infer<typeof updateWorkTaskSchema>;
+
+export const completeWorkTaskSchema = z.object({
+  progressNotes: z.string().max(2000).optional(),
+  deliverableUrl: z.string().url().max(500).or(z.literal("")).optional(),
+});
+export type CompleteWorkTaskInput = z.infer<typeof completeWorkTaskSchema>;
+
+export const reviewWorkTaskSchema = z.object({
+  decision: z.enum(["approved", "rejected"]),
+  reviewNote: z.string().max(1000).optional(),
+});
+export type ReviewWorkTaskInput = z.infer<typeof reviewWorkTaskSchema>;
+
+export const listWorkTasksQuerySchema = paginationQuerySchema.extend({
+  status: workTaskStatusSchema.optional(),
+  assignedToId: z.string().optional(),
+});
+export type ListWorkTasksQuery = z.infer<typeof listWorkTasksQuerySchema>;
+
+// ── Work Tracker (Phase 4: Field Work & Visits) ────────────────────────
+
+export const fieldVisitStatusSchema = z.enum(["planned", "active", "completed", "cancelled"]);
+export type FieldVisitStatus = z.infer<typeof fieldVisitStatusSchema>;
+
+export const createFieldVisitSchema = z.object({
+  customerId: z.string().min(1),
+  visitDate: dateString.optional(),
+  notes: z.string().max(1000).optional(),
+  clientSyncId: z.string().min(8).max(120).optional(),
+});
+export type CreateFieldVisitInput = z.infer<typeof createFieldVisitSchema>;
+
+export const startFieldVisitSchema = z.object({
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  accuracy: z.number().min(0).max(50000).optional(),
+  gpsExceptionReason: z.string().max(300).optional(),
+  notes: z.string().max(1000).optional(),
+});
+export type StartFieldVisitInput = z.infer<typeof startFieldVisitSchema>;
+
+export const endFieldVisitSchema = z.object({
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  accuracy: z.number().min(0).max(50000).optional(),
+  gpsExceptionReason: z.string().max(300).optional(),
+  notes: z.string().max(1000).optional(),
+  interactionSummary: z.string().max(2000).optional(),
+});
+export type EndFieldVisitInput = z.infer<typeof endFieldVisitSchema>;
+
+export const listFieldVisitsQuerySchema = paginationQuerySchema.extend({
+  date: dateString.optional(),
+  employeeId: z.string().optional(),
+  status: fieldVisitStatusSchema.optional(),
+});
+export type ListFieldVisitsQuery = z.infer<typeof listFieldVisitsQuerySchema>;
+
+// ── Work Tracker (Phase 5: Optional Collector & App Rules) ─────────────
+
+export const appClassificationSchema = z.enum(["work", "personal", "restricted"]);
+export type AppClassification = z.infer<typeof appClassificationSchema>;
+
+export const registerDeviceSchema = z.object({
+  deviceName: z.string().trim().min(2).max(120),
+  platform: z.enum(["windows", "browser_extension"]),
+});
+export type RegisterDeviceInput = z.infer<typeof registerDeviceSchema>;
+
+export const upsertAppRuleSchema = z.object({
+  pattern: z.string().trim().min(2).max(150),
+  displayName: z.string().trim().min(2).max(150),
+  classification: appClassificationSchema,
+});
+export type UpsertAppRuleInput = z.infer<typeof upsertAppRuleSchema>;
+
+export const collectorUsageItemSchema = z.object({
+  appOrDomain: z.string().trim().min(1).max(150),
+  startedAt: z.string().datetime(),
+  endedAt: z.string().datetime(),
+  idleMinutes: z.coerce.number().int().min(0).max(720).default(0),
+});
+
+export const collectorUsageBatchSchema = z.object({
+  source: z.enum(["desktop_agent", "browser_extension"]),
+  items: z.array(collectorUsageItemSchema).min(1).max(50),
+});
+export type CollectorUsageBatchInput = z.infer<typeof collectorUsageBatchSchema>;

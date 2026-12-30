@@ -1,13 +1,21 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, Headers, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import { WorkTrackerService } from "./work-tracker.service";
-import { CurrentUser, RequestUser, Roles } from "../common/decorators";
+import { CurrentUser, Public, RequestUser, Roles } from "../common/decorators";
 import { ZodBody, ZodQuery } from "../common/zod.pipe";
 import {
   classifyIdleSchema,
+  collectorUsageBatchSchema,
+  completeWorkTaskSchema,
   createWorkActivitySchema,
+  createWorkTaskSchema,
+  listWorkTasksQuerySchema,
   monitoringPolicySchema,
+  registerDeviceSchema,
+  reviewWorkTaskSchema,
   startBreakSchema,
   updateWorkActivitySchema,
+  updateWorkTaskSchema,
+  upsertAppRuleSchema,
   workSessionHeartbeatSchema,
   workSessionHistoryQuerySchema,
   workSessionStartSchema,
@@ -125,5 +133,116 @@ export class WorkTrackerController {
     @Body(ZodBody(classifyIdleSchema)) body: z.infer<typeof classifyIdleSchema>,
   ) {
     return this.workTracker.classifyIdle(user, id, body);
+  }
+
+  // ── Phase 3: Task Management ──
+
+  @Get("tasks")
+  listTasks(
+    @CurrentUser() user: RequestUser,
+    @Query(ZodQuery(listWorkTasksQuerySchema)) q: z.infer<typeof listWorkTasksQuerySchema>,
+  ) {
+    return this.workTracker.listTasks(user, q);
+  }
+
+  @Post("tasks")
+  createTask(
+    @CurrentUser() user: RequestUser,
+    @Body(ZodBody(createWorkTaskSchema)) body: z.infer<typeof createWorkTaskSchema>,
+  ) {
+    return this.workTracker.createTask(user, body);
+  }
+
+  @Patch("tasks/:id")
+  updateTask(
+    @CurrentUser() user: RequestUser,
+    @Param("id") id: string,
+    @Body(ZodBody(updateWorkTaskSchema)) body: z.infer<typeof updateWorkTaskSchema>,
+  ) {
+    return this.workTracker.updateTask(user, id, body);
+  }
+
+  @Post("tasks/:id/start")
+  @HttpCode(200)
+  startTask(@CurrentUser() user: RequestUser, @Param("id") id: string) {
+    return this.workTracker.startTask(user, id);
+  }
+
+  @Post("tasks/:id/pause")
+  @HttpCode(200)
+  pauseTask(@CurrentUser() user: RequestUser, @Param("id") id: string) {
+    return this.workTracker.pauseTask(user, id);
+  }
+
+  @Post("tasks/:id/complete")
+  @HttpCode(200)
+  completeTask(
+    @CurrentUser() user: RequestUser,
+    @Param("id") id: string,
+    @Body(ZodBody(completeWorkTaskSchema.optional())) body: z.infer<typeof completeWorkTaskSchema> | undefined,
+  ) {
+    return this.workTracker.completeTask(user, id, body ?? {});
+  }
+
+  @Post("tasks/:id/review")
+  @HttpCode(200)
+  reviewTask(
+    @CurrentUser() user: RequestUser,
+    @Param("id") id: string,
+    @Body(ZodBody(reviewWorkTaskSchema)) body: z.infer<typeof reviewWorkTaskSchema>,
+  ) {
+    return this.workTracker.reviewTask(user, id, body);
+  }
+
+  // ── Phase 5: Optional Collector, Devices & App Rules ──
+
+  @Get("devices")
+  listDevices(@CurrentUser() user: RequestUser) {
+    return this.workTracker.listDevices(user);
+  }
+
+  @Post("devices/register")
+  registerDevice(
+    @CurrentUser() user: RequestUser,
+    @Body(ZodBody(registerDeviceSchema)) body: z.infer<typeof registerDeviceSchema>,
+  ) {
+    return this.workTracker.registerDevice(user, body);
+  }
+
+  @Post("devices/:id/revoke")
+  @HttpCode(200)
+  revokeDevice(@CurrentUser() user: RequestUser, @Param("id") id: string) {
+    return this.workTracker.revokeDevice(user, id);
+  }
+
+  @Get("app-rules")
+  @Roles("hr", "md")
+  listAppRules(@CurrentUser() user: RequestUser) {
+    return this.workTracker.listAppRules(user);
+  }
+
+  @Post("app-rules")
+  @Roles("hr", "md")
+  upsertAppRule(
+    @CurrentUser() user: RequestUser,
+    @Body(ZodBody(upsertAppRuleSchema)) body: z.infer<typeof upsertAppRuleSchema>,
+  ) {
+    return this.workTracker.upsertAppRule(user, body);
+  }
+
+  @Public()
+  @Get("collector/status")
+  collectorStatus(@Headers("x-device-token") token: string | undefined) {
+    return this.workTracker.collectorStatus(token ?? "");
+  }
+
+  @Public()
+  @Post("collector/usage")
+  @HttpCode(200)
+  ingestCollectorUsage(
+    @Headers("x-device-token") token: string | undefined,
+    @Body(ZodBody(collectorUsageBatchSchema)) body: z.infer<typeof collectorUsageBatchSchema>,
+  ) {
+    return this.workTracker.ingestCollectorUsage(token ?? "", body);
   }
 }

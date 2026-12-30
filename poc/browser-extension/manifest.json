@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Attenza Work Tracker (Optional POC)",
+  "version": "0.1.0",
+  "description": "Privacy-first active-tab domain collector for Attenza HRMS. Active only during authorised work sessions.",
+  "permissions": ["tabs", "storage", "alarms"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Attenza Work Tracker"
+  }
+}
