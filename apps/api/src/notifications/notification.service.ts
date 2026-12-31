@@ -66,6 +66,28 @@ export class NotificationService {
     await this.sendSafe([input.employeeEmail], subject, lines.join("\n"), "leave-decision");
   }
 
+  async notifyLeaveApplied(input: {
+    managerEmail: string | null | undefined;
+    managerName?: string | null;
+    employeeName: string;
+    leaveTypeName: string;
+    fromDate: string;
+    toDate: string;
+    days: number;
+  }): Promise<void> {
+    if (!input.managerEmail) return;
+    const subject = `Attenza: leave request submitted by ${input.employeeName}`;
+    const lines = [
+      `Hi ${input.managerName ?? "Manager"},`,
+      ``,
+      `${input.employeeName} submitted a ${input.leaveTypeName} request for ${input.fromDate} to ${input.toDate} (${input.days} day${input.days === 1 ? "" : "s"}).`,
+      `Approvals are routed to HR and MD.`,
+      ``,
+      `— Attenza`,
+    ];
+    await this.sendSafe([input.managerEmail], subject, lines.join("\n"), "leave-applied");
+  }
+
   async notifyPayrollTransition(input: PayrollTransitionNotification): Promise<void> {
     let recipients: { email: string }[];
     try {

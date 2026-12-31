@@ -248,7 +248,10 @@ export class LeaveService {
 
   async apply(user: RequestUser, input: ApplyLeaveInput) {
     if (!user.employeeId) throw new BadRequestException({ code: "no_employee", message: "Your login is not linked to an employee record" });
-    const employee = await this.prisma.employee.findFirst({ where: { id: user.employeeId, companyId: user.companyId } });
+    const employee = await this.prisma.employee.findFirst({
+      where: { id: user.employeeId, companyId: user.companyId },
+      include: { manager: { select: { id: true, fullName: true, workEmail: true } } },
+    });
     if (!employee || employee.employmentStatus !== "active") throw new BadRequestException({ code: "inactive", message: "Only active employees can apply for leave" });
     if (input.fromDate > input.toDate) throw new BadRequestException({ code: "invalid_dates", message: "From date must be on or before To date" });
 
@@ -296,6 +299,35 @@ export class LeaveService {
       },
       include: { leaveType: { select: { code: true, name: true } } },
     });
+    await this.audit.log({
+      companyId: user.companyId,
+      actorId: user.userId,
+      action: "leave.applied",
+      entityType: "leave_request",
+      entityId: created.id,
+      after: {
+        leaveTypeId: type.id,
+        fromDate: input.fromDate,
+        toDate: input.toDate,
+        days,
+        notifiedManagerId: employee.manager?.id ?? null,
+      },
+    });
+    if (employee.manager?.workEmail) {
+      try {
+        await this.notifications?.notifyLeaveApplied({
+          managerEmail: employee.manager.workEmail,
+          managerName: employee.manager.fullName,
+          employeeName: employee.fullName,
+          leaveTypeName: type.name,
+          fromDate: input.fromDate,
+          toDate: input.toDate,
+          days,
+        });
+      } catch (err) {
+        console.warn("[leave] leave-applied manager notification failed:", err instanceof Error ? err.message : err);
+      }
+    }
     return {
       request: created,
       workingDates: dates,

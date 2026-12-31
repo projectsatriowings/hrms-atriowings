@@ -74,15 +74,19 @@ export class AttendanceService {
   // ── Employee self-service ────────────────────────────────────────
 
   async today(user: RequestUser) {
-    const company = await this.companyOf(user);
-    const employee = await this.employeeOf(user);
+    const [company, employee, policy] = await Promise.all([
+      this.companyOf(user),
+      this.employeeOf(user),
+      this.defaultPolicy(user.companyId),
+    ]);
     const today = todayInTz(company.timezone);
-    const record = await this.prisma.attendanceRecord.findUnique({
-      where: { employeeId_workDate: { employeeId: employee.id, workDate: dateOnly(today) } },
-      select: recordSelect,
-    });
-    const policy = await this.defaultPolicy(user.companyId);
-    const isWfhToday = await this.isWfhDay(user.companyId, employee.id, dateOnly(today));
+    const [record, isWfhToday] = await Promise.all([
+      this.prisma.attendanceRecord.findUnique({
+        where: { employeeId_workDate: { employeeId: employee.id, workDate: dateOnly(today) } },
+        select: recordSelect,
+      }),
+      this.isWfhDay(user.companyId, employee.id, dateOnly(today)),
+    ]);
     return { record, policy, serverTime: new Date().toISOString(), today, timezone: company.timezone, isWfhToday };
   }
 
@@ -150,12 +154,16 @@ export class AttendanceService {
     }
 
     const now = new Date();
+    const workStart = policy?.workStart ?? "09:30";
+    const grace = policy?.graceMinutes ?? 10;
+    const startUtc = zonedTimeToUtc(today, workStart, company.timezone).getTime() + grace * 60000;
+    const lateMinutes = Math.max(0, Math.round((now.getTime() - startUtc) / 60000));
     try {
       const created = await this.prisma.attendanceRecord.create({
         data: {
           companyId: user.companyId, employeeId: employee.id,
           workDate: dateOnly(today), checkInAt: now, status: "present", source: "self",
-          checkInLat, checkInLng, locationVerified, wfh: isWfh,
+          lateMinutes, checkInLat, checkInLng, locationVerified, wfh: isWfh,
         },
         select: recordSelect,
       });
@@ -570,8 +578,17 @@ export class AttendanceService {
 
     const todayStr = todayInTz(company.timezone);
     const dow = new Date(`${date}T00:00:00Z`).getUTCDay();
+    const workStart = policy?.workStart ?? "09:30";
+    const graceMinutes = policy?.graceMinutes ?? 10;
+    const lateDeadlineMs = zonedTimeToUtc(date, workStart, company.timezone).getTime() + graceMinutes * 60000;
     const rows = employees.map((e) => {
-      const record = recordByEmployee.get(e.id) ?? null;
+      const raw = recordByEmployee.get(e.id) ?? null;
+      const effectiveLateMinutes = raw
+        ? (!raw.checkOutAt && raw.checkInAt
+            ? Math.max(0, Math.round((new Date(raw.checkInAt).getTime() - lateDeadlineMs) / 60000))
+            : raw.lateMinutes)
+        : 0;
+      const record = raw ? { ...raw, lateMinutes: effectiveLateMinutes } : null;
       let displayStatus: string;
       let missingCheckout = false;
       let calculated = false;

@@ -47,6 +47,7 @@ export default function PayrollPeriodsPage() {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<PayrollPeriodInput>({
     resolver: zodResolver(payrollPeriodSchema),
@@ -76,6 +77,15 @@ export default function PayrollPeriodsPage() {
   };
 
   const onCreate = async (data: PayrollPeriodInput) => {
+    const now = new Date();
+    const curIndex = now.getFullYear() * 12 + (now.getMonth() + 1);
+    const targetIndex = data.year * 12 + data.month;
+    if (targetIndex > curIndex + 1) {
+      const msg = "Cannot create a payroll period more than 1 month ahead";
+      setError("year", { type: "manual", message: msg });
+      toast(msg, "error");
+      return;
+    }
     try {
       const created = await apiPost<{ id: string }>("/payroll/periods", data);
       setDialogOpen(false);
@@ -177,7 +187,7 @@ export default function PayrollPeriodsPage() {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         title="New payroll period"
-        description="Pick the month this payroll run covers."
+        description="Pick the month this payroll run covers. Periods more than 1 month ahead are blocked."
       >
         <form onSubmit={handleSubmit(onCreate)} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">

@@ -104,4 +104,41 @@ describe("biometricPunch acceptance window (7-day late sync)", () => {
       type: "in",
     })).rejects.toMatchObject({ response: expect.objectContaining({ code: "bad_timestamp" }) });
   });
+
+  test("daily() derives lateMinutes from checkInAt vs workStart+grace for open check-ins", async () => {
+    const prisma = {
+      company: { findUnique: jest.fn(async () => ({ id: "co", timezone: "Asia/Kolkata" })) },
+      attendancePolicy: { findFirst: jest.fn(async () => ({ workStart: "09:30", graceMinutes: 10, weeklyOffs: [0] })) },
+      employee: {
+        findMany: jest.fn(async () => [
+          { id: "e1", fullName: "Thalha", employeeCode: "EMP013", department: { name: "Engineering" } },
+        ]),
+      },
+      holiday: { findMany: jest.fn(async () => []) },
+      leaveRequest: { findMany: jest.fn(async () => []) },
+      attendanceRecord: {
+        findMany: jest.fn(async () => [
+          {
+            id: "r1",
+            employeeId: "e1",
+            workDate: new Date("2026-12-31T00:00:00.000Z"),
+            // 14:23 IST = 08:53 UTC (283 min after 09:40 IST)
+            checkInAt: new Date("2026-12-31T08:53:00.000Z"),
+            checkOutAt: null,
+            status: "present",
+            lateMinutes: 0,
+            workingMinutes: 0,
+          },
+        ]),
+      },
+    };
+    const svc = new AttendanceService(prisma as never, { log: jest.fn() } as never);
+    const res = await svc.daily(
+      { userId: "u1", companyId: "co", role: "md", email: "md@x", employeeId: null } as never,
+      "2026-12-31",
+    );
+    expect(res.totals.present).toBe(1);
+    expect(res.totals.late).toBe(1);
+    expect(res.records[0].record?.lateMinutes).toBe(283);
+  });
 });
