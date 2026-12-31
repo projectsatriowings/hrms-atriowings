@@ -43,6 +43,25 @@ export class EmployeesController {
     return { employeeCode: await this.employees.nextCode(user.companyId) };
   }
 
+  @Get("check-availability")
+  @Roles("hr", "md")
+  checkAvailability(
+    @CurrentUser() user: RequestUser,
+    @Query(
+      ZodQuery(
+        z.object({
+          email: z.string().optional(),
+          phone: z.string().optional(),
+          employeeCode: z.string().optional(),
+          excludeId: z.string().optional(),
+        }),
+      ),
+    )
+    q: { email?: string; phone?: string; employeeCode?: string; excludeId?: string },
+  ) {
+    return this.employees.checkAvailability(user.companyId, q);
+  }
+
   @Get(":id")
   get(@CurrentUser() user: RequestUser, @Param("id") id: string) {
     return this.employees.get(user, id);

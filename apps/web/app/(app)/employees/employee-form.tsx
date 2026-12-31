@@ -77,27 +77,41 @@ export function AddressFields({
 export function BankDetailsFields({
   register,
   errors,
+  disabled = false,
 }: {
   register: UseFormRegister<CreateEmployeeInput>;
   errors: FieldErrors<CreateEmployeeInput>;
+  disabled?: boolean;
 }) {
   const be = errors.bankDetails ?? {};
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <FormField label="Account holder name" error={be.accountHolder?.message}>
-        <Input {...register("bankDetails.accountHolder")} placeholder="Name as on the account" />
+        <Input {...register("bankDetails.accountHolder")} disabled={disabled} placeholder="Name as on the account" />
       </FormField>
       <FormField label="Bank name" error={be.bankName?.message}>
-        <Input {...register("bankDetails.bankName")} placeholder="e.g. HDFC Bank" />
+        <Input {...register("bankDetails.bankName")} disabled={disabled} placeholder="e.g. HDFC Bank" />
       </FormField>
       <FormField label="Account number" error={be.accountNumber?.message}>
-        <Input {...register("bankDetails.accountNumber")} inputMode="numeric" placeholder="Account number" />
+        <Input
+          {...register("bankDetails.accountNumber")}
+          disabled={disabled}
+          inputMode="numeric"
+          maxLength={18}
+          placeholder="9–18 digit account number"
+        />
       </FormField>
       <FormField label="IFSC" error={be.ifsc?.message}>
-        <Input {...register("bankDetails.ifsc")} placeholder="e.g. HDFC0001234" className="uppercase" />
+        <Input
+          {...register("bankDetails.ifsc")}
+          disabled={disabled}
+          maxLength={11}
+          placeholder="e.g. HDFC0001234"
+          className="uppercase"
+        />
       </FormField>
       <FormField label="Branch" error={be.branch?.message}>
-        <Input {...register("bankDetails.branch")} placeholder="e.g. Anna Nagar" />
+        <Input {...register("bankDetails.branch")} disabled={disabled} placeholder="e.g. Anna Nagar" />
       </FormField>
     </div>
   );

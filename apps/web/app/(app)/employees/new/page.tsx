@@ -141,6 +141,8 @@ export default function NewEmployeePage() {
 
   const [step, setStep] = useState(0);
   const [sameAddress, setSameAddress] = useState(false);
+  const [addBankLater, setAddBankLater] = useState(false);
+  const [checkingStep, setCheckingStep] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [reviewReady, setReviewReady] = useState(false);
   const [createdLogin, setCreatedLogin] = useState<CreatedLogin | null>(null);
@@ -229,27 +231,64 @@ export default function NewEmployeePage() {
     return ok;
   };
 
-  /** Step-4 gate: an IFSC that is filled in must be a valid IFSC. */
-  const validateIfsc = (): boolean => {
+  /** Step-4 gate: skip when fresher toggle is on; otherwise validate account number & IFSC format. */
+  const validateBanking = async (): Promise<boolean> => {
+    if (addBankLater) {
+      clearErrors("bankDetails");
+      return true;
+    }
+    const ok = await trigger(["bankDetails.accountNumber", "bankDetails.ifsc"]);
     const ifsc = getValues("bankDetails.ifsc");
     if (ifsc && ifsc.trim() !== "" && !IFSC_RE.test(ifsc.trim())) {
       setError("bankDetails.ifsc", {
         type: "manual",
-        message: "Enter a valid IFSC (e.g. HDFC0001234)",
+        message: "Enter a valid 11-character IFSC (e.g. HDFC0001234)",
       });
       return false;
     }
-    clearErrors("bankDetails.ifsc");
-    return true;
+    return ok;
   };
 
   const goNext = async () => {
     if (step === 0) {
-      const ok = await trigger(["fullName", "workEmail", "phone", "joiningDate"]);
+      const ok = await trigger(["fullName", "employeeCode", "workEmail", "phone", "joiningDate"]);
       if (!ok) return;
+      const values = getValues();
+      setCheckingStep(true);
+      try {
+        const avail = await apiGet<{ emailTaken: boolean; phoneTaken: boolean; codeTaken: boolean }>(
+          "/employees/check-availability",
+          {
+            email: values.workEmail?.trim(),
+            phone: values.phone?.trim() || undefined,
+            employeeCode: values.employeeCode?.trim() || undefined,
+          },
+        );
+        let conflict = false;
+        if (avail.codeTaken) {
+          setError("employeeCode", { type: "manual", message: "Employee code already exists" });
+          conflict = true;
+        }
+        if (avail.emailTaken) {
+          setError("workEmail", { type: "manual", message: "An employee or login with this email already exists" });
+          conflict = true;
+        }
+        if (avail.phoneTaken) {
+          setError("phone", { type: "manual", message: "An employee with this phone number already exists" });
+          conflict = true;
+        }
+        if (conflict) {
+          toast("Duplicate employee code, email, or phone number found", "error");
+          return;
+        }
+      } catch {
+        // Fallback to server-side check on submit if availability check fails transiently
+      } finally {
+        setCheckingStep(false);
+      }
     }
     if (step === 2 && !validatePins()) return;
-    if (step === 3 && !validateIfsc()) return;
+    if (step === 3 && !(await validateBanking())) return;
     setStep((s) => Math.min(s + 1, LAST_STEP));
   };
 
@@ -294,15 +333,16 @@ export default function NewEmployeePage() {
     if (!reviewReady) return;
     setSubmitting(true);
     try {
-      const assembled: CreateEmployeeInput = sameAddress
-        ? {
-            ...values,
-            address: {
+      const assembled: CreateEmployeeInput = {
+        ...values,
+        address: sameAddress
+          ? {
               ...(values.address ?? {}),
               permanent: { ...(values.address?.current ?? {}) },
-            },
-          }
-        : values;
+            }
+          : values.address,
+        bankDetails: addBankLater ? undefined : values.bankDetails,
+      };
       const res = await apiPost<{
         employee?: { id: string };
         id?: string;
@@ -555,11 +595,37 @@ export default function NewEmployeePage() {
             )}
 
             {step === 3 && (
-              <div>
-                <p className="mb-4 text-sm text-muted">
-                  Used for salary payment. You can add this later.
-                </p>
-                <BankDetailsFields register={register} errors={errors} />
+              <div className="space-y-4">
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-line bg-soft/70 px-4 py-3 text-sm text-inksoft">
+                  <input
+                    type="checkbox"
+                    checked={addBankLater}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setAddBankLater(checked);
+                      if (checked) {
+                        setValue("bankDetails", {
+                          accountHolder: "",
+                          bankName: "",
+                          accountNumber: "",
+                          ifsc: "",
+                          branch: "",
+                        });
+                        clearErrors("bankDetails");
+                      }
+                    }}
+                    className="mt-0.5 h-4 w-4 rounded border-line accent-accent"
+                  />
+                  <span>
+                    <span className="block font-medium text-ink">
+                      Skip for now (Fresher / Bank account not opened yet)
+                    </span>
+                    <span className="block text-xs text-muted">
+                      You can add salary bank details anytime later from the Employee Profile before payroll.
+                    </span>
+                  </span>
+                </label>
+                {!addBankLater && <BankDetailsFields register={register} errors={errors} />}
               </div>
             )}
 
@@ -663,11 +729,21 @@ export default function NewEmployeePage() {
                   />
                 </ReviewSection>
                 <ReviewSection title="Banking" stepIndex={3} onEdit={setStep}>
-                  <ReviewItem label="Account holder" value={review.bankDetails?.accountHolder || "—"} />
-                  <ReviewItem label="Bank" value={review.bankDetails?.bankName || "—"} />
-                  <ReviewItem label="Account number" value={review.bankDetails?.accountNumber || "—"} />
-                  <ReviewItem label="IFSC" value={review.bankDetails?.ifsc || "—"} />
-                  <ReviewItem label="Branch" value={review.bankDetails?.branch || "—"} />
+                  {addBankLater ||
+                  (!review.bankDetails?.accountHolder &&
+                    !review.bankDetails?.bankName &&
+                    !review.bankDetails?.accountNumber &&
+                    !review.bankDetails?.ifsc) ? (
+                    <ReviewItem label="Salary bank account" value="Pending (add later from Employee Profile)" />
+                  ) : (
+                    <>
+                      <ReviewItem label="Account holder" value={review.bankDetails?.accountHolder || "—"} />
+                      <ReviewItem label="Bank" value={review.bankDetails?.bankName || "—"} />
+                      <ReviewItem label="Account number" value={review.bankDetails?.accountNumber || "—"} />
+                      <ReviewItem label="IFSC" value={review.bankDetails?.ifsc || "—"} />
+                      <ReviewItem label="Branch" value={review.bankDetails?.branch || "—"} />
+                    </>
+                  )}
                 </ReviewSection>
               </div>
             )}
@@ -682,7 +758,14 @@ export default function NewEmployeePage() {
                 <span />
               )}
               {step < LAST_STEP ? (
-                <Button key="wizard-next" type="button" variant="accent" data-wizard-next="true" onClick={() => void goNext()}>
+                <Button
+                  key="wizard-next"
+                  type="button"
+                  variant="accent"
+                  data-wizard-next="true"
+                  loading={checkingStep}
+                  onClick={() => void goNext()}
+                >
                   Continue <ChevronRight className="h-4 w-4" />
                 </Button>
               ) : (
