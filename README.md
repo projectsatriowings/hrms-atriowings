@@ -193,40 +193,43 @@ India's Digital Personal Data Protection Act (DPDP Act, 2023) and its rules as n
   anonymization will still contain the old values until they age out under the backup retention policy —
   restores must re-run anonymization for any record anonymized after the backup was taken).
 
-## Deployment (docker compose)
+## Deployment (VPS / Node.js)
 
-The deployment story is `docker-compose.yml` (review fix B1): Postgres +
-API + web from a single multi-stage `Dockerfile` at the repo root, behind
-a Caddy reverse proxy (`Caddyfile`) that serves web and API under ONE
-origin so the SameSite=Lax refresh cookie works. Only the proxy is
-published on the host; the API and web services are internal-only. The
-runtime image runs as the non-root `node` user. The web bundle's API base
-is a build arg, not a baked-in localhost address: compose passes
-`NEXT_PUBLIC_API_URL` (default `/api/v1`, i.e. the same-origin proxy path)
-into the web build; override it only if the API lives on a different
-public origin than the web app.
+Deploy both apps (`@hrms/api` on `:5033`, `@hrms/web` on `:5032`) on your VPS behind a single-origin HTTPS reverse proxy (e.g. Nginx or Caddy) so the `SameSite=Lax` `refresh_token` cookie works reliably across browsers:
+
+- Route `/api/v1/*` → `http://127.0.0.1:5033` (health check: `GET /api/v1/health` → `{ status: "ok", db: "up" | "down" }`)
+- Route everything else (`/*`) → `http://127.0.0.1:5032`
+
+### Environment & build steps
+
+1. Configure `apps/api/.env` (never commit it):
+   - `NODE_ENV=production`
+   - `PORT=5033`
+   - `DATABASE_URL=<production PostgreSQL URL>`
+   - `FRONTEND_URL=https://your-domain.com`
+   - `JWT_ACCESS_SECRET=<64-hex-char random secret>`
+   - `BANK_ENCRYPTION_KEY=<64-hex-char random key>` (required in production — back it up safely)
+2. Install dependencies, migrate, and build with `NEXT_PUBLIC_API_URL=/api/v1` so the frontend calls the same-origin proxy:
 
 ```bash
-# .env next to docker-compose.yml (never commit it):
-#   POSTGRES_PASSWORD=<strong password>
-#   JWT_ACCESS_SECRET=<random hex — see apps/api/.env.example>
-#   BANK_ENCRYPTION_KEY=<64 hex chars, required in production>
-docker compose up --build
-# Public entry point: http://localhost:8080
-#   Web: http://localhost:8080 — API: http://localhost:8080/api/v1
-#   Health: GET http://localhost:8080/api/v1/health → { status: "ok", db: "up" | "down" }
+npm ci
+npm run build -w @hrms/shared
+npm exec -w @hrms/api -- prisma generate
+npm exec -w @hrms/api -- prisma migrate deploy
+npm run build -w @hrms/api
+NEXT_PUBLIC_API_URL=/api/v1 npm run build -w @hrms/web
 ```
 
-Postgres in compose is `postgres:18-alpine` (matching the stack line above).
-A `pgdata` volume created by an older major version will not auto-upgrade:
-dump from the old version and restore into a fresh 18 volume instead of
-reusing it. Docker image build / compose-up are verified on a machine with
-a Docker daemon; they cannot be verified in a sandbox without one.
+3. Run both services with PM2 (`ecosystem.config.cjs`):
 
-The API container runs `prisma migrate deploy` before starting, so a fresh
-database is migrated automatically. For production, put the API behind HTTPS,
-set `COOKIE_SECURE=true`, and use managed Postgres (below) instead of the
-compose Postgres service.
+```bash
+pm2 start ecosystem.config.cjs
+pm2 save
+```
+
+4. Configure Nginx using [`deploy/nginx.conf.example`](deploy/nginx.conf.example) and enable HTTPS with Certbot (`certbot --nginx -d your-domain.com`).
+
+Note: In production (`NODE_ENV=production`), the refresh cookie defaults to `Secure` (`COOKIE_SECURE` overrides if needed), so the site must be served over HTTPS. Field-visit photo uploads are written to `apps/api/uploads/field-visits` (or `$UPLOAD_DIR/field-visits` when `UPLOAD_DIR` is set) — keep that directory writable and included in backups.
 
 ## Backups & restore
 
