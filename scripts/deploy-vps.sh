@@ -62,7 +62,19 @@ npm run build -w @hrms/shared
 npm exec -w @hrms/api -- prisma generate
 
 echo "==> Running database migrations..."
-npm exec -w @hrms/api -- prisma migrate deploy
+MIGRATE_DB_URL="$(node -e '
+  const fs = require("fs");
+  const env = fs.readFileSync("apps/api/.env", "utf8");
+  const direct = env.match(/^DIRECT_URL=["\x27]?([^"\x27\r\n]+)["\x27]?/m);
+  if (direct) { console.log(direct[1]); process.exit(0); }
+  const db = env.match(/^DATABASE_URL=["\x27]?([^"\x27\r\n]+)["\x27]?/m);
+  if (db) console.log(db[1].replace("-pooler.", "."));
+')"
+if [ -n "$MIGRATE_DB_URL" ]; then
+  DATABASE_URL="$MIGRATE_DB_URL" npm exec -w @hrms/api -- prisma migrate deploy
+else
+  npm exec -w @hrms/api -- prisma migrate deploy
+fi
 
 echo "==> Building @hrms/api and @hrms/web..."
 npm run build -w @hrms/api
