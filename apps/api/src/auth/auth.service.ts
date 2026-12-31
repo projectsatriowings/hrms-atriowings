@@ -51,7 +51,8 @@ export class AuthService {
   private toAuthUser(user: {
     id: string; email: string; role: string; companyId: string; employeeId: string | null;
     mustChangePassword?: boolean;
-    company: { name: string; timezone: string }; employee: { fullName: string } | null;
+    company: { name: string; timezone: string };
+    employee: { fullName: string; department?: { name: string } | null; designation?: { title: string } | null } | null;
   }): AuthUser {
     return {
       id: user.id,
@@ -62,6 +63,8 @@ export class AuthService {
       companyTimezone: user.company.timezone,
       employeeId: user.employeeId,
       employeeName: user.employee?.fullName ?? null,
+      departmentName: user.employee?.department?.name ?? null,
+      designationTitle: user.employee?.designation?.title ?? null,
       mustChangePassword: Boolean(user.mustChangePassword),
     };
   }
@@ -111,7 +114,16 @@ export class AuthService {
     // if the same email ever existed in two companies.
     const user = await this.prisma.user.findUnique({
       where: { email: email.toLowerCase().trim() },
-      include: { company: true, employee: { select: { fullName: true } } },
+      include: {
+        company: true,
+        employee: {
+          select: {
+            fullName: true,
+            department: { select: { name: true } },
+            designation: { select: { title: true } },
+          },
+        },
+      },
     });
     // Only active users may log in; inactive/invited/disabled accounts
     // are indistinguishable from nonexistent ones.
@@ -176,7 +188,16 @@ export class AuthService {
     }
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      include: { company: true, employee: { select: { fullName: true } } },
+      include: {
+        company: true,
+        employee: {
+          select: {
+            fullName: true,
+            department: { select: { name: true } },
+            designation: { select: { title: true } },
+          },
+        },
+      },
     });
     if (!user || user.status !== "active" || !user.mfaEnabled || !user.mfaSecret) {
       throw unauth("invalid_mfa_token", "MFA session expired. Please log in again.");
@@ -362,7 +383,20 @@ export class AuthService {
   async refresh(refreshToken: string, ip?: string) {
     const session = await this.prisma.authSession.findUnique({
       where: { refreshTokenHash: hashToken(refreshToken) },
-      include: { user: { include: { company: true, employee: { select: { fullName: true } } } } },
+      include: {
+        user: {
+          include: {
+            company: true,
+            employee: {
+              select: {
+                fullName: true,
+                department: { select: { name: true } },
+                designation: { select: { title: true } },
+              },
+            },
+          },
+        },
+      },
     });
     // Refresh-token reuse detection: a token whose session was already
     // rotated out or logged out must never work again. If it reappears, the
@@ -410,7 +444,16 @@ export class AuthService {
   async me(userId: string): Promise<AuthUser> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      include: { company: true, employee: { select: { fullName: true } } },
+      include: {
+        company: true,
+        employee: {
+          select: {
+            fullName: true,
+            department: { select: { name: true } },
+            designation: { select: { title: true } },
+          },
+        },
+      },
     });
     if (!user) throw new UnauthorizedException({ code: "invalid_session", message: "Session expired." });
     return this.toAuthUser(user);

@@ -5,13 +5,14 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: [
-          '"Plus Jakarta Sans"',
           '"Inter"',
-          "ui-sans-serif",
-          "system-ui",
+          '"Plus Jakarta Sans"',
           "-apple-system",
+          "BlinkMacSystemFont",
           '"Segoe UI"',
           "Roboto",
+          "ui-sans-serif",
+          "system-ui",
           "sans-serif",
         ],
       },

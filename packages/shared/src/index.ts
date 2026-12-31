@@ -58,7 +58,23 @@ export interface AuthUser {
   companyTimezone: string;
   employeeId: string | null;
   employeeName: string | null;
+  departmentName?: string | null;
+  designationTitle?: string | null;
   mustChangePassword?: boolean;
+}
+
+const FIELD_VISIT_DEPTS = /\b(sales|marketing|business\s*dev|field|operations|client|account)\b/i;
+const FIELD_VISIT_DESIGS = /\b(sales|field|bdm|bde|business\s*dev|account\s*manager|relationship|marketing)\b/i;
+
+/** Field visits are enabled for HR/MD and for field-facing departments/designations (e.g. Sales, Marketing). */
+export function canUseFieldVisits(
+  user?: { role: Role; departmentName?: string | null; designationTitle?: string | null } | null,
+): boolean {
+  if (!user) return false;
+  if (user.role === "hr" || user.role === "md") return true;
+  const dept = user.departmentName ?? "";
+  const desig = user.designationTitle ?? "";
+  return FIELD_VISIT_DEPTS.test(dept) || FIELD_VISIT_DESIGS.test(desig);
 }
 
 export interface LoginResponse {

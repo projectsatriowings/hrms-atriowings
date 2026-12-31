@@ -21,6 +21,7 @@ import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { LogoMark } from "@/components/brand/Logo";
 import { InstallButton } from "@/components/pwa/InstallButton";
 import { apiGet, ApiError } from "@/lib/api";
+import { canUseFieldVisits } from "@hrms/shared";
 import { navFor, primaryNavFor, secondaryNavFor, type NavItem } from "@/lib/nav";
 import { formatDateTime, roleLabel } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -278,9 +279,10 @@ export function TopNav() {
 
   if (!user) return null;
 
-  const primaryItems = primaryNavFor(user.role);
+  const fieldVisitsEnabled = canUseFieldVisits(user);
+  const primaryItems = primaryNavFor(user.role, fieldVisitsEnabled);
   const { operations, admin } = secondaryNavFor(user.role);
-  const sections = navFor(user.role);
+  const sections = navFor(user.role, fieldVisitsEnabled);
 
   const opsActive = operations.some((item) => isItemActive(pathname, item));
   const adminActive = pathname.startsWith("/admin");
@@ -358,10 +360,10 @@ export function TopNav() {
                   href={item.href}
                   data-topnav-item="true"
                   className={cn(
-                    "whitespace-nowrap rounded-full px-2.5 py-2 text-xs transition-colors duration-150 xl:px-4 xl:text-sm",
+                    "whitespace-nowrap rounded-full px-3 py-2 text-xs font-medium tracking-[-0.01em] transition-all duration-150 xl:px-4 xl:text-[13.5px]",
                     active
-                      ? "bg-accent font-medium text-white shadow-sm"
-                      : "text-muted hover:bg-soft hover:text-ink",
+                      ? "bg-accent font-semibold text-white shadow-sm"
+                      : "text-inksoft hover:bg-soft hover:text-ink",
                   )}
                 >
                   {item.label}
@@ -382,10 +384,10 @@ export function TopNav() {
                     setOpsOpen(next);
                   }}
                   className={cn(
-                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-xs transition-colors duration-150 xl:px-4 xl:text-sm",
+                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-medium tracking-[-0.01em] transition-all duration-150 xl:px-4 xl:text-[13.5px]",
                     opsActive || opsOpen
-                      ? "bg-charcoal font-medium text-white shadow-sm"
-                      : "text-muted hover:bg-soft hover:text-ink",
+                      ? "bg-accent font-semibold text-white shadow-sm"
+                      : "text-inksoft hover:bg-soft hover:text-ink",
                   )}
                 >
                   <span>Operations</span>
@@ -407,9 +409,9 @@ export function TopNav() {
                           role="menuitem"
                           onClick={() => setOpsOpen(false)}
                           className={cn(
-                            "flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm transition-colors",
+                            "flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium transition-colors",
                             active
-                              ? "bg-charcoal font-medium text-white"
+                              ? "bg-accent font-semibold text-white"
                               : "text-inksoft hover:bg-soft hover:text-ink",
                           )}
                         >
@@ -514,9 +516,9 @@ export function TopNav() {
                           role="menuitem"
                           onClick={() => setSettingsOpen(false)}
                           className={cn(
-                            "flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm transition-colors",
+                            "flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium transition-colors",
                             active
-                              ? "bg-charcoal font-medium text-white"
+                              ? "bg-accent font-semibold text-white"
                               : "text-inksoft hover:bg-soft hover:text-ink",
                           )}
                         >

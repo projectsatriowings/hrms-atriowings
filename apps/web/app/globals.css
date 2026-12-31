@@ -61,7 +61,15 @@
   );
 }
 
-/* Smooth chrome transitions */
+/* Smooth chrome transitions & crisp typography */
+body {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
+}
+
 body,
 .theme-fade {
   transition:

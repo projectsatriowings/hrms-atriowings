@@ -91,23 +91,28 @@ export const OPERATIONS_ITEMS: NavItem[] = [
   { href: "/attendance/monthly", label: "Monthly Attendance", icon: CalendarCheck2, roles: ADMIN },
 ];
 
-export function navFor(role: Role): NavSection[] {
-  return NAV.map((s) => ({ ...s, items: s.items.filter((i) => i.roles.includes(role)) })).filter(
-    (s) => s.items.length > 0,
-  );
+export function navFor(role: Role, fieldVisitsEnabled = true): NavSection[] {
+  return NAV.map((s) => ({
+    ...s,
+    items: s.items.filter(
+      (i) => i.roles.includes(role) && (fieldVisitsEnabled || i.href !== "/work-tracker/field-visits"),
+    ),
+  })).filter((s) => s.items.length > 0);
 }
 
 /** Primary top-level navigation pills shown in the centered floating bar. */
-export function primaryNavFor(role: Role): NavItem[] {
+export function primaryNavFor(role: Role, fieldVisitsEnabled = true): NavItem[] {
   if (role === "employee") {
     return [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ALL },
       { href: "/attendance", label: "Attendance", icon: Clock, roles: ALL, exact: true },
       { href: "/work-tracker", label: "Work Tracker", icon: Activity, roles: ALL, exact: true },
       { href: "/work-tracker/tasks", label: "Tasks", icon: CheckSquare, roles: ALL },
-      { href: "/work-tracker/field-visits", label: "Field Visits", icon: MapPin, roles: ALL },
+      ...(fieldVisitsEnabled
+        ? [{ href: "/work-tracker/field-visits", label: "Field Visits", icon: MapPin, roles: ALL }]
+        : []),
       { href: "/leave", label: "Leave", icon: CalendarDays, roles: ALL },
-      { href: "/payroll/payslips", label: "My Payslips", icon: Receipt, roles: ["employee"] },
+      { href: "/payroll/payslips", label: "My Payslips", icon: Receipt, roles: ["employee" as Role] },
     ];
   }
   return [
@@ -182,7 +187,12 @@ export function titleFor(pathname: string): string {
  * Route-level RBAC check for the web app shell.
  * Redirects unauthorized direct URL visits back to /dashboard.
  */
-export function canAccessPath(role: Role, pathname: string, employeeId?: string | null): boolean {
+export function canAccessPath(
+  role: Role,
+  pathname: string,
+  employeeId?: string | null,
+  fieldVisitsEnabled = true,
+): boolean {
   if (role === "md") return true;
   if (role === "hr") {
     return !pathname.startsWith("/admin/settings");
@@ -193,7 +203,7 @@ export function canAccessPath(role: Role, pathname: string, employeeId?: string 
   if (
     pathname === "/work-tracker" ||
     pathname === "/work-tracker/tasks" ||
-    pathname === "/work-tracker/field-visits"
+    (fieldVisitsEnabled && pathname === "/work-tracker/field-visits")
   ) {
     return true;
   }

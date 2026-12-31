@@ -12,11 +12,12 @@ import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit.service";
 import { RequestUser } from "../common/decorators";
 import { dateOnly, minutesBetween, pageParams, pageResult, todayInTz, ymdOf } from "../common/utils";
-import type {
-  CreateFieldVisitInput,
-  EndFieldVisitInput,
-  ListFieldVisitsQuery,
-  StartFieldVisitInput,
+import {
+  canUseFieldVisits,
+  type CreateFieldVisitInput,
+  type EndFieldVisitInput,
+  type ListFieldVisitsQuery,
+  type StartFieldVisitInput,
 } from "@hrms/shared";
 
 const ALLOWED_MIME: Record<string, string> = {
@@ -46,9 +47,25 @@ export class FieldVisitService {
     }
     const emp = await this.prisma.employee.findFirst({
       where: { id: user.employeeId, companyId: user.companyId },
+      include: {
+        department: { select: { name: true } },
+        designation: { select: { title: true } },
+      },
     });
     if (!emp) {
       throw new BadRequestException({ code: "no_employee", message: "Your login is not linked to an employee record" });
+    }
+    if (
+      !canUseFieldVisits({
+        role: user.role,
+        departmentName: emp.department?.name ?? null,
+        designationTitle: emp.designation?.title ?? null,
+      })
+    ) {
+      throw new ForbiddenException({
+        code: "field_visits_disabled",
+        message: "Field visits are only enabled for field-facing roles and HR/MD",
+      });
     }
     return emp;
   }
