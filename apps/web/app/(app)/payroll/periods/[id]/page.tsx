@@ -665,6 +665,8 @@ export default function PayrollPeriodPage() {
 function ComponentBreakdown({ components }: { components: PayComponent[] }) {
   const earnings = components.filter((c) => c.kind === "earning");
   const deductions = components.filter((c) => c.kind === "deduction");
+  const hasTds = deductions.some((c) => c.componentKey === "tds" && num(c.amount) > 0);
+  const hasPf = deductions.some((c) => c.componentKey === "pf_employee" && num(c.amount) > 0);
   const total = (list: PayComponent[]) => list.reduce((s, c) => s + num(c.amount), 0);
 
   const block = (title: string, list: PayComponent[]) => (
@@ -692,9 +694,15 @@ function ComponentBreakdown({ components }: { components: PayComponent[] }) {
   );
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
-      {block("Earnings", earnings)}
-      {block("Deductions", deductions)}
+    <div className="space-y-3">
+      <div className="grid gap-6 sm:grid-cols-2">
+        {block("Earnings", earnings)}
+        {block("Deductions", deductions)}
+      </div>
+      <p className="text-xs text-muted">
+        {hasPf && "PF: 12% of Code-on-Wages base prorated by paid days (capped at ₹15,000/mo ceiling). "}
+        {!hasTds && "TDS ₹0: TDS is disabled in Company Settings / employee profile, or annualized taxable income is within the ₹0 slab."}
+      </p>
     </div>
   );
 }

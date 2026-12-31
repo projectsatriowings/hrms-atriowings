@@ -541,6 +541,9 @@ export default function NewEmployeePage() {
 
             {step === 1 && (
               <div className="grid gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2 rounded-2xl border border-line bg-canvas-warm/70 px-3.5 py-2 text-xs text-muted">
+                  Single-branch mode: all employees are assigned to the primary company location.
+                </div>
                 <FormField label="Department" required error={errors.departmentId?.message}>
                   <Select {...register("departmentId")} disabled={lookups.loading}>
                     <option value="">Select department…</option>

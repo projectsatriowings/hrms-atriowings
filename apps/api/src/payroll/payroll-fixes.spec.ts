@@ -203,4 +203,26 @@ describe("payroll review fixes", () => {
     expect(res.totalDeductions).toBe(35000);
     expect(res.netPay).toBe(0);
   });
+
+  test("dry-run proration for 0/31, 5/31, and 31/31 paid days reconciles to the paisa", () => {
+    const base = {
+      components: {
+        basic: 38000,
+        hra: 15200,
+        allowances: [{ label: "Conveyance", amount: 1600 }, { label: "Medical", amount: 1250 }],
+        deductions: [],
+      },
+      daysInMonth: 31,
+      statutory: { pf: true, esi: true, pt: true, tds: false, ptState: "TN" },
+    };
+    for (const [paidDays, lopDays] of [[0, 31], [5, 26], [31, 0]] as const) {
+      const r = computePayroll({ ...base, paidDays, lopDays });
+      const dedSum = r.components
+        .filter((c) => c.kind === "deduction")
+        .reduce((s, c) => s + Math.round(c.amount * 100), 0);
+      expect(Math.round(r.totalDeductions * 100)).toBe(dedSum);
+      expect(Math.round(r.netPay * 100)).toBe(Math.round(r.gross * 100) - dedSum);
+      if (paidDays === 0) expect(r.netPay).toBe(0);
+    }
+  });
 });

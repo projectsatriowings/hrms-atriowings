@@ -6,7 +6,7 @@ import { apiGet, downloadFile, ApiError } from "@/lib/api";
 import {
   formatDate,
   formatDateTime,
-  formatMinutes,
+  formatLiveWorkingMinutes,
   formatTime,
   monthLabel,
   prettify,
@@ -80,7 +80,7 @@ function dynamicColumns(rows: Record<string, unknown>[]): Column<Record<string, 
 interface DailyRecord {
   employee: { fullName: string; employeeCode: string; department: { name: string } | null };
   displayStatus: string;
-  record: { checkInAt: string | null; checkOutAt: string | null; workingMinutes: number | null } | null;
+  record: { checkInAt: string | null; checkOutAt: string | null; workingMinutes: number | null; lateMinutes?: number | null } | null;
 }
 
 interface DailyReport {
@@ -204,7 +204,12 @@ function DailyAttendanceCard() {
               {
                 key: "working",
                 header: "Working time",
-                render: (r) => formatMinutes(r.record?.workingMinutes ?? null),
+                render: (r) =>
+                  formatLiveWorkingMinutes(
+                    r.record?.workingMinutes,
+                    r.record?.checkInAt,
+                    r.record?.checkOutAt,
+                  ),
               },
             ]}
             rows={report.records}

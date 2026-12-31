@@ -540,13 +540,15 @@ export class AttendanceService {
   // ── HR views ─────────────────────────────────────────────────────
 
   async daily(user: RequestUser, date: string, departmentId?: string) {
-    const company = await this.companyOf(user);
-    const policy = await this.defaultPolicy(user.companyId);
-    const employees = await this.prisma.employee.findMany({
-      where: { companyId: user.companyId, employmentStatus: "active", ...(departmentId ? { departmentId } : {}) },
-      select: { id: true, fullName: true, employeeCode: true, department: { select: { name: true } } },
-      orderBy: { fullName: "asc" },
-    });
+    const [company, policy, employees] = await Promise.all([
+      this.companyOf(user),
+      this.defaultPolicy(user.companyId),
+      this.prisma.employee.findMany({
+        where: { companyId: user.companyId, employmentStatus: "active", ...(departmentId ? { departmentId } : {}) },
+        select: { id: true, fullName: true, employeeCode: true, department: { select: { name: true } } },
+        orderBy: { fullName: "asc" },
+      }),
+    ]);
 
     const [holidays, leaves, dayRecords] = await Promise.all([
       this.prisma.holiday.findMany({ where: { companyId: user.companyId, date: dateOnly(date) } }),

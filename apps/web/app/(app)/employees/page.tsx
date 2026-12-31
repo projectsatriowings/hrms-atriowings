@@ -129,7 +129,7 @@ export default function EmployeesPage() {
         kpiStrip={
           <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 shadow-pill">
             <span className="text-xs font-medium text-muted">Directory</span>
-            <span className="text-sm font-semibold tabular-nums text-ink">{total}</span>
+            <span className="text-sm font-semibold tabular-nums text-ink">{loading ? "—" : total}</span>
             {status && (
               <Badge variant="accent">{STATUS_OPTIONS.find((o) => o.value === status)?.label}</Badge>
             )}

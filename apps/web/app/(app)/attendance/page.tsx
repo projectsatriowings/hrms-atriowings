@@ -896,7 +896,7 @@ function TeamDaily({ tz, canCorrect }: { tz: string; canCorrect: boolean }) {
           <FilterPills
             value={pill}
             onChange={setPill}
-            options={PILLS.map((p) => ({ ...p, count: pillCounts[p.value] ?? 0 }))}
+            options={PILLS.map((p) => ({ ...p, count: loading ? undefined : (pillCounts[p.value] ?? 0) }))}
           />
         </div>
       </Card>

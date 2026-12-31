@@ -102,7 +102,7 @@ function WfhApprovals() {
       <div className="mb-4">
         <h2 className="text-base font-semibold tracking-tight text-ink">Work-from-home approvals</h2>
         <p className="text-sm text-muted">
-          Pending WFH requests from your team — no location check on approved days.
+          Pending WFH requests — approvals are routed to HR and MD. No location check on approved days.
         </p>
       </div>
 
@@ -351,7 +351,7 @@ export default function LeaveApprovalsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Approvals inbox"
-        description="Review and decide on pending leave and work-from-home requests from your team."
+        description="Leave and work-from-home approvals are routed to HR and MD."
       />
       <LeaveTabs active="approvals" />
 
