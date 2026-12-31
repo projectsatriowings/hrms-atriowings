@@ -16,7 +16,12 @@ function makeMocks() {
       findUnique: jest.fn().mockResolvedValue({ id: "c-1", timezone: "Asia/Kolkata" }),
     },
     employee: {
-      findFirst: jest.fn().mockResolvedValue({ id: "e-1", companyId: "c-1" }),
+      findFirst: jest.fn().mockResolvedValue({
+        id: "e-1",
+        companyId: "c-1",
+        department: { name: "Sales" },
+        designation: { title: "Sales Executive" },
+      }),
     },
     customer: {
       findFirst: jest.fn().mockResolvedValue({ id: "cust-1", name: "Acme Corp" }),

@@ -11,6 +11,7 @@ function makeService(notify: jest.Mock) {
       updateMany: jest.fn(async () => ({ count: 1 })),
     },
     payrollRecord: { updateMany: jest.fn(async () => ({})) },
+    payrollComponent: { findMany: jest.fn(async () => []) },
   };
   const svc = new PayrollService(prisma, { log: auditLog } as never, { notifyPayrollTransition: notify } as never);
   return { svc, notify };
