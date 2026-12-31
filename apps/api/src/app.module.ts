@@ -18,6 +18,7 @@ import { AdminModule } from "./admin/admin.module";
 import { HealthModule } from "./health/health.module";
 import { MailerModule } from "./mailer/mailer.module";
 import { NotificationsModule } from "./notifications/notifications.module";
+import { WorkTrackerModule } from "./work-tracker/work-tracker.module";
 
 /**
  * Fail-closed secrets (security review A14/B6). The API must not boot with a
@@ -75,6 +76,7 @@ function assertSecretsOrFail() {
     HealthModule,
     MailerModule,
     NotificationsModule,
+    WorkTrackerModule,
   ],
 })
 export class AppModule implements OnModuleInit {

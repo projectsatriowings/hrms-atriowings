@@ -524,3 +524,325 @@ export const mfaDisableSchema = z.object({
   code: z.string().min(6).max(8),
 });
 export type MfaDisableInput = z.infer<typeof mfaDisableSchema>;
+
+// ── Work Tracker (Phase 1: Sessions & Policy) ──────────────────────────
+
+export const workSessionStatusSchema = z.enum(["active", "on_break", "stopped", "interrupted", "completed"]);
+export type WorkSessionStatus = z.infer<typeof workSessionStatusSchema>;
+
+export const workSessionStopReasonSchema = z.enum(["checkout", "cutoff", "manual", "interrupted"]);
+export type WorkSessionStopReason = z.infer<typeof workSessionStopReasonSchema>;
+
+const hhmmRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export const monitoringPolicySchema = z.object({
+  enabled: z.boolean().default(true),
+  workStart: z.string().regex(hhmmRegex, "Use HH:mm").default("09:30"),
+  workEnd: z.string().regex(hhmmRegex, "Use HH:mm").default("18:00"),
+  timezone: z.string().min(1).default("Asia/Kolkata"),
+  idleThresholdMinutes: z.coerce.number().int().min(1).max(120).default(10),
+  cutoffGraceMinutes: z.coerce.number().int().min(0).max(120).default(0),
+  allowManualActivities: z.boolean().default(true),
+  allowDesktopCollector: z.boolean().default(false),
+  allowBrowserExtension: z.boolean().default(false),
+  requireFieldPhoto: z.boolean().default(true),
+  dataRetentionDays: z.coerce.number().int().min(7).max(3650).default(90),
+});
+export type MonitoringPolicyInput = z.infer<typeof monitoringPolicySchema>;
+
+export const workSessionStartSchema = z.object({
+  notes: z.string().max(500).optional(),
+});
+export type WorkSessionStartInput = z.infer<typeof workSessionStartSchema>;
+
+export const workSessionStopSchema = z.object({
+  reason: z.enum(["manual", "interrupted"]).default("manual"),
+  notes: z.string().max(500).optional(),
+});
+export type WorkSessionStopInput = z.infer<typeof workSessionStopSchema>;
+
+export const workSessionHeartbeatSchema = z.object({
+  activeDeltaMinutes: z.coerce.number().int().min(0).max(15).default(0),
+  idleDeltaMinutes: z.coerce.number().int().min(0).max(15).default(0),
+});
+export type WorkSessionHeartbeatInput = z.infer<typeof workSessionHeartbeatSchema>;
+
+export const workSessionHistoryQuerySchema = paginationQuerySchema.extend({
+  from: dateString.optional(),
+  to: dateString.optional(),
+});
+export type WorkSessionHistoryQuery = z.infer<typeof workSessionHistoryQuerySchema>;
+
+// ── Work Tracker (Phase 2: Activities, Breaks & Idle) ──────────────────
+
+export const workActivityCategorySchema = z.enum([
+  "development_programming",
+  "debugging_testing",
+  "research_analysis",
+  "client_call",
+  "internal_team_discussion",
+  "external_meeting",
+  "document_reading_review",
+  "documentation_report_preparation",
+  "video_editing",
+  "graphic_design",
+  "excel_data_entry",
+  "telecalling",
+  "marketing_lead_generation",
+  "field_visit",
+  "training_learning",
+  "administrative_work",
+  "other",
+]);
+export type WorkActivityCategory = z.infer<typeof workActivityCategorySchema>;
+
+export const WORK_ACTIVITY_LABELS: Record<WorkActivityCategory, string> = {
+  development_programming: "Development / Programming",
+  debugging_testing: "Debugging / Testing",
+  research_analysis: "Research / Analysis",
+  client_call: "Client Call",
+  internal_team_discussion: "Internal Team Discussion",
+  external_meeting: "External Meeting",
+  document_reading_review: "Document Reading / Review",
+  documentation_report_preparation: "Documentation / Report Preparation",
+  video_editing: "Video Editing",
+  graphic_design: "Graphic Design",
+  excel_data_entry: "Excel / Data Entry",
+  telecalling: "Telecalling",
+  marketing_lead_generation: "Marketing / Lead Generation",
+  field_visit: "Field Visit",
+  training_learning: "Training / Learning",
+  administrative_work: "Administrative Work",
+  other: "Other",
+};
+
+export const workBreakCategorySchema = z.enum(["tea", "lunch", "personal", "other"]);
+export type WorkBreakCategory = z.infer<typeof workBreakCategorySchema>;
+
+export const WORK_BREAK_LABELS: Record<WorkBreakCategory, string> = {
+  tea: "Tea break",
+  lunch: "Lunch break",
+  personal: "Personal break",
+  other: "Other",
+};
+
+export const idleClassificationSchema = z.enum(["unclassified", "idle", "break", "offline_work"]);
+export type IdleClassification = z.infer<typeof idleClassificationSchema>;
+
+export const createWorkActivitySchema = z.object({
+  category: workActivityCategorySchema,
+  description: z.string().trim().min(2).max(300),
+  notes: z.string().max(1000).optional(),
+  taskId: z.string().min(1).optional(),
+  customerId: z.string().min(1).optional(),
+  projectName: z.string().max(150).optional(),
+  mode: z.enum(["live", "manual"]).default("live"),
+  startedAt: z.string().datetime().optional(),
+  endedAt: z.string().datetime().optional(),
+  durationMinutes: z.coerce.number().int().min(1).max(720).optional(),
+});
+export type CreateWorkActivityInput = z.infer<typeof createWorkActivitySchema>;
+
+export const updateWorkActivitySchema = z.object({
+  category: workActivityCategorySchema.optional(),
+  description: z.string().trim().min(2).max(300).optional(),
+  notes: z.string().max(1000).optional(),
+  projectName: z.string().max(150).optional(),
+});
+export type UpdateWorkActivityInput = z.infer<typeof updateWorkActivitySchema>;
+
+export const startBreakSchema = z.object({
+  category: workBreakCategorySchema,
+  note: z.string().max(300).optional(),
+});
+export type StartBreakInput = z.infer<typeof startBreakSchema>;
+
+export const classifyIdleSchema = z.object({
+  classification: idleClassificationSchema,
+  note: z.string().max(300).optional(),
+});
+export type ClassifyIdleInput = z.infer<typeof classifyIdleSchema>;
+
+// ── Work Tracker (Phase 3: Task Management) ────────────────────────────
+
+export const workTaskPrioritySchema = z.enum(["low", "medium", "high", "urgent"]);
+export type WorkTaskPriority = z.infer<typeof workTaskPrioritySchema>;
+
+export const workTaskStatusSchema = z.enum(["todo", "in_progress", "paused", "in_review", "approved", "rejected"]);
+export type WorkTaskStatus = z.infer<typeof workTaskStatusSchema>;
+
+export const createWorkTaskSchema = z.object({
+  title: z.string().trim().min(2).max(200),
+  description: z.string().max(2000).optional(),
+  assignedToId: z.string().min(1),
+  priority: workTaskPrioritySchema.default("medium"),
+  dueDate: dateString.optional(),
+  estimatedMinutes: z.coerce.number().int().min(5).max(10000).default(60),
+  customerId: z.string().min(1).optional(),
+  projectName: z.string().max(150).optional(),
+});
+export type CreateWorkTaskInput = z.infer<typeof createWorkTaskSchema>;
+
+export const updateWorkTaskSchema = z.object({
+  title: z.string().trim().min(2).max(200).optional(),
+  description: z.string().max(2000).optional(),
+  priority: workTaskPrioritySchema.optional(),
+  dueDate: dateString.nullable().optional(),
+  estimatedMinutes: z.coerce.number().int().min(5).max(10000).optional(),
+  progressNotes: z.string().max(2000).optional(),
+  deliverableUrl: z.string().url().max(500).or(z.literal("")).optional(),
+});
+export type UpdateWorkTaskInput = z.infer<typeof updateWorkTaskSchema>;
+
+export const completeWorkTaskSchema = z.object({
+  progressNotes: z.string().max(2000).optional(),
+  deliverableUrl: z.string().url().max(500).or(z.literal("")).optional(),
+});
+export type CompleteWorkTaskInput = z.infer<typeof completeWorkTaskSchema>;
+
+export const reviewWorkTaskSchema = z.object({
+  decision: z.enum(["approved", "rejected"]),
+  reviewNote: z.string().max(1000).optional(),
+});
+export type ReviewWorkTaskInput = z.infer<typeof reviewWorkTaskSchema>;
+
+export const listWorkTasksQuerySchema = paginationQuerySchema.extend({
+  status: workTaskStatusSchema.optional(),
+  assignedToId: z.string().optional(),
+});
+export type ListWorkTasksQuery = z.infer<typeof listWorkTasksQuerySchema>;
+
+// ── Work Tracker (Phase 4: Field Work & Visits) ────────────────────────
+
+export const fieldVisitStatusSchema = z.enum(["planned", "active", "completed", "cancelled"]);
+export type FieldVisitStatus = z.infer<typeof fieldVisitStatusSchema>;
+
+export const createFieldVisitSchema = z.object({
+  customerId: z.string().min(1),
+  visitDate: dateString.optional(),
+  notes: z.string().max(1000).optional(),
+  clientSyncId: z.string().min(8).max(120).optional(),
+});
+export type CreateFieldVisitInput = z.infer<typeof createFieldVisitSchema>;
+
+export const startFieldVisitSchema = z.object({
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  accuracy: z.number().min(0).max(50000).optional(),
+  gpsExceptionReason: z.string().max(300).optional(),
+  notes: z.string().max(1000).optional(),
+});
+export type StartFieldVisitInput = z.infer<typeof startFieldVisitSchema>;
+
+export const endFieldVisitSchema = z.object({
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  accuracy: z.number().min(0).max(50000).optional(),
+  gpsExceptionReason: z.string().max(300).optional(),
+  notes: z.string().max(1000).optional(),
+  interactionSummary: z.string().max(2000).optional(),
+});
+export type EndFieldVisitInput = z.infer<typeof endFieldVisitSchema>;
+
+export const listFieldVisitsQuerySchema = paginationQuerySchema.extend({
+  date: dateString.optional(),
+  employeeId: z.string().optional(),
+  status: fieldVisitStatusSchema.optional(),
+});
+export type ListFieldVisitsQuery = z.infer<typeof listFieldVisitsQuerySchema>;
+
+// ── Work Tracker (Phase 5: Optional Collector & App Rules) ─────────────
+
+export const appClassificationSchema = z.enum(["work", "personal", "restricted"]);
+export type AppClassification = z.infer<typeof appClassificationSchema>;
+
+export const registerDeviceSchema = z.object({
+  deviceName: z.string().trim().min(2).max(120),
+  platform: z.enum(["windows", "browser_extension"]),
+});
+export type RegisterDeviceInput = z.infer<typeof registerDeviceSchema>;
+
+export const upsertAppRuleSchema = z.object({
+  pattern: z.string().trim().min(2).max(150),
+  displayName: z.string().trim().min(2).max(150),
+  classification: appClassificationSchema,
+});
+export type UpsertAppRuleInput = z.infer<typeof upsertAppRuleSchema>;
+
+export const collectorUsageItemSchema = z.object({
+  appOrDomain: z.string().trim().min(1).max(150),
+  startedAt: z.string().datetime(),
+  endedAt: z.string().datetime(),
+  idleMinutes: z.coerce.number().int().min(0).max(720).default(0),
+});
+
+export const collectorUsageBatchSchema = z.object({
+  source: z.enum(["desktop_agent", "browser_extension"]),
+  items: z.array(collectorUsageItemSchema).min(1).max(50),
+});
+export type CollectorUsageBatchInput = z.infer<typeof collectorUsageBatchSchema>;
+
+// ── Work Tracker (Phase 6: Overtime & Management Reports) ──────────────
+
+export const overtimeTypeSchema = z.enum(["pre_approved", "employee_initiated", "unplanned_client"]);
+export type OvertimeType = z.infer<typeof overtimeTypeSchema>;
+
+export const overtimeStatusSchema = z.enum(["pending", "approved", "rejected"]);
+export type OvertimeStatus = z.infer<typeof overtimeStatusSchema>;
+
+export const createOvertimeRequestSchema = z.object({
+  workDate: dateString.optional(),
+  startedAt: z.string().datetime(),
+  endedAt: z.string().datetime(),
+  type: overtimeTypeSchema.default("employee_initiated"),
+  reason: z.string().trim().min(3).max(500),
+  taskId: z.string().min(1).optional(),
+  customerId: z.string().min(1).optional(),
+  projectName: z.string().max(150).optional(),
+});
+export type CreateOvertimeRequestInput = z.infer<typeof createOvertimeRequestSchema>;
+
+export const decideOvertimeSchema = z.object({
+  decision: z.enum(["approved", "rejected"]),
+  payableApproved: z.boolean().default(false),
+  decisionNote: z.string().max(500).optional(),
+});
+export type DecideOvertimeInput = z.infer<typeof decideOvertimeSchema>;
+
+export const listOvertimeQuerySchema = paginationQuerySchema.extend({
+  status: overtimeStatusSchema.optional(),
+  employeeId: z.string().optional(),
+});
+export type ListOvertimeQuery = z.infer<typeof listOvertimeQuerySchema>;
+
+export const workTrackerReportsQuerySchema = z.object({
+  date: dateString.optional(),
+  departmentId: z.string().optional(),
+  employeeId: z.string().optional(),
+  category: workActivityCategorySchema.optional(),
+});
+export type WorkTrackerReportsQuery = z.infer<typeof workTrackerReportsQuerySchema>;
+
+/** Converts YYYY-MM-DD + HH:mm in an IANA timezone (DST-safe) to a UTC ISO string. */
+export function zonedLocalToIso(ymd: string, hm: string, timeZone: string): string {
+  const [Y, M, D] = ymd.split("-").map(Number);
+  const [h, m] = hm.split(":").map(Number);
+  const base = Date.UTC(Y, M - 1, D, h, m);
+  let guess = base;
+  for (let i = 0; i < 4; i++) {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hour12: false,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    }).formatToParts(new Date(guess));
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "0";
+    const asUtc = Date.UTC(+get("year"), +get("month") - 1, +get("day"), (+get("hour")) % 24, +get("minute"), +get("second"));
+    guess = base - (asUtc - guess);
+  }
+  return new Date(guess).toISOString();
+}

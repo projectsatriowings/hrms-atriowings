@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  Activity,
   AlertTriangle,
   CalendarDays,
   CalendarOff,
@@ -84,6 +85,14 @@ interface InboxResponse {
   total: number;
 }
 
+interface WorkTrackerSummary {
+  checkedInCount: number;
+  activeSessionsCount: number;
+  manualActivitiesCount: number;
+  fieldVisitsCount: number;
+  pendingOvertimeCount: number;
+}
+
 function errMsg(e: unknown, fallback: string): string {
   return e instanceof ApiError ? e.message : fallback;
 }
@@ -96,6 +105,7 @@ export default function DashboardPage() {
   const canApprove = user?.role === "hr" || user?.role === "md";
 
   const [data, setData] = useState<DashboardData | null>(null);
+  const [wtSummary, setWtSummary] = useState<WorkTrackerSummary | null>(null);
   const [inbox, setInbox] = useState<PendingLeave[]>([]);
   const [inboxTotal, setInboxTotal] = useState(0);
   const [inboxLoading, setInboxLoading] = useState(true);
@@ -115,6 +125,15 @@ export default function DashboardPage() {
     }
   }, [toast]);
 
+  const loadWorkTracker = useCallback(async () => {
+    try {
+      const rep = await apiGet<{ summary: WorkTrackerSummary }>("/work-tracker/reports");
+      setWtSummary(rep.summary ?? null);
+    } catch {
+      /* non-fatal */
+    }
+  }, []);
+
   const loadInbox = useCallback(async () => {
     setInboxLoading(true);
     try {
@@ -130,9 +149,11 @@ export default function DashboardPage() {
 
   useEffect(() => {
     loadDashboard();
-    if (canApprove) loadInbox();
-    else setInboxLoading(false);
-  }, [loadDashboard, loadInbox, canApprove]);
+    if (canApprove) {
+      loadInbox();
+      loadWorkTracker();
+    } else setInboxLoading(false);
+  }, [loadDashboard, loadInbox, loadWorkTracker, canApprove]);
 
   const decide = async () => {
     if (!decideTarget) return;
@@ -598,6 +619,47 @@ export default function DashboardPage() {
               : "space-y-6 lg:col-span-5"
           }
         >
+          {/* Work Tracker summary (hr/md) */}
+          {canApprove && (
+            <Card className="p-6">
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+                    <Activity className="h-4 w-4" />
+                  </span>
+                  <h2 className="text-base font-medium tracking-tight text-ink">Work Tracker</h2>
+                </div>
+                <CircleAction href="/work-tracker/team" label="View team work tracker" size="sm" />
+              </div>
+              {wtSummary ? (
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="rounded-2xl bg-soft/70 p-3">
+                    <p className="text-xs text-muted">Active Sessions</p>
+                    <p className="mt-1 text-xl font-light tabular-nums text-ink">{wtSummary.activeSessionsCount}</p>
+                  </div>
+                  <div className="rounded-2xl bg-soft/70 p-3">
+                    <p className="text-xs text-muted">Activities / Visits</p>
+                    <p className="mt-1 text-xl font-light tabular-nums text-ink">
+                      {wtSummary.manualActivitiesCount} / {wtSummary.fieldVisitsCount}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-soft/70 p-3">
+                    <p className="text-xs text-muted">Checked In</p>
+                    <p className="mt-1 text-base font-medium tabular-nums text-ink">{wtSummary.checkedInCount}</p>
+                  </div>
+                  <div className="rounded-2xl bg-soft/70 p-3">
+                    <p className="text-xs text-muted">Extra Work (OT)</p>
+                    <p className="mt-1 text-base font-medium tabular-nums text-ink">
+                      {wtSummary.pendingOvertimeCount} pending
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-muted">Loading work tracker summary…</p>
+              )}
+            </Card>
+          )}
+
           {/* Dark Charcoal Bento Card */}
           <Card variant="charcoal" className="p-6">
             {canApprove ? (

@@ -1,0 +1,3725 @@
+{
+  "timestamp": "2026-12-29T09:34:22.753Z",
+  "database": "neondb",
+  "tables": {
+    "AttendanceCorrection": [],
+    "AttendancePolicy": [
+      {
+        "id": "cmvozjkru0012wld8obeelef5",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "name": "Default",
+        "workStart": "09:30",
+        "workEnd": "18:00",
+        "graceMinutes": 10,
+        "weeklyOffs": [
+          0
+        ],
+        "fullDayMinutes": 480,
+        "halfDayMinutes": 240,
+        "isDefault": true,
+        "createdAt": "2026-10-26T08:19:10.698Z",
+        "updatedAt": "2026-10-26T08:19:10.698Z",
+        "geofenceRadiusMeters": 200,
+        "officeLatitude": null,
+        "officeLongitude": null,
+        "requireLocation": false
+      }
+    ],
+    "AttendanceRecord": [
+      {
+        "id": "cmvozktz2005kwld87akuirzl",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "workDate": "2026-10-13T00:00:00.000Z",
+        "checkInAt": "2026-10-13T03:54:00.000Z",
+        "checkOutAt": "2026-10-13T12:35:00.000Z",
+        "status": "present",
+        "lateMinutes": 0,
+        "workingMinutes": 521,
+        "source": "self",
+        "note": null,
+        "createdAt": "2026-10-26T08:20:09.278Z",
+        "updatedAt": "2026-10-26T08:20:09.278Z",
+        "checkInLat": null,
+        "checkInLng": null,
+        "locationVerified": false,
+        "wfh": false,
+        "needsReview": false
+      },
+      {
+        "id": "cmvozkvtq005mwld8a59gbsf4",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkh9m0042wld88npm1nof",
+        "workDate": "2026-10-13T00:00:00.000Z",
+        "checkInAt": "2026-10-13T04:11:00.000Z",
+        "checkOutAt": "2026-10-13T12:32:00.000Z",
+        "status": "present",
+        "lateMinutes": 1,
+        "workingMinutes": 501,
+        "source": "self",
+        "note": null,
+        "createdAt": "2026-10-26T08:20:11.679Z",
+        "updatedAt": "2026-10-26T08:20:11.679Z",
+        "checkInLat": null,
+        "checkInLng": null,
+        "locationVerified": false,
+        "wfh": false,
+        "needsReview": false
+      },
+      {
+        "id": "cmvozkx4c005owld85glqyom0",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkf7w003swld8hbz4gfuz",
+        "workDate": "2026-10-13T00:00:00.000Z",
+        "checkInAt": "2026-10-13T03:58:00.000Z",
+        "checkOutAt": "2026-10-13T12:25:00.000Z",
+        "status": "present",
+        "lateMinutes": 0,
+        "workingMinutes": 507,
+        "source": "self",
+        "note": null,
+        "createdAt": "2026-10-26T08:20:13.356Z",
+        "updatedAt": "2026-10-26T08:20:13.356Z",
+        "checkInLat": null,
+        "checkInLng": null,
+        "locationVerified": false,
+        "wfh": false,
+        "needsReview": false
+      },
+      {
+        "id": "cmvozky9q005qwld86snnxtpm",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozklbk004mwld8sn1oazb4",
+        "workDate": "2026-10-13T00:00:00.000Z",
+        "checkInAt": "2026-10-13T04:05:00.000Z",
+        "checkOutAt": "2026-10-13T12:40:00.000Z",
+        "status": "present",
+        "lateMinutes": 0,
+        "workingMinutes": 515,
+        "source": "self",
+        "note": null,
+        "createdAt": "2026-10-26T08:20:14.846Z",
+        "updatedAt": "2026-10-26T08:20:14.846Z",
+        "checkInLat": null,
+        "checkInLng": null,
+        "locationVerified": false,
+        "wfh": false,
+        "needsReview": false
+      },
+      {
+        "id": "cmvozl1i4005ywld8s3ttk71h",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkh9m0042wld88npm1nof",
+        "workDate": "2026-10-12T00:00:00.000Z",
+        "checkInAt": null,
+        "checkOutAt": null,
+        "status": "on_leave",
+        "lateMinutes": 0,
+        "workingMinutes": 0,
+        "source": "correction",
+        "note": "Approved leave",
+        "createdAt": "2026-10-26T08:20:19.035Z",
+        "updatedAt": "2026-10-26T08:20:19.035Z",
+        "checkInLat": null,
+        "checkInLng": null,
+        "locationVerified": false,
+        "wfh": false,
+        "needsReview": false
+      },
+      {
+        "id": "cmvp0uewi000qwllchb3e5wxp",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "workDate": "2026-10-26T00:00:00.000Z",
+        "checkInAt": "2026-10-26T08:55:35.914Z",
+        "checkOutAt": "2026-10-26T08:55:39.833Z",
+        "status": "absent",
+        "lateMinutes": 286,
+        "workingMinutes": 0,
+        "source": "self",
+        "note": null,
+        "createdAt": "2026-10-26T08:55:35.921Z",
+        "updatedAt": "2026-10-26T08:55:40.195Z",
+        "checkInLat": null,
+        "checkInLng": null,
+        "locationVerified": false,
+        "wfh": false,
+        "needsReview": false
+      },
+      {
+        "id": "cmvp0v063000wwllcneogalxd",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "workDate": "2026-11-09T00:00:00.000Z",
+        "checkInAt": null,
+        "checkOutAt": null,
+        "status": "on_leave",
+        "lateMinutes": 0,
+        "workingMinutes": 0,
+        "source": "correction",
+        "note": "Approved leave",
+        "createdAt": "2026-10-26T08:56:03.484Z",
+        "updatedAt": "2026-10-26T08:56:03.484Z",
+        "checkInLat": null,
+        "checkInLng": null,
+        "locationVerified": false,
+        "wfh": false,
+        "needsReview": false
+      }
+    ],
+    "AuditLog": [
+      {
+        "id": "cmvozm6s20003wllcpizax230",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozkqza004wwld8rjxp4sn5",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozkqza004wwld8rjxp4sn5",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-10-26T08:21:12.530Z"
+      },
+      {
+        "id": "cmvp0akmh0007wllcy92g3r72",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozktqa005iwld8rgxfny5g",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-10-26T08:40:10.217Z"
+      },
+      {
+        "id": "cmvp0hrju000cwllch55j9grz",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "billing.quotation_created",
+        "entityType": "quotation",
+        "entityId": "cmvp0houl0009wllcq4977tmx",
+        "before": null,
+        "after": {
+          "total": 59000,
+          "quotationNo": "ATQ/2026-27/001"
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T08:45:45.786Z"
+      },
+      {
+        "id": "cmvp0ttg7000gwllc0tlvl4wr",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozkqza004wwld8rjxp4sn5",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozkqza004wwld8rjxp4sn5",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-10-26T08:55:08.120Z"
+      },
+      {
+        "id": "cmvp0tv4h000kwllcn1ty3hmj",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozktqa005iwld8rgxfny5g",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-10-26T08:55:10.290Z"
+      },
+      {
+        "id": "cmvp0twny000owllcl65llmjd",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozkrx10052wld8siucw48q",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozkrx10052wld8siucw48q",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-10-26T08:55:12.287Z"
+      },
+      {
+        "id": "cmvp0v1bn000ywllcj8qfopuj",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "leave.approved",
+        "entityType": "leave_request",
+        "entityId": "cmvp0urea000swllc9spanjg2",
+        "before": null,
+        "after": {
+          "days": 1
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T08:56:04.979Z"
+      },
+      {
+        "id": "cmvp0v4oc0012wllcqv7ek1d9",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "payroll.period_created",
+        "entityType": "payroll_period",
+        "entityId": "cmvp0v48i0010wllc5iom2bth",
+        "before": null,
+        "after": {
+          "year": 2027,
+          "month": 1
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T08:56:09.324Z"
+      },
+      {
+        "id": "cmvp0x78m0003wljs3loa1uuk",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozkqza004wwld8rjxp4sn5",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozkqza004wwld8rjxp4sn5",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-10-26T08:57:45.959Z"
+      },
+      {
+        "id": "cmvp0x9570007wljsh8j1lze8",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozktqa005iwld8rgxfny5g",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-10-26T08:57:48.427Z"
+      },
+      {
+        "id": "cmvp0xap3000bwljsmb9mnpxb",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozkrx10052wld8siucw48q",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozkrx10052wld8siucw48q",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-10-26T08:57:50.439Z"
+      },
+      {
+        "id": "cmvp0y1s6000fwljsk1gd8oe5",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "payroll.period_created",
+        "entityType": "payroll_period",
+        "entityId": "cmvp0y1ct000dwljs7fn913lc",
+        "before": null,
+        "after": {
+          "year": 2027,
+          "month": 2
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T08:58:25.542Z"
+      },
+      {
+        "id": "cmvp10s9r0003wl4s9hy41pe3",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozkqza004wwld8rjxp4sn5",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozkqza004wwld8rjxp4sn5",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-10-26T09:00:33.184Z"
+      },
+      {
+        "id": "cmvp10tuf0007wl4s6lhpibyt",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozktqa005iwld8rgxfny5g",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-10-26T09:00:35.223Z"
+      },
+      {
+        "id": "cmvp10v90000bwl4samrobhzr",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozkrx10052wld8siucw48q",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozkrx10052wld8siucw48q",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-10-26T09:00:37.044Z"
+      },
+      {
+        "id": "cmvp11ncq000fwl4s2knrudsd",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "payroll.period_created",
+        "entityType": "payroll_period",
+        "entityId": "cmvp11mw4000dwl4snk83k3sg",
+        "before": null,
+        "after": {
+          "year": 2027,
+          "month": 3
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T09:01:13.466Z"
+      },
+      {
+        "id": "cmvp12783004fwl4s4ym30tfi",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "payroll.computed",
+        "entityType": "payroll_period",
+        "entityId": "cmvp11mw4000dwl4snk83k3sg",
+        "before": null,
+        "after": {
+          "computed": 12,
+          "exceptions": 0,
+          "attendanceCoverage": {
+            "expectedDays": 324,
+            "coveragePercent": 0,
+            "daysWithoutRecord": 324,
+            "missingCheckoutDays": 0
+          }
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T09:01:38.887Z"
+      },
+      {
+        "id": "cmvp12hj9004hwl4shbdnqhm8",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "payroll.submitted",
+        "entityType": "payroll_period",
+        "entityId": "cmvp11mw4000dwl4snk83k3sg",
+        "before": {
+          "status": "draft"
+        },
+        "after": {
+          "status": "in_review"
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T09:01:52.581Z"
+      },
+      {
+        "id": "cmvp12km5004jwl4so60rc1i2",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozkqza004wwld8rjxp4sn5",
+        "action": "payroll.approved",
+        "entityType": "payroll_period",
+        "entityId": "cmvp11mw4000dwl4snk83k3sg",
+        "before": {
+          "status": "in_review"
+        },
+        "after": {
+          "status": "approved"
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T09:01:56.574Z"
+      },
+      {
+        "id": "cmvp12nqb004lwl4sxtdz1ftk",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozkqza004wwld8rjxp4sn5",
+        "action": "payroll.finalized",
+        "entityType": "payroll_period",
+        "entityId": "cmvp11mw4000dwl4snk83k3sg",
+        "before": {
+          "status": "approved"
+        },
+        "after": {
+          "status": "finalized"
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T09:02:00.323Z"
+      },
+      {
+        "id": "cmvp12s7g004pwl4s8nb6jg16",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "billing.customer_created",
+        "entityType": "customer",
+        "entityId": "cmvp12rqb004nwl4sz6l9vhp8",
+        "before": null,
+        "after": {
+          "name": "Smoke Test Traders"
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T09:02:06.412Z"
+      },
+      {
+        "id": "cmvp12x81004uwl4s9yoob584",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "billing.invoice_created",
+        "entityType": "invoice",
+        "entityId": "cmvp12ufv004rwl4st5y7wzt4",
+        "before": null,
+        "after": {
+          "total": 11800,
+          "invoiceNo": "SMOKE/1793005327049"
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T09:02:12.913Z"
+      },
+      {
+        "id": "cmvp12yp8004wwl4sh4cpjo42",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "billing.invoice_issued",
+        "entityType": "invoice",
+        "entityId": "cmvp12ufv004rwl4st5y7wzt4",
+        "before": null,
+        "after": null,
+        "ip": null,
+        "createdAt": "2026-10-26T09:02:14.828Z"
+      },
+      {
+        "id": "cmvp1318k0050wl4so4rf8sis",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozktqa005iwld8rgxfny5g",
+        "action": "billing.payment_recorded",
+        "entityType": "invoice",
+        "entityId": "cmvp12ufv004rwl4st5y7wzt4",
+        "before": null,
+        "after": {
+          "amount": 11800
+        },
+        "ip": null,
+        "createdAt": "2026-10-26T09:02:18.116Z"
+      },
+      {
+        "id": "cmxitx29j0003wl8g9rote2th",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozkqza004wwld8rjxp4sn5",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozkqza004wwld8rjxp4sn5",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-12-11T10:14:29.816Z"
+      },
+      {
+        "id": "cmy7aay8k0003wlvsb4o8aczm",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "actorId": "cmvozkqza004wwld8rjxp4sn5",
+        "action": "auth.login",
+        "entityType": "user",
+        "entityId": "cmvozkqza004wwld8rjxp4sn5",
+        "before": null,
+        "after": null,
+        "ip": "::1",
+        "createdAt": "2026-12-28T12:59:39.860Z"
+      }
+    ],
+    "AuthSession": [
+      {
+        "id": "cmvozm5wr0001wllc6f9pj0qo",
+        "userId": "cmvozkqza004wwld8rjxp4sn5",
+        "refreshTokenHash": "95e6caf27d548b9fbd7ab5596a0dd297c399ebe3c6e290acd08f249ae999e8d1",
+        "expiresAt": "2026-11-25T08:21:11.402Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-10-26T08:21:11.403Z"
+      },
+      {
+        "id": "cmvp0ajqd0005wllch1uu7rsy",
+        "userId": "cmvozktqa005iwld8rgxfny5g",
+        "refreshTokenHash": "a437feae38bc353ba419ed83fa5f599d5aa4d4c1d55322cfeeb14c271f44c2fd",
+        "expiresAt": "2026-11-25T08:40:09.060Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-10-26T08:40:09.061Z"
+      },
+      {
+        "id": "cmvp0tsjd000ewllcbq9ltwon",
+        "userId": "cmvozkqza004wwld8rjxp4sn5",
+        "refreshTokenHash": "3b37cba7a129f9bd345ebfe149bc94178e3b75879781a04a3b38f43d32a615cd",
+        "expiresAt": "2026-11-25T08:55:06.931Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-10-26T08:55:06.937Z"
+      },
+      {
+        "id": "cmvp0tup5000iwllcddu52xej",
+        "userId": "cmvozktqa005iwld8rgxfny5g",
+        "refreshTokenHash": "7e6900968c1c91889bc75175f204c9bd82616e8ec3495ec06aebae7a0b8172f4",
+        "expiresAt": "2026-11-25T08:55:09.731Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-10-26T08:55:09.737Z"
+      },
+      {
+        "id": "cmvp0tw65000mwllc6t1mwtw5",
+        "userId": "cmvozkrx10052wld8siucw48q",
+        "refreshTokenHash": "9cb949a0036d428ed7ac84198404c5d8111cd48715db45d44436d0229809955d",
+        "expiresAt": "2026-11-25T08:55:11.639Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-10-26T08:55:11.646Z"
+      },
+      {
+        "id": "cmvp0x6ad0001wljs6jutqgs5",
+        "userId": "cmvozkqza004wwld8rjxp4sn5",
+        "refreshTokenHash": "93b8bac5515b189262fe1594373a5f50f4a101b14615d0c9a133e19c133658f3",
+        "expiresAt": "2026-11-25T08:57:44.709Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-10-26T08:57:44.725Z"
+      },
+      {
+        "id": "cmvp0x8ot0005wljsirg70c6e",
+        "userId": "cmvozktqa005iwld8rgxfny5g",
+        "refreshTokenHash": "9b30d8db1be52cb153919ef3551db662f382b1809419c500234ac2cf1aa8a8a4",
+        "expiresAt": "2026-11-25T08:57:47.822Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-10-26T08:57:47.838Z"
+      },
+      {
+        "id": "cmvp0xa6j0009wljs1vvjn0c2",
+        "userId": "cmvozkrx10052wld8siucw48q",
+        "refreshTokenHash": "40aa8290018cc6ffe0f5dc3725a8b3933fb402292ffaaca2428e9be6e76ec539",
+        "expiresAt": "2026-11-25T08:57:49.756Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-10-26T08:57:49.772Z"
+      },
+      {
+        "id": "cmvp10rdt0001wl4svimsksx3",
+        "userId": "cmvozkqza004wwld8rjxp4sn5",
+        "refreshTokenHash": "0f7c21b937d5e2ed342f891acf0cdddd633a03c3d50eeca17d75a2dee20735a0",
+        "expiresAt": "2026-11-25T09:00:32.031Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-10-26T09:00:32.033Z"
+      },
+      {
+        "id": "cmvp10tf30005wl4smjtfk1sr",
+        "userId": "cmvozktqa005iwld8rgxfny5g",
+        "refreshTokenHash": "68bc5b5f2b56f44c1443ce85a36fe685ceae5f05e9e174a1f3ebf6eba7f50f86",
+        "expiresAt": "2026-11-25T09:00:34.669Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-10-26T09:00:34.671Z"
+      },
+      {
+        "id": "cmvp10utg0009wl4sgsxwej3d",
+        "userId": "cmvozkrx10052wld8siucw48q",
+        "refreshTokenHash": "7439c7ef7c37e9d8ded689e1af7a78f4629bcf790886ff0464a9de1e6af15213",
+        "expiresAt": "2026-11-25T09:00:36.483Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-10-26T09:00:36.485Z"
+      },
+      {
+        "id": "cmxitx2340001wl8g7arrokzv",
+        "userId": "cmvozkqza004wwld8rjxp4sn5",
+        "refreshTokenHash": "f2323f0c2178d4544b2447eedb55d6cecde875ed19400e458f5bcc48410fc87f",
+        "expiresAt": "2027-01-10T10:14:29.583Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-12-11T10:14:29.584Z"
+      },
+      {
+        "id": "cmy7aaxsn0001wlvsfj0ngyae",
+        "userId": "cmvozkqza004wwld8rjxp4sn5",
+        "refreshTokenHash": "4d848693327fbfe312a2c9254811760cbf499890ac9d739deef8c060424b360b",
+        "expiresAt": "2027-01-27T12:59:39.282Z",
+        "revokedAt": "2026-12-28T12:59:59.224Z",
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-12-28T12:59:39.288Z"
+      },
+      {
+        "id": "cmy7abda60005wlvs5c20nich",
+        "userId": "cmvozkqza004wwld8rjxp4sn5",
+        "refreshTokenHash": "7aec130f14d746e5036aa3fd40f716c76cb737a6dc683a0c2ad35b94de8b0411",
+        "expiresAt": "2027-01-27T12:59:59.224Z",
+        "revokedAt": "2026-12-28T13:00:04.410Z",
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-12-28T12:59:59.231Z"
+      },
+      {
+        "id": "cmy7abhbo0007wlvs7o2bzhq4",
+        "userId": "cmvozkqza004wwld8rjxp4sn5",
+        "refreshTokenHash": "88561fc682049fc67a602a8510ad411b0e81a28058f151b08b00eaf115a7bec6",
+        "expiresAt": "2027-01-27T13:00:04.411Z",
+        "revokedAt": null,
+        "ip": "::1",
+        "userAgent": null,
+        "createdAt": "2026-12-28T13:00:04.418Z"
+      }
+    ],
+    "BiometricDevice": [],
+    "BiometricMapping": [],
+    "BiometricPunch": [],
+    "Company": [
+      {
+        "id": "cmvozixcw0000wld816txsay4",
+        "name": "Atriowings Technologies",
+        "slug": "atriowings",
+        "timezone": "Asia/Kolkata",
+        "logoUrl": null,
+        "settings": {
+          "legal": {
+            "cin": "U72900TN20190TC131558",
+            "pan": "AASCA7189D",
+            "gstin": "33AASCA7189D1ZD",
+            "legalName": "Atriowings Technologies India Private Limited",
+            "headOffice": "No.45, 2nd Floor, 3rd Avenue, Anna Nagar East, Chennai - 600102, Tamil Nadu, INDIA",
+            "registeredOffice": "No.1, 57th Street, Venkat Raman Nagar, Korattur, Thiruvallur, Chennai - 600 080, Tamil Nadu, INDIA"
+          },
+          "currency": "INR",
+          "invoicePrefix": "ATL"
+        },
+        "createdAt": "2026-10-26T08:18:40.345Z",
+        "updatedAt": "2026-10-26T08:18:40.345Z"
+      }
+    ],
+    "Customer": [
+      {
+        "id": "cmvozl2do0060wld8p6l8a3by",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "name": "Kovai Textiles Pvt Ltd",
+        "gstin": "33ABCDE1234F1Z5",
+        "email": "accounts@kovaitextiles.in",
+        "phone": "9841098765",
+        "address": null,
+        "createdAt": "2026-10-26T08:20:20.172Z",
+        "updatedAt": "2026-10-26T08:20:20.172Z"
+      },
+      {
+        "id": "cmvp12rqb004nwl4sz6l9vhp8",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "name": "Smoke Test Traders",
+        "gstin": "33ABCDE9999F1Z5",
+        "email": null,
+        "phone": null,
+        "address": null,
+        "createdAt": "2026-10-26T09:02:05.795Z",
+        "updatedAt": "2026-10-26T09:02:05.795Z"
+      }
+    ],
+    "Department": [
+      {
+        "id": "cmvoziz6f0002wld8wjana93n",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "name": "Engineering",
+        "headEmployeeId": null,
+        "createdAt": "2026-10-26T08:18:42.709Z",
+        "updatedAt": "2026-10-26T08:18:42.709Z"
+      },
+      {
+        "id": "cmvozj10p0004wld8xzg50nyu",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "name": "Design",
+        "headEmployeeId": null,
+        "createdAt": "2026-10-26T08:18:45.097Z",
+        "updatedAt": "2026-10-26T08:18:45.097Z"
+      },
+      {
+        "id": "cmvozj24d0006wld84w28stt0",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "name": "Digital Marketing",
+        "headEmployeeId": null,
+        "createdAt": "2026-10-26T08:18:46.525Z",
+        "updatedAt": "2026-10-26T08:18:46.525Z"
+      },
+      {
+        "id": "cmvozj3710008wld8dvzc2n3d",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "name": "Sales",
+        "headEmployeeId": null,
+        "createdAt": "2026-10-26T08:18:47.917Z",
+        "updatedAt": "2026-10-26T08:18:47.917Z"
+      },
+      {
+        "id": "cmvozj4bl000awld8al4mcz19",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "name": "Accounts",
+        "headEmployeeId": null,
+        "createdAt": "2026-10-26T08:18:49.377Z",
+        "updatedAt": "2026-10-26T08:18:49.377Z"
+      },
+      {
+        "id": "cmvozj5f6000cwld8ld1a8fhd",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "name": "HR & Admin",
+        "headEmployeeId": null,
+        "createdAt": "2026-10-26T08:18:50.802Z",
+        "updatedAt": "2026-10-26T08:18:50.802Z"
+      }
+    ],
+    "Designation": [
+      {
+        "id": "cmvozj6m3000ewld8eabgvom4",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "CTO",
+        "level": 5,
+        "createdAt": "2026-10-26T08:18:52.347Z",
+        "updatedAt": "2026-10-26T08:18:52.347Z"
+      },
+      {
+        "id": "cmvozj8fs000gwld8k8ty826j",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "Engineering Manager",
+        "level": 4,
+        "createdAt": "2026-10-26T08:18:54.712Z",
+        "updatedAt": "2026-10-26T08:18:54.712Z"
+      },
+      {
+        "id": "cmvozj9sy000iwld8y53jo7uj",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "Marketing Manager",
+        "level": 4,
+        "createdAt": "2026-10-26T08:18:56.157Z",
+        "updatedAt": "2026-10-26T08:18:56.157Z"
+      },
+      {
+        "id": "cmvozjav2000kwld8857vnu2t",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "Senior Software Developer",
+        "level": 3,
+        "createdAt": "2026-10-26T08:18:57.854Z",
+        "updatedAt": "2026-10-26T08:18:57.854Z"
+      },
+      {
+        "id": "cmvozjbya000mwld8ocrb6k0p",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "SEO Lead",
+        "level": 3,
+        "createdAt": "2026-10-26T08:18:59.266Z",
+        "updatedAt": "2026-10-26T08:18:59.266Z"
+      },
+      {
+        "id": "cmvozjd16000owld8gskx50fr",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "Accountant",
+        "level": 3,
+        "createdAt": "2026-10-26T08:19:00.666Z",
+        "updatedAt": "2026-10-26T08:19:00.666Z"
+      },
+      {
+        "id": "cmvozje43000qwld8x871744y",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "Software Developer",
+        "level": 2,
+        "createdAt": "2026-10-26T08:19:02.067Z",
+        "updatedAt": "2026-10-26T08:19:02.067Z"
+      },
+      {
+        "id": "cmvozjf9c000swld8x3r818ne",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "UI Designer",
+        "level": 2,
+        "createdAt": "2026-10-26T08:19:03.552Z",
+        "updatedAt": "2026-10-26T08:19:03.552Z"
+      },
+      {
+        "id": "cmvozjge8000uwld8bpg506di",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "HR Executive",
+        "level": 2,
+        "createdAt": "2026-10-26T08:19:05.024Z",
+        "updatedAt": "2026-10-26T08:19:05.024Z"
+      },
+      {
+        "id": "cmvozjhiu000wwld86vyvor1q",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "SEO Executive",
+        "level": 1,
+        "createdAt": "2026-10-26T08:19:06.486Z",
+        "updatedAt": "2026-10-26T08:19:06.486Z"
+      },
+      {
+        "id": "cmvozjink000ywld8khpy7pc7",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "Social Media Executive",
+        "level": 1,
+        "createdAt": "2026-10-26T08:19:07.952Z",
+        "updatedAt": "2026-10-26T08:19:07.952Z"
+      },
+      {
+        "id": "cmvozjjpi0010wld8z4jk13d7",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "title": "Sales Executive",
+        "level": 1,
+        "createdAt": "2026-10-26T08:19:09.318Z",
+        "updatedAt": "2026-10-26T08:19:09.318Z"
+      }
+    ],
+    "Employee": [
+      {
+        "id": "cmvozjx9e001kwld83gophcu9",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP001",
+        "fullName": "Vikram Aditya",
+        "workEmail": "vikram.a@atriowings.in",
+        "phone": "9840012537",
+        "joiningDate": "2019-10-01T00:00:00.000Z",
+        "departmentId": "cmvoziz6f0002wld8wjana93n",
+        "designationId": "cmvozj6m3000ewld8eabgvom4",
+        "managerId": null,
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:26.882Z",
+        "updatedAt": "2026-10-26T08:19:26.882Z",
+        "address": null,
+        "bankDetails": null,
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      },
+      {
+        "id": "cmvozk0jk001uwld81xjnriwi",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP002",
+        "fullName": "Sara Thomas",
+        "workEmail": "sara.t@atriowings.in",
+        "phone": "9840012674",
+        "joiningDate": "2020-06-15T00:00:00.000Z",
+        "departmentId": "cmvoziz6f0002wld8wjana93n",
+        "designationId": "cmvozj8fs000gwld8k8ty826j",
+        "managerId": "cmvozjx9e001kwld83gophcu9",
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:31.136Z",
+        "updatedAt": "2026-10-26T08:20:00.909Z",
+        "address": null,
+        "bankDetails": null,
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      },
+      {
+        "id": "cmvozk2i20024wld8a9wwm32o",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP003",
+        "fullName": "Rahul Verma",
+        "workEmail": "rahul.v@atriowings.in",
+        "phone": "9840012811",
+        "joiningDate": "2021-03-01T00:00:00.000Z",
+        "departmentId": "cmvoziz6f0002wld8wjana93n",
+        "designationId": "cmvozjav2000kwld8857vnu2t",
+        "managerId": "cmvozk0jk001uwld81xjnriwi",
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:33.675Z",
+        "updatedAt": "2026-10-26T08:20:01.472Z",
+        "address": null,
+        "bankDetails": null,
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      },
+      {
+        "id": "cmvozk6nu002owld8vk1ikixv",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP005",
+        "fullName": "Priya Nair",
+        "workEmail": "priya.n@atriowings.in",
+        "phone": "9840013085",
+        "joiningDate": "2020-09-01T00:00:00.000Z",
+        "departmentId": "cmvozj24d0006wld84w28stt0",
+        "designationId": "cmvozj9sy000iwld8y53jo7uj",
+        "managerId": "cmvozjx9e001kwld83gophcu9",
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:39.066Z",
+        "updatedAt": "2026-10-26T08:20:02.385Z",
+        "address": null,
+        "bankDetails": null,
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      },
+      {
+        "id": "cmvozk8sm002ywld8js77xukz",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP006",
+        "fullName": "Deepa Suresh",
+        "workEmail": "deepa.s@atriowings.in",
+        "phone": "9840013222",
+        "joiningDate": "2021-04-01T00:00:00.000Z",
+        "departmentId": "cmvozj24d0006wld84w28stt0",
+        "designationId": "cmvozjbya000mwld8ocrb6k0p",
+        "managerId": "cmvozk6nu002owld8vk1ikixv",
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:41.830Z",
+        "updatedAt": "2026-10-26T08:20:02.664Z",
+        "address": null,
+        "bankDetails": null,
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      },
+      {
+        "id": "cmvozkb2y0038wld89eiaw208",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP007",
+        "fullName": "Manoj Kumar",
+        "workEmail": "manoj.k@atriowings.in",
+        "phone": "9840013359",
+        "joiningDate": "2022-11-01T00:00:00.000Z",
+        "departmentId": "cmvozj24d0006wld84w28stt0",
+        "designationId": "cmvozjhiu000wwld86vyvor1q",
+        "managerId": "cmvozk8sm002ywld8js77xukz",
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:44.470Z",
+        "updatedAt": "2026-10-26T08:20:02.936Z",
+        "address": null,
+        "bankDetails": null,
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      },
+      {
+        "id": "cmvozkd6f003iwld8lvvwxjzr",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP008",
+        "fullName": "Lakshmi Venkat",
+        "workEmail": "lakshmi.v@atriowings.in",
+        "phone": "9840013496",
+        "joiningDate": "2023-01-16T00:00:00.000Z",
+        "departmentId": "cmvozj24d0006wld84w28stt0",
+        "designationId": "cmvozjink000ywld8khpy7pc7",
+        "managerId": "cmvozk6nu002owld8vk1ikixv",
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:47.512Z",
+        "updatedAt": "2026-10-26T08:20:03.271Z",
+        "address": null,
+        "bankDetails": null,
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      },
+      {
+        "id": "cmvozkf7w003swld8hbz4gfuz",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP009",
+        "fullName": "Anitha Devi",
+        "workEmail": "anitha.d@atriowings.in",
+        "phone": "9840013633",
+        "joiningDate": "2022-03-01T00:00:00.000Z",
+        "departmentId": "cmvozj10p0004wld8xzg50nyu",
+        "designationId": "cmvozjf9c000swld8x3r818ne",
+        "managerId": "cmvozjx9e001kwld83gophcu9",
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:50.155Z",
+        "updatedAt": "2026-10-26T08:20:03.594Z",
+        "address": null,
+        "bankDetails": null,
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      },
+      {
+        "id": "cmvozkh9m0042wld88npm1nof",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP010",
+        "fullName": "Ravi Shankar",
+        "workEmail": "ravi.s@atriowings.in",
+        "phone": "9840013770",
+        "joiningDate": "2022-11-01T00:00:00.000Z",
+        "departmentId": "cmvozj3710008wld8dvzc2n3d",
+        "designationId": "cmvozjjpi0010wld8z4jk13d7",
+        "managerId": "cmvozjx9e001kwld83gophcu9",
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:52.810Z",
+        "updatedAt": "2026-10-26T08:20:03.919Z",
+        "address": null,
+        "bankDetails": null,
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      },
+      {
+        "id": "cmvozkjd1004cwld8yh6mrtu9",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP011",
+        "fullName": "Suresh Pillai",
+        "workEmail": "suresh.p@atriowings.in",
+        "phone": "9840013907",
+        "joiningDate": "2021-06-01T00:00:00.000Z",
+        "departmentId": "cmvozj4bl000awld8al4mcz19",
+        "designationId": "cmvozjd16000owld8gskx50fr",
+        "managerId": "cmvozjx9e001kwld83gophcu9",
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:55.525Z",
+        "updatedAt": "2026-10-26T08:20:04.185Z",
+        "address": null,
+        "bankDetails": null,
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      },
+      {
+        "id": "cmvozklbk004mwld8sn1oazb4",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP012",
+        "fullName": "Divya Raghavan",
+        "workEmail": "divya.r@atriowings.in",
+        "phone": "9840014044",
+        "joiningDate": "2022-02-01T00:00:00.000Z",
+        "departmentId": "cmvozj5f6000cwld8ld1a8fhd",
+        "designationId": "cmvozjge8000uwld8bpg506di",
+        "managerId": "cmvozjx9e001kwld83gophcu9",
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:58.064Z",
+        "updatedAt": "2026-10-26T08:20:04.476Z",
+        "address": null,
+        "bankDetails": null,
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      },
+      {
+        "id": "cmvozk4h4002ewld88czcsxk9",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeCode": "EMP004",
+        "fullName": "Karthik Narayanan",
+        "workEmail": "karthik.n@atriowings.in",
+        "phone": "9840012948",
+        "joiningDate": "2022-05-10T00:00:00.000Z",
+        "departmentId": "cmvoziz6f0002wld8wjana93n",
+        "designationId": "cmvozje43000qwld8x871744y",
+        "managerId": "cmvozk0jk001uwld81xjnriwi",
+        "employmentStatus": "active",
+        "employmentType": "full_time",
+        "dateOfExit": null,
+        "emergencyContact": null,
+        "createdAt": "2026-10-26T08:19:36.232Z",
+        "updatedAt": "2026-10-26T08:55:24.439Z",
+        "address": {
+          "current": {
+            "pin": "600040",
+            "city": "Chennai",
+            "line": "12, 4th Cross Street, Anna Nagar",
+            "state": "Tamil Nadu"
+          },
+          "permanent": {
+            "pin": "600040",
+            "city": "Chennai",
+            "line": "12, 4th Cross Street, Anna Nagar",
+            "state": "Tamil Nadu"
+          }
+        },
+        "bankDetails": "enc:v1:nh53vs+H9uWCEZ9U:ZnLnwlgBEa9boiDIDCylwg==:jGAFfqLysKyF//jnGUtXOh35/PNdwQoV2mMeWvpOfrk7OyKbjiNSV5o7cZ9raU3z5N7+hbNVhlXSJPrJdqvtFiQpQxDesk6Dv3FNfYS4ZflHhYswS98TRymU39faL6fSOY9WgkAGCE8N84kaxszjBoeMi02mhuuzbsQOss3oOpj6cUEdgq5qgQ==",
+        "esiApplicable": null,
+        "pfApplicable": null,
+        "tdsDeductedYtd": "0",
+        "taxRegime": null
+      }
+    ],
+    "Holiday": [
+      {
+        "id": "cmvozjry4001cwld8cqyyyi8h",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "date": "2026-01-14T00:00:00.000Z",
+        "name": "Pongal",
+        "type": "public",
+        "createdAt": "2026-10-26T08:19:19.997Z"
+      },
+      {
+        "id": "cmvozjtsm001ewld83n0trvgf",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "date": "2026-01-26T00:00:00.000Z",
+        "name": "Republic Day",
+        "type": "public",
+        "createdAt": "2026-10-26T08:19:22.390Z"
+      },
+      {
+        "id": "cmvozjuza001gwld8broef8i5",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "date": "2026-10-19T00:00:00.000Z",
+        "name": "Diwali",
+        "type": "public",
+        "createdAt": "2026-10-26T08:19:23.926Z"
+      },
+      {
+        "id": "cmvozjw2x001iwld8qssby7ls",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "date": "2026-12-25T00:00:00.000Z",
+        "name": "Christmas",
+        "type": "public",
+        "createdAt": "2026-10-26T08:19:25.354Z"
+      }
+    ],
+    "Invoice": [
+      {
+        "id": "cmvozl2ut0062wld8r6zsh86j",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "customerId": "cmvozl2do0060wld8p6l8a3by",
+        "invoiceNo": "ATL/2026-27/001",
+        "issueDate": "2026-10-01T00:00:00.000Z",
+        "dueDate": "2026-10-31T00:00:00.000Z",
+        "subtotal": "50000",
+        "taxTotal": "9000",
+        "total": "59000",
+        "amountPaid": "0",
+        "status": "issued",
+        "notes": "Digital marketing retainer - October 2026",
+        "createdAt": "2026-10-26T08:20:20.789Z",
+        "updatedAt": "2026-10-26T08:20:20.789Z"
+      },
+      {
+        "id": "cmvp12ufv004rwl4st5y7wzt4",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "customerId": "cmvp12rqb004nwl4sz6l9vhp8",
+        "invoiceNo": "SMOKE/1793005327049",
+        "issueDate": "2026-10-01T00:00:00.000Z",
+        "dueDate": "2026-10-31T00:00:00.000Z",
+        "subtotal": "10000",
+        "taxTotal": "1800",
+        "total": "11800",
+        "amountPaid": "11800",
+        "status": "paid",
+        "notes": null,
+        "createdAt": "2026-10-26T09:02:09.307Z",
+        "updatedAt": "2026-10-26T09:02:17.187Z"
+      }
+    ],
+    "InvoiceItem": [
+      {
+        "id": "cmvozl2ut0063wld8juye41ru",
+        "invoiceId": "cmvozl2ut0062wld8r6zsh86j",
+        "description": "SEO retainer - October 2026",
+        "quantity": "1",
+        "rate": "40000",
+        "taxRate": "18",
+        "amount": "47200"
+      },
+      {
+        "id": "cmvozl2ut0064wld85qrznxup",
+        "invoiceId": "cmvozl2ut0062wld8r6zsh86j",
+        "description": "Google Ads management fee",
+        "quantity": "1",
+        "rate": "10000",
+        "taxRate": "18",
+        "amount": "11800"
+      },
+      {
+        "id": "cmvp12ufv004swl4s48uw2yo8",
+        "invoiceId": "cmvp12ufv004rwl4st5y7wzt4",
+        "description": "Test item",
+        "quantity": "10",
+        "rate": "1000",
+        "taxRate": "18",
+        "amount": "11800"
+      }
+    ],
+    "InvoicePayment": [
+      {
+        "id": "cmvp1303b004ywl4sccu2oyuq",
+        "invoiceId": "cmvp12ufv004rwl4st5y7wzt4",
+        "amount": "11800",
+        "paidOn": "2026-10-14T00:00:00.000Z",
+        "method": "bank_transfer",
+        "reference": null,
+        "createdAt": "2026-10-26T09:02:16.632Z"
+      }
+    ],
+    "LeaveLedger": [
+      {
+        "id": "cmvozjznu001owld8w8vldywa",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozjx9e001kwld83gophcu9",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:29.994Z"
+      },
+      {
+        "id": "cmvozk03m001qwld888pwhxdh",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozjx9e001kwld83gophcu9",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:30.562Z"
+      },
+      {
+        "id": "cmvozk0bs001swld8xtvgfb98",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozjx9e001kwld83gophcu9",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:30.856Z"
+      },
+      {
+        "id": "cmvozk1tx001ywld8tfjg8ry4",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk0jk001uwld81xjnriwi",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:32.805Z"
+      },
+      {
+        "id": "cmvozk22g0020wld8gdf3tvpf",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk0jk001uwld81xjnriwi",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:33.112Z"
+      },
+      {
+        "id": "cmvozk2a00022wld8iens0myr",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk0jk001uwld81xjnriwi",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:33.384Z"
+      },
+      {
+        "id": "cmvozk3sd0028wld8iw633eo1",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk2i20024wld8a9wwm32o",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:35.341Z"
+      },
+      {
+        "id": "cmvozk413002awld8uy3zwhpq",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk2i20024wld8a9wwm32o",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:35.655Z"
+      },
+      {
+        "id": "cmvozk495002cwld85if736p5",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk2i20024wld8a9wwm32o",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:35.946Z"
+      },
+      {
+        "id": "cmvozk5up002iwld8x4c725dm",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:38.018Z"
+      },
+      {
+        "id": "cmvozk62h002kwld8i6h1bt9s",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:38.297Z"
+      },
+      {
+        "id": "cmvozk6c3002mwld8h5fvj0tm",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:38.643Z"
+      },
+      {
+        "id": "cmvozk820002swld8cofaki7j",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk6nu002owld8vk1ikixv",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:40.873Z"
+      },
+      {
+        "id": "cmvozk8av002uwld8960qpmbw",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk6nu002owld8vk1ikixv",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:41.191Z"
+      },
+      {
+        "id": "cmvozk8jq002wwld8hic8funx",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk6nu002owld8vk1ikixv",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:41.510Z"
+      },
+      {
+        "id": "cmvozka5p0032wld8ia19nw4b",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk8sm002ywld8js77xukz",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:43.597Z"
+      },
+      {
+        "id": "cmvozkae50034wld8ozeq21qm",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk8sm002ywld8js77xukz",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:43.901Z"
+      },
+      {
+        "id": "cmvozkam40036wld8jg43qcpk",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk8sm002ywld8js77xukz",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:44.188Z"
+      },
+      {
+        "id": "cmvozkcg2003cwld817vij2tr",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkb2y0038wld89eiaw208",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:46.563Z"
+      },
+      {
+        "id": "cmvozkcor003ewld88ij6hawm",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkb2y0038wld89eiaw208",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:46.875Z"
+      },
+      {
+        "id": "cmvozkcxk003gwld8j7vd6xbo",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkb2y0038wld89eiaw208",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:47.192Z"
+      },
+      {
+        "id": "cmvozkeji003mwld8i1l7er12",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkd6f003iwld8lvvwxjzr",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:49.279Z"
+      },
+      {
+        "id": "cmvozker1003owld8c4fhdgyd",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkd6f003iwld8lvvwxjzr",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:49.549Z"
+      },
+      {
+        "id": "cmvozkeys003qwld8brrgd3ke",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkd6f003iwld8lvvwxjzr",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:49.828Z"
+      },
+      {
+        "id": "cmvozkgkk003wwld8u0fi95ly",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkf7w003swld8hbz4gfuz",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:51.909Z"
+      },
+      {
+        "id": "cmvozkgto003ywld89jx2qesa",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkf7w003swld8hbz4gfuz",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:52.236Z"
+      },
+      {
+        "id": "cmvozkh240040wld8r8st80em",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkf7w003swld8hbz4gfuz",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:52.540Z"
+      },
+      {
+        "id": "cmvozkimx0046wld8wg2reazb",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkh9m0042wld88npm1nof",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:54.585Z"
+      },
+      {
+        "id": "cmvozkiv40048wld8ldd1r6wd",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkh9m0042wld88npm1nof",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:54.880Z"
+      },
+      {
+        "id": "cmvozkj31004awld8uuhret0y",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkh9m0042wld88npm1nof",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:55.165Z"
+      },
+      {
+        "id": "cmvozkko9004gwld85brxubf3",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkjd1004cwld8yh6mrtu9",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:57.225Z"
+      },
+      {
+        "id": "cmvozkkwb004iwld8kpql62g5",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkjd1004cwld8yh6mrtu9",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:57.515Z"
+      },
+      {
+        "id": "cmvozkl3t004kwld8c52qmmg7",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkjd1004cwld8yh6mrtu9",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:57.785Z"
+      },
+      {
+        "id": "cmvozkmnk004qwld87ut7z9hq",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozklbk004mwld8sn1oazb4",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:59.793Z"
+      },
+      {
+        "id": "cmvozkn2v004swld84kcfrap7",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozklbk004mwld8sn1oazb4",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "12",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:20:00.076Z"
+      },
+      {
+        "id": "cmvozknaj004uwld8f0wc6mk2",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozklbk004mwld8sn1oazb4",
+        "leaveTypeId": "cmvozjpka0018wld82gclm8mj",
+        "year": 2026,
+        "deltaDays": "15",
+        "entryType": "allocation",
+        "refRequestId": null,
+        "note": "Annual allocation 2026",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:20:00.619Z"
+      },
+      {
+        "id": "cmvozl10b005wwld8n0mcihka",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkh9m0042wld88npm1nof",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "year": 2026,
+        "deltaDays": "-1",
+        "entryType": "usage",
+        "refRequestId": "cmvozl0i0005uwld8exlxqjeo",
+        "note": "Approved sick leave 2026-10-12",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:20:18.395Z"
+      },
+      {
+        "id": "cmvp0uzql000uwllczmuw7qze",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "year": 2026,
+        "deltaDays": "-1",
+        "entryType": "usage",
+        "refRequestId": "cmvp0urea000swllc9spanjg2",
+        "note": "Approved leave 2026-11-09 → 2026-11-09 (2026 segment)",
+        "createdById": "cmvozktqa005iwld8rgxfny5g",
+        "createdAt": "2026-10-26T08:56:02.925Z"
+      }
+    ],
+    "LeaveRequest": [
+      {
+        "id": "cmvozkzlo005swld8fmycqu6t",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "fromDate": "2026-10-20T00:00:00.000Z",
+        "toDate": "2026-10-21T00:00:00.000Z",
+        "days": "2",
+        "reason": "Family function",
+        "status": "pending",
+        "reviewerId": null,
+        "reviewerComment": null,
+        "decidedAt": null,
+        "createdAt": "2026-10-26T08:20:16.309Z",
+        "updatedAt": "2026-10-26T08:20:16.309Z"
+      },
+      {
+        "id": "cmvozl0i0005uwld8exlxqjeo",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkh9m0042wld88npm1nof",
+        "leaveTypeId": "cmvozjohf0016wld8y7c1hcx7",
+        "fromDate": "2026-10-12T00:00:00.000Z",
+        "toDate": "2026-10-12T00:00:00.000Z",
+        "days": "1",
+        "reason": "Fever",
+        "status": "approved",
+        "reviewerId": "cmvozktqa005iwld8rgxfny5g",
+        "reviewerComment": null,
+        "decidedAt": "2026-10-26T08:20:17.733Z",
+        "createdAt": "2026-10-26T08:20:17.737Z",
+        "updatedAt": "2026-10-26T08:20:17.737Z"
+      },
+      {
+        "id": "cmvp0urea000swllc9spanjg2",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "leaveTypeId": "cmvozjmol0014wld8jj3d47ed",
+        "fromDate": "2026-11-09T00:00:00.000Z",
+        "toDate": "2026-11-09T00:00:00.000Z",
+        "days": "1",
+        "reason": "Smoke test leave",
+        "status": "approved",
+        "reviewerId": "cmvozktqa005iwld8rgxfny5g",
+        "reviewerComment": "Smoke approved",
+        "decidedAt": "2026-10-26T08:56:01.125Z",
+        "createdAt": "2026-10-26T08:55:52.114Z",
+        "updatedAt": "2026-10-26T08:56:01.132Z"
+      }
+    ],
+    "LeaveType": [
+      {
+        "id": "cmvozjmol0014wld8jj3d47ed",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "code": "CL",
+        "name": "Casual Leave",
+        "defaultDays": "12",
+        "carryForward": false,
+        "maxCarryDays": null,
+        "isActive": true,
+        "createdAt": "2026-10-26T08:19:12.906Z",
+        "updatedAt": "2026-10-26T08:19:12.906Z"
+      },
+      {
+        "id": "cmvozjohf0016wld8y7c1hcx7",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "code": "SL",
+        "name": "Sick Leave",
+        "defaultDays": "12",
+        "carryForward": false,
+        "maxCarryDays": null,
+        "isActive": true,
+        "createdAt": "2026-10-26T08:19:15.507Z",
+        "updatedAt": "2026-10-26T08:19:15.507Z"
+      },
+      {
+        "id": "cmvozjpka0018wld82gclm8mj",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "code": "EL",
+        "name": "Earned Leave",
+        "defaultDays": "15",
+        "carryForward": true,
+        "maxCarryDays": "30",
+        "isActive": true,
+        "createdAt": "2026-10-26T08:19:16.906Z",
+        "updatedAt": "2026-10-26T08:19:16.906Z"
+      },
+      {
+        "id": "cmvozjqw5001awld8jmxzwu91",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "code": "UNPAID",
+        "name": "Unpaid Leave",
+        "defaultDays": "0",
+        "carryForward": false,
+        "maxCarryDays": null,
+        "isActive": true,
+        "createdAt": "2026-10-26T08:19:18.630Z",
+        "updatedAt": "2026-10-26T08:19:18.630Z"
+      }
+    ],
+    "PayrollAdjustment": [],
+    "PayrollComponent": [
+      {
+        "id": "cmvp120qo000iwl4szhptqc60",
+        "payrollRecordId": "cmvp1209i000hwl4spsprvnf4",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "50000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp120qo000jwl4s77x3kldl",
+        "payrollRecordId": "cmvp1209i000hwl4spsprvnf4",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "20000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp120qo000kwl4sduauwj5e",
+        "payrollRecordId": "cmvp1209i000hwl4spsprvnf4",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp120qo000lwl4so76z7xok",
+        "payrollRecordId": "cmvp1209i000hwl4spsprvnf4",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp120qo000mwl4se653oe5l",
+        "payrollRecordId": "cmvp1209i000hwl4spsprvnf4",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "63450",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp120qo000nwl4syrqc769k",
+        "payrollRecordId": "cmvp1209i000hwl4spsprvnf4",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "793.55",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp120qo000owl4sfyfrcvbg",
+        "payrollRecordId": "cmvp1209i000hwl4spsprvnf4",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "793.55",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp120qo000pwl4soi45111r",
+        "payrollRecordId": "cmvp1209i000hwl4spsprvnf4",
+        "componentKey": "esi_employee",
+        "label": "ESI (Employee)",
+        "amount": "70.5",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp120qo000qwl4s5417hm9d",
+        "payrollRecordId": "cmvp1209i000hwl4spsprvnf4",
+        "componentKey": "esi_employer",
+        "label": "ESI (Employer)",
+        "amount": "305.5",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp120qo000rwl4sbpeaag7g",
+        "payrollRecordId": "cmvp1209i000hwl4spsprvnf4",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "115",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp121fg000uwl4snrxhjv9x",
+        "payrollRecordId": "cmvp1216z000twl4su9r5g1v7",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "55000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp121fg000vwl4seexmiexb",
+        "payrollRecordId": "cmvp1216z000twl4su9r5g1v7",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "22000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp121fg000wwl4s2i7i6w1b",
+        "payrollRecordId": "cmvp1216z000twl4su9r5g1v7",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp121fg000xwl4s8usjj6q1",
+        "payrollRecordId": "cmvp1216z000twl4su9r5g1v7",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp121fg000ywl4sustvg1ji",
+        "payrollRecordId": "cmvp1216z000twl4su9r5g1v7",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "69546.77",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp121fg000zwl4sml0pq55q",
+        "payrollRecordId": "cmvp1216z000twl4su9r5g1v7",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "870.97",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp121fg0010wl4snp0ixart",
+        "payrollRecordId": "cmvp1216z000twl4su9r5g1v7",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "870.97",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp121fg0011wl4sb1cv03c2",
+        "payrollRecordId": "cmvp1216z000twl4su9r5g1v7",
+        "componentKey": "esi_employee",
+        "label": "ESI (Employee)",
+        "amount": "77.27",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp121fg0012wl4s00bpxoaa",
+        "payrollRecordId": "cmvp1216z000twl4su9r5g1v7",
+        "componentKey": "esi_employer",
+        "label": "ESI (Employer)",
+        "amount": "334.85",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp121fg0013wl4s3zpaasgm",
+        "payrollRecordId": "cmvp1216z000twl4su9r5g1v7",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "171",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp121wo0016wl4sroho9jyq",
+        "payrollRecordId": "cmvp121og0015wl4sudfhqsmg",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "38000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp121wo0017wl4sstz9ieml",
+        "payrollRecordId": "cmvp121og0015wl4sudfhqsmg",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "15200",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp121wo0018wl4s3v9odlbp",
+        "payrollRecordId": "cmvp121og0015wl4sudfhqsmg",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp121wo0019wl4sxl7dlzxn",
+        "payrollRecordId": "cmvp121og0015wl4sudfhqsmg",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp121wo001awl4sea8qmo0i",
+        "payrollRecordId": "cmvp121og0015wl4sudfhqsmg",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "48817.74",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp121wo001bwl4s8pnv240q",
+        "payrollRecordId": "cmvp121og0015wl4sudfhqsmg",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "607.74",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp121wo001cwl4soxz4cp26",
+        "payrollRecordId": "cmvp121og0015wl4sudfhqsmg",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "607.74",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp121wo001dwl4s34hbewvs",
+        "payrollRecordId": "cmvp121og0015wl4sudfhqsmg",
+        "componentKey": "esi_employee",
+        "label": "ESI (Employee)",
+        "amount": "54.24",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp121wo001ewl4so9mbymyw",
+        "payrollRecordId": "cmvp121og0015wl4sudfhqsmg",
+        "componentKey": "esi_employer",
+        "label": "ESI (Employer)",
+        "amount": "235.05",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp121wo001fwl4s2rtp8e6j",
+        "payrollRecordId": "cmvp121og0015wl4sudfhqsmg",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "52.5",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp122cz001iwl4so9xko58w",
+        "payrollRecordId": "cmvp1224l001hwl4sf6jw9npm",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "55000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp122cz001jwl4s6fcb9o24",
+        "payrollRecordId": "cmvp1224l001hwl4sf6jw9npm",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "22000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp122cz001kwl4scckzsk81",
+        "payrollRecordId": "cmvp1224l001hwl4sf6jw9npm",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp122cz001lwl4salxjonar",
+        "payrollRecordId": "cmvp1224l001hwl4sf6jw9npm",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp122cz001mwl4sb24fb7vv",
+        "payrollRecordId": "cmvp1224l001hwl4sf6jw9npm",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "69546.77",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp122cz001nwl4shwi441sd",
+        "payrollRecordId": "cmvp1224l001hwl4sf6jw9npm",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "870.97",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp122cz001owl4s02dlgycq",
+        "payrollRecordId": "cmvp1224l001hwl4sf6jw9npm",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "870.97",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp122cz001pwl4srejkomzi",
+        "payrollRecordId": "cmvp1224l001hwl4sf6jw9npm",
+        "componentKey": "esi_employee",
+        "label": "ESI (Employee)",
+        "amount": "77.27",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp122cz001qwl4sy6jvpf3m",
+        "payrollRecordId": "cmvp1224l001hwl4sf6jw9npm",
+        "componentKey": "esi_employer",
+        "label": "ESI (Employer)",
+        "amount": "334.85",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp122cz001rwl4snal316r3",
+        "payrollRecordId": "cmvp1224l001hwl4sf6jw9npm",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "171",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp122uj001uwl4swyx0bsuf",
+        "payrollRecordId": "cmvp122lx001twl4syf5cwglr",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "32000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp122uj001vwl4s08ofq16o",
+        "payrollRecordId": "cmvp122lx001twl4syf5cwglr",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "12800",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp122uj001wwl4s99ttiwar",
+        "payrollRecordId": "cmvp122lx001twl4syf5cwglr",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp122uj001xwl4sxdgo745b",
+        "payrollRecordId": "cmvp122lx001twl4syf5cwglr",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp122uj001ywl4sifv9xuir",
+        "payrollRecordId": "cmvp122lx001twl4syf5cwglr",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "41501.61",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp122uj001zwl4s1g1j7jlj",
+        "payrollRecordId": "cmvp122lx001twl4syf5cwglr",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "514.84",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp122uj0020wl4ss21hwdev",
+        "payrollRecordId": "cmvp122lx001twl4syf5cwglr",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "514.84",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp122uj0021wl4s60njdgrb",
+        "payrollRecordId": "cmvp122lx001twl4syf5cwglr",
+        "componentKey": "esi_employee",
+        "label": "ESI (Employee)",
+        "amount": "46.11",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp122uj0022wl4sxp473n59",
+        "payrollRecordId": "cmvp122lx001twl4syf5cwglr",
+        "componentKey": "esi_employer",
+        "label": "ESI (Employer)",
+        "amount": "199.82",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp122uj0023wl4s2g22bf05",
+        "payrollRecordId": "cmvp122lx001twl4syf5cwglr",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "52.5",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp123cc0026wl4s39ac022o",
+        "payrollRecordId": "cmvp1233h0025wl4sf24v4hxn",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "35000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp123cc0027wl4slr3ch4hu",
+        "payrollRecordId": "cmvp1233h0025wl4sf24v4hxn",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "14000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp123cc0028wl4snigm5xix",
+        "payrollRecordId": "cmvp1233h0025wl4sf24v4hxn",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp123cc0029wl4sfjf6wkzo",
+        "payrollRecordId": "cmvp1233h0025wl4sf24v4hxn",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp123cc002awl4sdiyb0kfv",
+        "payrollRecordId": "cmvp1233h0025wl4sf24v4hxn",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "45159.68",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp123cc002bwl4sn2p4d0fm",
+        "payrollRecordId": "cmvp1233h0025wl4sf24v4hxn",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "561.29",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp123cc002cwl4szaoyyyjo",
+        "payrollRecordId": "cmvp1233h0025wl4sf24v4hxn",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "561.29",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp123cc002dwl4si92adpl4",
+        "payrollRecordId": "cmvp1233h0025wl4sf24v4hxn",
+        "componentKey": "esi_employee",
+        "label": "ESI (Employee)",
+        "amount": "50.18",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp123cc002ewl4s4abdd2m1",
+        "payrollRecordId": "cmvp1233h0025wl4sf24v4hxn",
+        "componentKey": "esi_employer",
+        "label": "ESI (Employer)",
+        "amount": "217.44",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp123cc002fwl4subdb8p1q",
+        "payrollRecordId": "cmvp1233h0025wl4sf24v4hxn",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "52.5",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp1240w002iwl4sduh4saen",
+        "payrollRecordId": "cmvp123rv002hwl4sqhfuyya4",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "80000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp1240w002jwl4st7c8vi15",
+        "payrollRecordId": "cmvp123rv002hwl4sqhfuyya4",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "32000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp1240w002kwl4sca5mfhp0",
+        "payrollRecordId": "cmvp123rv002hwl4sqhfuyya4",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp1240w002lwl4smrvju5p8",
+        "payrollRecordId": "cmvp123rv002hwl4sqhfuyya4",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp1240w002mwl4s4j4l01ls",
+        "payrollRecordId": "cmvp123rv002hwl4sqhfuyya4",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "100030.65",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp1240w002nwl4sq2ht03e2",
+        "payrollRecordId": "cmvp123rv002hwl4sqhfuyya4",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "1258.06",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp1240w002owl4s97p66ncv",
+        "payrollRecordId": "cmvp123rv002hwl4sqhfuyya4",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "1258.06",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp1240w002pwl4s9mwl6dsm",
+        "payrollRecordId": "cmvp123rv002hwl4sqhfuyya4",
+        "componentKey": "esi_employee",
+        "label": "ESI (Employee)",
+        "amount": "111.15",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp1240x002qwl4skglbjqvp",
+        "payrollRecordId": "cmvp123rv002hwl4sqhfuyya4",
+        "componentKey": "esi_employer",
+        "label": "ESI (Employer)",
+        "amount": "481.63",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp1240x002rwl4sxguc5d3u",
+        "payrollRecordId": "cmvp123rv002hwl4sqhfuyya4",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "208",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp124hh002uwl4sexy9hdkt",
+        "payrollRecordId": "cmvp12494002twl4s9rqpz3ms",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "75000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp124hh002vwl4sznqc9le8",
+        "payrollRecordId": "cmvp12494002twl4s9rqpz3ms",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "30000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp124hh002wwl4sw37ycx08",
+        "payrollRecordId": "cmvp12494002twl4s9rqpz3ms",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp124hh002xwl4sepslhtwc",
+        "payrollRecordId": "cmvp12494002twl4s9rqpz3ms",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp124hh002ywl4stfzy286h",
+        "payrollRecordId": "cmvp12494002twl4s9rqpz3ms",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "93933.87",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp124hi002zwl4smabzxtsk",
+        "payrollRecordId": "cmvp12494002twl4s9rqpz3ms",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "1180.65",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp124hi0030wl4szti06i07",
+        "payrollRecordId": "cmvp12494002twl4s9rqpz3ms",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "1180.65",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp124hi0031wl4sj7txugx6",
+        "payrollRecordId": "cmvp12494002twl4s9rqpz3ms",
+        "componentKey": "esi_employee",
+        "label": "ESI (Employee)",
+        "amount": "104.37",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp124hi0032wl4slcjxm62t",
+        "payrollRecordId": "cmvp12494002twl4s9rqpz3ms",
+        "componentKey": "esi_employer",
+        "label": "ESI (Employer)",
+        "amount": "452.27",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp124hi0033wl4s8olwh3ew",
+        "payrollRecordId": "cmvp12494002twl4s9rqpz3ms",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "208",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp124xp0036wl4s2rowpkwn",
+        "payrollRecordId": "cmvp124py0035wl4s5wqqwuot",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "40000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp124xq0037wl4suvp3d7g1",
+        "payrollRecordId": "cmvp124py0035wl4s5wqqwuot",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "16000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp124xq0038wl4srk75tkgo",
+        "payrollRecordId": "cmvp124py0035wl4s5wqqwuot",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp124xq0039wl4shc71hs3l",
+        "payrollRecordId": "cmvp124py0035wl4s5wqqwuot",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp124xq003awl4sx9a3ddmg",
+        "payrollRecordId": "cmvp124py0035wl4s5wqqwuot",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "51256.45",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp124xq003bwl4sp3uqkyj5",
+        "payrollRecordId": "cmvp124py0035wl4s5wqqwuot",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "638.71",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp124xq003cwl4sqbkczf8r",
+        "payrollRecordId": "cmvp124py0035wl4s5wqqwuot",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "638.71",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp124xq003dwl4sn9o9ux1i",
+        "payrollRecordId": "cmvp124py0035wl4s5wqqwuot",
+        "componentKey": "esi_employee",
+        "label": "ESI (Employee)",
+        "amount": "56.95",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp124xq003ewl4ssuz00h9v",
+        "payrollRecordId": "cmvp124py0035wl4s5wqqwuot",
+        "componentKey": "esi_employer",
+        "label": "ESI (Employer)",
+        "amount": "246.79",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp124xq003fwl4sk4r62lnv",
+        "payrollRecordId": "cmvp124py0035wl4s5wqqwuot",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "115",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp125dc003iwl4s2t9vn5ki",
+        "payrollRecordId": "cmvp1255j003hwl4sr1046gus",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "90000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp125dc003jwl4sev09c19j",
+        "payrollRecordId": "cmvp1255j003hwl4sr1046gus",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "36000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp125dc003kwl4s33iogr42",
+        "payrollRecordId": "cmvp1255j003hwl4sr1046gus",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp125dc003lwl4s8xpk02ne",
+        "payrollRecordId": "cmvp1255j003hwl4sr1046gus",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp125dc003mwl4smq77p5bu",
+        "payrollRecordId": "cmvp1255j003hwl4sr1046gus",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "112224.19",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp125dc003nwl4s3b35kwyf",
+        "payrollRecordId": "cmvp1255j003hwl4sr1046gus",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "1412.9",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp125dc003owl4svzbrilh9",
+        "payrollRecordId": "cmvp1255j003hwl4sr1046gus",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "1412.9",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp125dc003pwl4so38k65gl",
+        "payrollRecordId": "cmvp1255j003hwl4sr1046gus",
+        "componentKey": "esi_employee",
+        "label": "ESI (Employee)",
+        "amount": "124.69",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp125dc003qwl4sot24t6ev",
+        "payrollRecordId": "cmvp1255j003hwl4sr1046gus",
+        "componentKey": "esi_employer",
+        "label": "ESI (Employer)",
+        "amount": "540.34",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp125dc003rwl4sfijkmcxa",
+        "payrollRecordId": "cmvp1255j003hwl4sr1046gus",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "208",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp125tc003uwl4sz1rdlz0q",
+        "payrollRecordId": "cmvp125l8003twl4st3qz8hf9",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "45000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp125tc003vwl4sh0dph5nt",
+        "payrollRecordId": "cmvp125l8003twl4st3qz8hf9",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "18000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp125tc003wwl4sm5s7nid0",
+        "payrollRecordId": "cmvp125l8003twl4st3qz8hf9",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp125tc003xwl4sc9wbgyz5",
+        "payrollRecordId": "cmvp125l8003twl4st3qz8hf9",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp125tc003ywl4smrpsnjfl",
+        "payrollRecordId": "cmvp125l8003twl4st3qz8hf9",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "57353.23",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp125tc003zwl4snnzannox",
+        "payrollRecordId": "cmvp125l8003twl4st3qz8hf9",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "716.13",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp125tc0040wl4shk87st2f",
+        "payrollRecordId": "cmvp125l8003twl4st3qz8hf9",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "716.13",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp125tc0041wl4sjpqs4xh1",
+        "payrollRecordId": "cmvp125l8003twl4st3qz8hf9",
+        "componentKey": "esi_employee",
+        "label": "ESI (Employee)",
+        "amount": "63.73",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp125tc0042wl4s2whiamxp",
+        "payrollRecordId": "cmvp125l8003twl4st3qz8hf9",
+        "componentKey": "esi_employer",
+        "label": "ESI (Employer)",
+        "amount": "276.15",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp125tc0043wl4sd5fi0c2t",
+        "payrollRecordId": "cmvp125l8003twl4st3qz8hf9",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "115",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp126ai0046wl4s1daqsycn",
+        "payrollRecordId": "cmvp1262t0045wl4sol2d2251",
+        "componentKey": "basic",
+        "label": "Basic Salary",
+        "amount": "120000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp126ai0047wl4sv9g9h0bh",
+        "payrollRecordId": "cmvp1262t0045wl4sol2d2251",
+        "componentKey": "hra",
+        "label": "House Rent Allowance",
+        "amount": "48000",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp126aj0048wl4skf1vweia",
+        "payrollRecordId": "cmvp1262t0045wl4sol2d2251",
+        "componentKey": "allowance:Conveyance",
+        "label": "Conveyance",
+        "amount": "1600",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp126aj0049wl4s590wx7cf",
+        "payrollRecordId": "cmvp1262t0045wl4sol2d2251",
+        "componentKey": "allowance:Medical",
+        "label": "Medical",
+        "amount": "1250",
+        "kind": "earning"
+      },
+      {
+        "id": "cmvp126aj004awl4s0twe67h0",
+        "payrollRecordId": "cmvp1262t0045wl4sol2d2251",
+        "componentKey": "lop",
+        "label": "Loss of Pay (27d)",
+        "amount": "148804.84",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp126aj004bwl4sngu0pa3k",
+        "payrollRecordId": "cmvp1262t0045wl4sol2d2251",
+        "componentKey": "pf_employee",
+        "label": "Provident Fund (Employee)",
+        "amount": "1800",
+        "kind": "deduction"
+      },
+      {
+        "id": "cmvp126aj004cwl4sabfe6766",
+        "payrollRecordId": "cmvp1262t0045wl4sol2d2251",
+        "componentKey": "pf_employer",
+        "label": "Provident Fund (Employer)",
+        "amount": "1800",
+        "kind": "employer"
+      },
+      {
+        "id": "cmvp126aj004dwl4sn8d1ir4w",
+        "payrollRecordId": "cmvp1262t0045wl4sol2d2251",
+        "componentKey": "pt",
+        "label": "Professional Tax",
+        "amount": "208",
+        "kind": "deduction"
+      }
+    ],
+    "PayrollPeriod": [
+      {
+        "id": "cmvp0v48i0010wllc5iom2bth",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "year": 2027,
+        "month": 1,
+        "status": "draft",
+        "lockedAt": null,
+        "approvedBy": null,
+        "createdAt": "2026-10-26T08:56:08.755Z",
+        "updatedAt": "2026-10-26T08:56:08.755Z"
+      },
+      {
+        "id": "cmvp0y1ct000dwljs7fn913lc",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "year": 2027,
+        "month": 2,
+        "status": "draft",
+        "lockedAt": null,
+        "approvedBy": null,
+        "createdAt": "2026-10-26T08:58:24.990Z",
+        "updatedAt": "2026-10-26T08:58:24.990Z"
+      },
+      {
+        "id": "cmvp11mw4000dwl4snk83k3sg",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "year": 2027,
+        "month": 3,
+        "status": "finalized",
+        "lockedAt": "2026-10-26T09:01:58.180Z",
+        "approvedBy": "cmvozkqza004wwld8rjxp4sn5",
+        "createdAt": "2026-10-26T09:01:12.869Z",
+        "updatedAt": "2026-10-26T09:01:58.186Z"
+      }
+    ],
+    "PayrollRecord": [
+      {
+        "id": "cmvp1262t0045wl4sol2d2251",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozjx9e001kwld83gophcu9",
+        "gross": "170850",
+        "totalDeductions": "150812.84",
+        "netPay": "20037.16",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:37.733Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozjz7u001mwld8jqaq8v60",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      },
+      {
+        "id": "cmvp1255j003hwl4sr1046gus",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozk0jk001uwld81xjnriwi",
+        "gross": "128850",
+        "totalDeductions": "113969.78",
+        "netPay": "14880.22",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:36.535Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozk1mc001wwld8cqnccfwi",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      },
+      {
+        "id": "cmvp12494002twl4s9rqpz3ms",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozk2i20024wld8a9wwm32o",
+        "gross": "107850",
+        "totalDeductions": "95426.89",
+        "netPay": "12423.11",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:35.368Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozk3kp0026wld82jf5cer0",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      },
+      {
+        "id": "cmvp1224l001hwl4sf6jw9npm",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "gross": "79850",
+        "totalDeductions": "70666.01",
+        "netPay": "9183.99",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:32.613Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozk5mx002gwld828pd2hvw",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      },
+      {
+        "id": "cmvp123rv002hwl4sqhfuyya4",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozk6nu002owld8vk1ikixv",
+        "gross": "114850",
+        "totalDeductions": "101607.86",
+        "netPay": "13242.14",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:34.747Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozk7t5002qwld85pmir4vj",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      },
+      {
+        "id": "cmvp1216z000twl4su9r5g1v7",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozk8sm002ywld8js77xukz",
+        "gross": "79850",
+        "totalDeductions": "70666.01",
+        "netPay": "9183.99",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:31.404Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozk9xb0030wld8194ktl3j",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      },
+      {
+        "id": "cmvp1233h0025wl4sf24v4hxn",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozkb2y0038wld89eiaw208",
+        "gross": "51850",
+        "totalDeductions": "45823.65",
+        "netPay": "6026.35",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:33.869Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozkc8g003awld87f8j05eq",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      },
+      {
+        "id": "cmvp122lx001twl4syf5cwglr",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozkd6f003iwld8lvvwxjzr",
+        "gross": "47650",
+        "totalDeductions": "42115.06",
+        "netPay": "5534.94",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:33.238Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozkebx003kwld8xn7dv57v",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      },
+      {
+        "id": "cmvp1209i000hwl4spsprvnf4",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozkf7w003swld8hbz4gfuz",
+        "gross": "72850",
+        "totalDeductions": "64429.05",
+        "netPay": "8420.95",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:30.199Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozkgcy003uwld8m3resk95",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      },
+      {
+        "id": "cmvp124py0035wl4s5wqqwuot",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozkh9m0042wld88npm1nof",
+        "gross": "58850",
+        "totalDeductions": "52067.11",
+        "netPay": "6782.89",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:35.974Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozkifc0044wld8uh49w7pz",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      },
+      {
+        "id": "cmvp125l8003twl4st3qz8hf9",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozkjd1004cwld8yh6mrtu9",
+        "gross": "65850",
+        "totalDeductions": "58248.09",
+        "netPay": "7601.91",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:37.100Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozkkgl004ewld8rdbo9jbj",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      },
+      {
+        "id": "cmvp121og0015wl4sudfhqsmg",
+        "periodId": "cmvp11mw4000dwl4snk83k3sg",
+        "employeeId": "cmvozklbk004mwld8sn1oazb4",
+        "gross": "56050",
+        "totalDeductions": "49532.22",
+        "netPay": "6517.78",
+        "lopDays": "27",
+        "paidDays": "4",
+        "status": "finalized",
+        "createdAt": "2026-10-26T09:01:32.032Z",
+        "updatedAt": "2026-10-26T09:01:59.361Z",
+        "salaryStructureId": "cmvozkmfz004owld8tptu9tvs",
+        "structureEffectiveFrom": "2026-04-01T00:00:00.000Z"
+      }
+    ],
+    "PayrollTaxDeclaration": [],
+    "Quotation": [
+      {
+        "id": "cmvp0houl0009wllcq4977tmx",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "customerId": "cmvozl2do0060wld8p6l8a3by",
+        "quotationNo": "ATQ/2026-27/001",
+        "issueDate": "2026-10-26T00:00:00.000Z",
+        "validUntil": "2026-11-10T00:00:00.000Z",
+        "subtotal": "50000",
+        "taxTotal": "9000",
+        "total": "59000",
+        "status": "draft",
+        "terms": "This quotation is valid until the date mentioned above.\nPayment: 50% advance, balance on delivery.\nGST extra as applicable (included above where shown).",
+        "notes": "",
+        "convertedInvoiceId": null,
+        "createdAt": "2026-10-26T08:45:42.285Z",
+        "updatedAt": "2026-10-26T08:45:42.285Z"
+      }
+    ],
+    "QuotationItem": [
+      {
+        "id": "cmvp0houl000awllcx2ka2lbk",
+        "quotationId": "cmvp0houl0009wllcq4977tmx",
+        "description": "website",
+        "quantity": "1",
+        "rate": "50000",
+        "taxRate": "18",
+        "amount": "59000"
+      }
+    ],
+    "SalaryStructure": [
+      {
+        "id": "cmvozjz7u001mwld8jqaq8v60",
+        "employeeId": "cmvozjx9e001kwld83gophcu9",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 48000,
+          "basic": 120000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:29.156Z"
+      },
+      {
+        "id": "cmvozk1mc001wwld8cqnccfwi",
+        "employeeId": "cmvozk0jk001uwld81xjnriwi",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 36000,
+          "basic": 90000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:32.532Z"
+      },
+      {
+        "id": "cmvozk3kp0026wld82jf5cer0",
+        "employeeId": "cmvozk2i20024wld8a9wwm32o",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 30000,
+          "basic": 75000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:35.065Z"
+      },
+      {
+        "id": "cmvozk5mx002gwld828pd2hvw",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 22000,
+          "basic": 55000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:37.737Z"
+      },
+      {
+        "id": "cmvozk7t5002qwld85pmir4vj",
+        "employeeId": "cmvozk6nu002owld8vk1ikixv",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 32000,
+          "basic": 80000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:40.553Z"
+      },
+      {
+        "id": "cmvozk9xb0030wld8194ktl3j",
+        "employeeId": "cmvozk8sm002ywld8js77xukz",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 22000,
+          "basic": 55000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:43.295Z"
+      },
+      {
+        "id": "cmvozkc8g003awld87f8j05eq",
+        "employeeId": "cmvozkb2y0038wld89eiaw208",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 14000,
+          "basic": 35000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:46.288Z"
+      },
+      {
+        "id": "cmvozkebx003kwld8xn7dv57v",
+        "employeeId": "cmvozkd6f003iwld8lvvwxjzr",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 12800,
+          "basic": 32000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:49.006Z"
+      },
+      {
+        "id": "cmvozkgcy003uwld8m3resk95",
+        "employeeId": "cmvozkf7w003swld8hbz4gfuz",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 20000,
+          "basic": 50000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:51.634Z"
+      },
+      {
+        "id": "cmvozkifc0044wld8uh49w7pz",
+        "employeeId": "cmvozkh9m0042wld88npm1nof",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 16000,
+          "basic": 40000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:54.312Z"
+      },
+      {
+        "id": "cmvozkkgl004ewld8rdbo9jbj",
+        "employeeId": "cmvozkjd1004cwld8yh6mrtu9",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 18000,
+          "basic": 45000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:56.950Z"
+      },
+      {
+        "id": "cmvozkmfz004owld8tptu9tvs",
+        "employeeId": "cmvozklbk004mwld8sn1oazb4",
+        "effectiveFrom": "2026-04-01T00:00:00.000Z",
+        "components": {
+          "hra": 15200,
+          "basic": 38000,
+          "allowances": [
+            {
+              "label": "Conveyance",
+              "amount": 1600
+            },
+            {
+              "label": "Medical",
+              "amount": 1250
+            }
+          ],
+          "deductions": []
+        },
+        "status": "active",
+        "createdById": null,
+        "createdAt": "2026-10-26T08:19:59.519Z"
+      }
+    ],
+    "User": [
+      {
+        "id": "cmvozkrfv004ywld8funehifn",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk0jk001uwld81xjnriwi",
+        "email": "sara.t@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$UxUkbT9rHVEO8WRW9/5nlw$fwNKsH9gbXNpPwl9vm2UUDhYhBR2k8V8PpygB8/tZaU",
+        "role": "employee",
+        "status": "active",
+        "lastLoginAt": null,
+        "createdAt": "2026-10-26T08:20:05.995Z",
+        "updatedAt": "2026-10-26T08:20:05.995Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      },
+      {
+        "id": "cmvozkrom0050wld8q5hr1yd6",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk2i20024wld8a9wwm32o",
+        "email": "rahul.v@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$UxUkbT9rHVEO8WRW9/5nlw$fwNKsH9gbXNpPwl9vm2UUDhYhBR2k8V8PpygB8/tZaU",
+        "role": "employee",
+        "status": "active",
+        "lastLoginAt": null,
+        "createdAt": "2026-10-26T08:20:06.310Z",
+        "updatedAt": "2026-10-26T08:20:06.310Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      },
+      {
+        "id": "cmvozks640054wld85fsztqap",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk6nu002owld8vk1ikixv",
+        "email": "priya.n@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$UxUkbT9rHVEO8WRW9/5nlw$fwNKsH9gbXNpPwl9vm2UUDhYhBR2k8V8PpygB8/tZaU",
+        "role": "employee",
+        "status": "active",
+        "lastLoginAt": null,
+        "createdAt": "2026-10-26T08:20:06.940Z",
+        "updatedAt": "2026-10-26T08:20:06.940Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      },
+      {
+        "id": "cmvozksdl0056wld8uuvv5ugl",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk8sm002ywld8js77xukz",
+        "email": "deepa.s@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$UxUkbT9rHVEO8WRW9/5nlw$fwNKsH9gbXNpPwl9vm2UUDhYhBR2k8V8PpygB8/tZaU",
+        "role": "employee",
+        "status": "active",
+        "lastLoginAt": null,
+        "createdAt": "2026-10-26T08:20:07.209Z",
+        "updatedAt": "2026-10-26T08:20:07.209Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      },
+      {
+        "id": "cmvozksl80058wld8zg6hbe6j",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkb2y0038wld89eiaw208",
+        "email": "manoj.k@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$UxUkbT9rHVEO8WRW9/5nlw$fwNKsH9gbXNpPwl9vm2UUDhYhBR2k8V8PpygB8/tZaU",
+        "role": "employee",
+        "status": "active",
+        "lastLoginAt": null,
+        "createdAt": "2026-10-26T08:20:07.484Z",
+        "updatedAt": "2026-10-26T08:20:07.484Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      },
+      {
+        "id": "cmvozkssm005awld8xy7kaqsk",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkd6f003iwld8lvvwxjzr",
+        "email": "lakshmi.v@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$UxUkbT9rHVEO8WRW9/5nlw$fwNKsH9gbXNpPwl9vm2UUDhYhBR2k8V8PpygB8/tZaU",
+        "role": "employee",
+        "status": "active",
+        "lastLoginAt": null,
+        "createdAt": "2026-10-26T08:20:07.750Z",
+        "updatedAt": "2026-10-26T08:20:07.750Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      },
+      {
+        "id": "cmvozkt1g005cwld8b27nlz1a",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkf7w003swld8hbz4gfuz",
+        "email": "anitha.d@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$UxUkbT9rHVEO8WRW9/5nlw$fwNKsH9gbXNpPwl9vm2UUDhYhBR2k8V8PpygB8/tZaU",
+        "role": "employee",
+        "status": "active",
+        "lastLoginAt": null,
+        "createdAt": "2026-10-26T08:20:08.068Z",
+        "updatedAt": "2026-10-26T08:20:08.068Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      },
+      {
+        "id": "cmvozkt95005ewld863m2thg2",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkh9m0042wld88npm1nof",
+        "email": "ravi.s@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$UxUkbT9rHVEO8WRW9/5nlw$fwNKsH9gbXNpPwl9vm2UUDhYhBR2k8V8PpygB8/tZaU",
+        "role": "employee",
+        "status": "active",
+        "lastLoginAt": null,
+        "createdAt": "2026-10-26T08:20:08.345Z",
+        "updatedAt": "2026-10-26T08:20:08.345Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      },
+      {
+        "id": "cmvozkth0005gwld81ci451hr",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozkjd1004cwld8yh6mrtu9",
+        "email": "suresh.p@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$UxUkbT9rHVEO8WRW9/5nlw$fwNKsH9gbXNpPwl9vm2UUDhYhBR2k8V8PpygB8/tZaU",
+        "role": "employee",
+        "status": "active",
+        "lastLoginAt": null,
+        "createdAt": "2026-10-26T08:20:08.628Z",
+        "updatedAt": "2026-10-26T08:20:08.628Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      },
+      {
+        "id": "cmvozktqa005iwld8rgxfny5g",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozklbk004mwld8sn1oazb4",
+        "email": "hr@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$UxUkbT9rHVEO8WRW9/5nlw$fwNKsH9gbXNpPwl9vm2UUDhYhBR2k8V8PpygB8/tZaU",
+        "role": "hr",
+        "status": "active",
+        "lastLoginAt": "2026-10-26T09:00:34.947Z",
+        "createdAt": "2026-10-26T08:20:08.962Z",
+        "updatedAt": "2026-10-26T09:00:34.949Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      },
+      {
+        "id": "cmvozkrx10052wld8siucw48q",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozk4h4002ewld88czcsxk9",
+        "email": "karthik.n@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$UxUkbT9rHVEO8WRW9/5nlw$fwNKsH9gbXNpPwl9vm2UUDhYhBR2k8V8PpygB8/tZaU",
+        "role": "employee",
+        "status": "active",
+        "lastLoginAt": "2026-10-26T09:00:36.763Z",
+        "createdAt": "2026-10-26T08:20:06.614Z",
+        "updatedAt": "2026-10-26T09:00:36.765Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      },
+      {
+        "id": "cmvozkqza004wwld8rjxp4sn5",
+        "companyId": "cmvozixcw0000wld816txsay4",
+        "employeeId": "cmvozjx9e001kwld83gophcu9",
+        "email": "admin@atriowings.in",
+        "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$uvyT2gBBW/9RAkaJqqoiUg$M3F2YFms5bToCjSwtyA/bhHe6uKbQ5CYnL89THNWBvs",
+        "role": "md",
+        "status": "active",
+        "lastLoginAt": "2026-12-28T12:59:39.608Z",
+        "createdAt": "2026-10-26T08:20:05.399Z",
+        "updatedAt": "2026-12-28T12:59:39.615Z",
+        "failedLoginCount": 0,
+        "lockedUntil": null,
+        "mfaEnabled": false,
+        "mfaRecoveryCodes": null,
+        "mfaSecret": null,
+        "mustChangePassword": false,
+        "passwordResetExpiresAt": null,
+        "passwordResetTokenHash": null,
+        "tempPasswordExpiresAt": null
+      }
+    ],
+    "WfhDay": [],
+    "WfhRequest": [],
+    "_prisma_migrations": [
+      {
+        "id": "f30647af-3da3-4601-906b-7ee090850f30",
+        "checksum": "e88ffe7b6251851a41675ed46b4e131726099104155d0fa7339dabd984faa4ea",
+        "finished_at": "2026-12-01T07:39:21.326Z",
+        "migration_name": "20261014191654_init",
+        "logs": null,
+        "rolled_back_at": null,
+        "started_at": "2026-12-01T07:39:20.558Z",
+        "applied_steps_count": 1
+      },
+      {
+        "id": "670a40c3-a0c1-4321-b215-99d05f8b53ce",
+        "checksum": "d71f072d06ef85d8e648c9953d0257ed2f2a188ad0fe05adfbd891c285f5ae6d",
+        "finished_at": "2026-12-01T07:39:21.931Z",
+        "migration_name": "20261019125150_add_geofence_and_biometric",
+        "logs": null,
+        "rolled_back_at": null,
+        "started_at": "2026-12-01T07:39:21.486Z",
+        "applied_steps_count": 1
+      },
+      {
+        "id": "76a8b4b0-503b-41c1-92ac-1dbf9c70d4ed",
+        "checksum": "dc399a5bfb9b638a7b6cc8e78cde7da8a2ef036ccd41ab10bcbae5f953371aaf",
+        "finished_at": "2026-12-01T07:39:22.500Z",
+        "migration_name": "20261019134150_add_wfh_support",
+        "logs": null,
+        "rolled_back_at": null,
+        "started_at": "2026-12-01T07:39:22.086Z",
+        "applied_steps_count": 1
+      },
+      {
+        "id": "fd2126f6-6052-4afd-8b9f-acb67dc73359",
+        "checksum": "32d578535471ee6cf224404a74623d419ee2db66c418e3d2d61dcd13c6db460d",
+        "finished_at": "2026-12-01T07:39:23.036Z",
+        "migration_name": "20261020100000_three_roles",
+        "logs": null,
+        "rolled_back_at": null,
+        "started_at": "2026-12-01T07:39:22.646Z",
+        "applied_steps_count": 1
+      },
+      {
+        "id": "c85b5dab-e188-4cfa-bb70-e58d913dee0f",
+        "checksum": "2b49a374949b1c32c26afbe591332c6b736d86f4c248e7ca17da0c53eed85f5b",
+        "finished_at": "2026-12-01T07:39:23.651Z",
+        "migration_name": "20261020154500_quotations_and_employee_details",
+        "logs": null,
+        "rolled_back_at": null,
+        "started_at": "2026-12-01T07:39:23.201Z",
+        "applied_steps_count": 1
+      },
+      {
+        "id": "5e0ed029-9e4e-41aa-bd4c-f6aba8a7b5ba",
+        "checksum": "41a16842fbda87b1dcedaa03b02385f608101c4902b7f3bb715be1017ad0f759",
+        "finished_at": "2026-12-01T07:39:24.241Z",
+        "migration_name": "20261021120000_review_fixes",
+        "logs": null,
+        "rolled_back_at": null,
+        "started_at": "2026-12-01T07:39:23.820Z",
+        "applied_steps_count": 1
+      },
+      {
+        "id": "a27bbb04-91e9-495c-b16a-5861b0c8d0e3",
+        "checksum": "135c1ff91c7f448b9540895bd95fcfc6ad8ce9487a1770b78f012314f15a9b05",
+        "finished_at": "2026-12-01T07:39:24.820Z",
+        "migration_name": "20261021130000_audit_append_only",
+        "logs": null,
+        "rolled_back_at": null,
+        "started_at": "2026-12-01T07:39:24.402Z",
+        "applied_steps_count": 1
+      },
+      {
+        "id": "19fe4d2d-4c15-4ec7-8b45-4cf4bcdc307f",
+        "checksum": "31443802c87083c9e912bf3249080e223eac6a79c15e9a2a4d643517c40c6857",
+        "finished_at": "2026-12-01T07:39:25.406Z",
+        "migration_name": "20261021150000_biometric_punch_log",
+        "logs": null,
+        "rolled_back_at": null,
+        "started_at": "2026-12-01T07:39:24.981Z",
+        "applied_steps_count": 1
+      },
+      {
+        "id": "1bd455df-e703-4c1e-bbf8-b8b58c70c656",
+        "checksum": "95aa33dfb1844dd3ea20d6030c5abdd307112fead2d197b8943c2a70f2286a15",
+        "finished_at": "2026-12-01T07:39:26.001Z",
+        "migration_name": "20261025120000_payroll_statutory_tds",
+        "logs": null,
+        "rolled_back_at": null,
+        "started_at": "2026-12-01T07:39:25.566Z",
+        "applied_steps_count": 1
+      },
+      {
+        "id": "10ca3eed-c4ca-4a2f-8e80-8238d80ef738",
+        "checksum": "0418a1932ad0a266b2511fa6d444e5e42250e2b12b34c84a2a61d3b808d17f6b",
+        "finished_at": "2026-12-01T07:39:26.621Z",
+        "migration_name": "20261025210000_user_email_global_unique",
+        "logs": null,
+        "rolled_back_at": null,
+        "started_at": "2026-12-01T07:39:26.177Z",
+        "applied_steps_count": 1
+      },
+      {
+        "id": "6755e652-f429-4c8e-a3aa-567a572b842d",
+        "checksum": "ce9e3586524166a082dc05e25c495e2ba32d339251bc950ef6687698a0ac310a",
+        "finished_at": "2026-12-01T07:39:27.180Z",
+        "migration_name": "20261025213000_biometric_late_sync",
+        "logs": null,
+        "rolled_back_at": null,
+        "started_at": "2026-12-01T07:39:26.781Z",
+        "applied_steps_count": 1
+      }
+    ]
+  }
+}

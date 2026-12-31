@@ -1,14 +1,17 @@
 import {
+  Activity,
   BarChart3,
   Building2,
   CalendarCheck2,
   CalendarDays,
   CalendarOff,
+  CheckSquare,
   Clock,
   FileCheck2,
   FileText,
   Fingerprint,
   LayoutDashboard,
+  MapPin,
   Receipt,
   ScrollText,
   Settings,
@@ -44,6 +47,10 @@ export const NAV: NavSection[] = [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ALL },
       { href: "/employees", label: "Employees", icon: Users, roles: ADMIN },
       { href: "/attendance", label: "Attendance", icon: Clock, roles: ALL, exact: true },
+      { href: "/work-tracker", label: "Work Tracker", icon: Activity, roles: ALL, exact: true },
+      { href: "/work-tracker/tasks", label: "Tasks", icon: CheckSquare, roles: ALL },
+      { href: "/work-tracker/field-visits", label: "Field Visits", icon: MapPin, roles: ALL },
+      { href: "/work-tracker/team", label: "Team Work Tracker", icon: BarChart3, roles: ADMIN },
       { href: "/leave", label: "Leave", icon: CalendarDays, roles: ALL },
       { href: "/payroll/payslips", label: "My Payslips", icon: Receipt, roles: ["employee"] },
     ],
@@ -125,6 +132,10 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/employees$/, "Employees"],
   [/^\/attendance\/monthly$/, "Monthly Attendance"],
   [/^\/attendance$/, "Attendance"],
+  [/^\/work-tracker\/team$/, "Team Work Tracker"],
+  [/^\/work-tracker\/field-visits$/, "Field Visits"],
+  [/^\/work-tracker\/tasks$/, "Tasks"],
+  [/^\/work-tracker$/, "Work Tracker"],
   [/^\/leave\/apply$/, "Apply for Leave"],
   [/^\/leave\/my$/, "My Leave"],
   [/^\/leave\/balances$/, "Leave Balances"],
@@ -172,6 +183,13 @@ export function canAccessPath(role: Role, pathname: string, employeeId?: string 
   // Employee role
   if (pathname === "/dashboard") return true;
   if (pathname === "/attendance") return true;
+  if (
+    pathname === "/work-tracker" ||
+    pathname === "/work-tracker/tasks" ||
+    pathname === "/work-tracker/field-visits"
+  ) {
+    return true;
+  }
   if (
     pathname === "/leave" ||
     pathname === "/leave/apply" ||
