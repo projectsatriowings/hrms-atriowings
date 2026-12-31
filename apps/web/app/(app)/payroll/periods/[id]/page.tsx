@@ -361,6 +361,10 @@ export default function PayrollPeriodPage() {
             </p>
           </div>
         )}
+        <p className="rounded-2xl border border-line bg-canvas-warm/70 px-4 py-2.5 text-xs text-inksoft">
+          <span className="font-semibold text-ink">Paid-days &amp; LOP rule:</span>{" "}
+          Present (≥8h) = 1.0 paid day · Half day (4h–8h) = 0.5 paid day (0.5 LOP) · Absent (&lt;4h or no record) = 0 paid days (1.0 LOP). Unverified geofence badges are informational only and do not reduce pay; use Attendance → Correct to regularize any day before finalizing.
+        </p>
       </section>
 
       {/* Exceptions */}
@@ -386,7 +390,11 @@ export default function PayrollPeriodPage() {
               </ul>
             </div>
           ))}
-        </section>
+          <p className="rounded-2xl border border-line bg-canvas-warm/70 px-4 py-2.5 text-xs text-inksoft">
+          <span className="font-semibold text-ink">Paid-days &amp; LOP rule:</span>{" "}
+          Present (≥8h) = 1.0 paid day · Half day (4h–8h) = 0.5 paid day (0.5 LOP) · Absent (&lt;4h or no record) = 0 paid days (1.0 LOP). Unverified geofence badges are informational only and do not reduce pay; use Attendance → Correct to regularize any day before finalizing.
+        </p>
+      </section>
       )}
 
       {/* Month-on-month */}
@@ -470,6 +478,10 @@ export default function PayrollPeriodPage() {
             />
           }
         />
+        <p className="rounded-2xl border border-line bg-canvas-warm/70 px-4 py-2.5 text-xs text-inksoft">
+          <span className="font-semibold text-ink">Paid-days &amp; LOP rule:</span>{" "}
+          Present (≥8h) = 1.0 paid day · Half day (4h–8h) = 0.5 paid day (0.5 LOP) · Absent (&lt;4h or no record) = 0 paid days (1.0 LOP). Unverified geofence badges are informational only and do not reduce pay; use Attendance → Correct to regularize any day before finalizing.
+        </p>
       </section>
 
       {/* Adjustments (survive recompute) */}
@@ -523,7 +535,11 @@ export default function PayrollPeriodPage() {
             rows={adjustments}
             rowKey={(a) => a.id}
           />
-        </section>
+          <p className="rounded-2xl border border-line bg-canvas-warm/70 px-4 py-2.5 text-xs text-inksoft">
+          <span className="font-semibold text-ink">Paid-days &amp; LOP rule:</span>{" "}
+          Present (≥8h) = 1.0 paid day · Half day (4h–8h) = 0.5 paid day (0.5 LOP) · Absent (&lt;4h or no record) = 0 paid days (1.0 LOP). Unverified geofence badges are informational only and do not reduce pay; use Attendance → Correct to regularize any day before finalizing.
+        </p>
+      </section>
       )}
 
       {/* Approval workflow */}
@@ -597,7 +613,11 @@ export default function PayrollPeriodPage() {
             rows={deptCost}
             rowKey={(d, i) => `${d.department}-${i}`}
           />
-        </section>
+          <p className="rounded-2xl border border-line bg-canvas-warm/70 px-4 py-2.5 text-xs text-inksoft">
+          <span className="font-semibold text-ink">Paid-days &amp; LOP rule:</span>{" "}
+          Present (≥8h) = 1.0 paid day · Half day (4h–8h) = 0.5 paid day (0.5 LOP) · Absent (&lt;4h or no record) = 0 paid days (1.0 LOP). Unverified geofence badges are informational only and do not reduce pay; use Attendance → Correct to regularize any day before finalizing.
+        </p>
+      </section>
       )}
 
       {/* Component details dialog */}

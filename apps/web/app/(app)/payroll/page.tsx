@@ -199,6 +199,9 @@ export default function PayrollPeriodsPage() {
             </p>
           </div>
         </div>
+        <p className="text-xs text-muted">
+          Paid-days rule: Present (≥8h) = 1.0 paid day · Half day (4h–8h) = 0.5 paid day · Absent (&lt;4h or no record) = 0 paid days (LOP). Unverified geofence badges are informational and do not cut pay; HR/MD can regularize days via Attendance → Correct.
+        </p>
         <div className="flex flex-wrap gap-2 text-xs font-medium">
           <span className="rounded-full bg-surface/80 px-3 py-1 tabular-nums text-ink ring-1 ring-accent/30">
             TDS: 7th

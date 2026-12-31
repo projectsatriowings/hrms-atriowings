@@ -876,6 +876,12 @@ function TeamDaily({ tz, canCorrect }: { tz: string; canCorrect: boolean }) {
       />
 
       <Card className="p-4 sm:p-5">
+        <p className="mb-3 rounded-2xl border border-line bg-canvas-warm/70 px-3.5 py-2 text-xs text-inksoft">
+          <span className="font-semibold text-ink">Payroll &amp; regularization rule:</span>{" "}
+          Present (≥8h) = 1.0 paid day · Half day (4h–8h) = 0.5 paid day (0.5 LOP) · Absent (&lt;4h or no record) = 0 paid days (1.0 LOP).{" "}
+          <span className="font-medium text-ink">Unverified</span> (geofence) is informational only and does not cut pay.{" "}
+          {canCorrect && "Use Correct on any row to regularize hours or status before payroll is finalized."}
+        </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <FormField label="Date" className="sm:w-48">
             <Input type="date" value={date} max={todayInTZ()} onChange={(e) => setDate(e.target.value)} />
@@ -1112,20 +1118,14 @@ function TeamDaily({ tz, canCorrect }: { tz: string; canCorrect: boolean }) {
 
 export default function AttendancePage() {
   const { user, loading, hasRole } = useAuth();
-  const [tab, setTab] = useState<string | null>(null);
+  const [tab, setTab] = useState<"my" | "team" | null>(null);
 
   const canViewTeam = hasRole("hr", "md");
   const isAdminish = hasRole("hr", "md");
 
-  useEffect(() => {
-    if (user && tab === null) {
-      setTab(isAdminish ? "team" : "my");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
-
   if (loading || !user) return <PageSkeleton />;
   const tz = user.companyTimezone || DEFAULT_TZ;
+  const activeTab = tab ?? (isAdminish ? "team" : "my");
 
   if (!canViewTeam) {
     return (
@@ -1144,10 +1144,10 @@ export default function AttendancePage() {
           { id: "my", label: "My Attendance" },
           { id: "team", label: "Team Daily" },
         ]}
-        value={tab ?? "my"}
-        onChange={setTab}
+        value={activeTab}
+        onChange={(v) => setTab(v as "my" | "team")}
       />
-      {(tab ?? "my") === "my" ? (
+      {activeTab === "my" ? (
         <MyAttendance tz={tz} />
       ) : (
         <TeamDaily tz={tz} canCorrect={isAdminish} />
