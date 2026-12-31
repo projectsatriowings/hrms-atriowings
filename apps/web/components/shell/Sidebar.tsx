@@ -10,8 +10,11 @@ import { cn } from "@/lib/cn";
 import { InstallButton } from "@/components/pwa/InstallButton";
 import { LogoMark } from "@/components/brand/Logo";
 
-function isActive(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(href + "/");
+function isActive(pathname: string, href: string, allHrefs: string[]): boolean {
+  if (pathname === href) return true;
+  if (!pathname.startsWith(href + "/")) return false;
+  // Don't highlight a parent route (e.g. /work-tracker) when a more specific sibling nav item matches
+  return !allHrefs.some((other) => other !== href && other.startsWith(href + "/") && (pathname === other || pathname.startsWith(other + "/")));
 }
 
 export function Sidebar({
@@ -38,6 +41,7 @@ export function Sidebar({
 
   if (!user) return null;
   const sections = navFor(user.role);
+  const allHrefs = sections.flatMap((s) => s.items.map((i) => i.href));
 
   const onNavKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
@@ -73,7 +77,7 @@ export function Sidebar({
             )}
             <ul className="space-y-0.5">
               {section.items.map((item) => {
-                const active = isActive(pathname, item.href);
+                const active = isActive(pathname, item.href, allHrefs);
                 const Icon = item.icon;
                 return (
                   <li key={item.href}>
