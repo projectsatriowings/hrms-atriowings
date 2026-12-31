@@ -121,3 +121,29 @@ export function titleFor(pathname: string): string {
   }
   return "Attenza";
 }
+
+/**
+ * Route-level RBAC check for the web app shell.
+ * Redirects unauthorized direct URL visits back to /dashboard.
+ */
+export function canAccessPath(role: Role, pathname: string, employeeId?: string | null): boolean {
+  if (role === "md") return true;
+  if (role === "hr") {
+    return !pathname.startsWith("/admin/settings");
+  }
+  // Employee role
+  if (pathname === "/dashboard") return true;
+  if (pathname === "/attendance") return true;
+  if (
+    pathname === "/leave" ||
+    pathname === "/leave/apply" ||
+    pathname === "/leave/my" ||
+    pathname === "/leave/balances" ||
+    pathname === "/leave/calendar"
+  ) {
+    return true;
+  }
+  if (pathname === "/payroll/payslips") return true;
+  if (employeeId && pathname === `/employees/${employeeId}`) return true;
+  return false;
+}

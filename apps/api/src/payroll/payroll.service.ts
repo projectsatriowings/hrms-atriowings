@@ -266,7 +266,7 @@ export class PayrollService {
         joiningDate: { lte: dateOnly(last) },
         OR: [{ employmentStatus: { not: "exited" } }, { dateOfExit: { gte: dateOnly(first) } }],
       },
-      select: { id: true, fullName: true, employeeCode: true, dateOfExit: true, joiningDate: true, employmentStatus: true, pfApplicable: true, esiApplicable: true, tdsDeductedYtd: true, taxRegime: true },
+      select: { id: true, fullName: true, employeeCode: true, dateOfExit: true, joiningDate: true, employmentStatus: true, pfApplicable: true, esiApplicable: true, tdsApplicable: true, tdsDeductedYtd: true, taxRegime: true },
       orderBy: { fullName: "asc" },
     });
 
@@ -327,6 +327,7 @@ export class PayrollService {
         section80D: Number(decl.section80D ?? 0),
         hraExemption: Number(decl.hraExemption ?? 0),
       } : undefined;
+      const remainingMonths = period.month >= 4 ? 16 - period.month : 4 - period.month;
       const result = computePayroll({
         components: comp,
         paidDays: counts.paidDays,
@@ -334,6 +335,7 @@ export class PayrollService {
         daysInMonth,
         statutory: { ...resolveStatutory(company?.settings, emp), tdsRegime, taxDeclaration },
         tdsDeductedYtd: Number(emp.tdsDeductedYtd ?? 0),
+        remainingMonths,
       });
       computed.push({ employeeId: emp.id, counts, result, structureId: structure.id, structureEffectiveFrom: structure.effectiveFrom });
     }
@@ -543,6 +545,22 @@ export class PayrollService {
       throw new ConflictException({ code: "invalid_transition", message: `Cannot move payroll from ${current.status} to ${to}` });
     }
     await this.prisma.payrollRecord.updateMany({ where: { periodId: id }, data: { status: to } });
+    if (to === "finalized") {
+      // Carry forward this finalized month's TDS into each employee's FY YTD total.
+      const tdsComponents = await this.prisma.payrollComponent.findMany({
+        where: { componentKey: "tds", payrollRecord: { periodId: id } },
+        select: { amount: true, payrollRecord: { select: { employeeId: true } } },
+      });
+      for (const comp of tdsComponents) {
+        const amt = Number(comp.amount);
+        if (amt > 0 && comp.payrollRecord?.employeeId) {
+          await this.prisma.employee.update({
+            where: { id: comp.payrollRecord.employeeId },
+            data: { tdsDeductedYtd: { increment: amt } },
+          });
+        }
+      }
+    }
     await this.audit.log({ companyId: user.companyId, actorId: user.userId, action, entityType: "payroll_period", entityId: id, before: { status: period.status }, after: { status: to } });
     // ── BEGIN NOTIFICATION (mailer workstream) ─────────────────────
     // submit() → in_review, approve() → approved, finalize() → finalized:

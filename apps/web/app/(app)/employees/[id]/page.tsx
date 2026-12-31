@@ -495,6 +495,10 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
                 value={employee.esiApplicable === null || employee.esiApplicable === undefined ? "Company default" : employee.esiApplicable ? "Yes" : "No"}
               />
               <DetailItem
+                label="TDS applicable"
+                value={employee.tdsApplicable === null || employee.tdsApplicable === undefined ? "Company default" : employee.tdsApplicable ? "Yes" : "No"}
+              />
+              <DetailItem
                 label="TDS deducted this FY"
                 value={employee.tdsDeductedYtd != null ? formatINR(Number(employee.tdsDeductedYtd)) : "—"}
               />

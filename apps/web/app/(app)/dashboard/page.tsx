@@ -5,12 +5,15 @@ import Link from "next/link";
 import {
   Activity,
   AlertTriangle,
+  CalendarDays,
   CalendarOff,
   CalendarPlus,
+  Clock,
   FileText,
   Inbox,
   LogOut,
   Plus,
+  Receipt,
   Upload,
   UserCheck,
   UserX,
@@ -33,7 +36,7 @@ import { PageSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import { formatDate, formatDateTime, formatINR, monthLabel, prettify, DEFAULT_TZ } from "@/lib/format";
 
 interface DashboardData {
-  headcount: { active: number; onNotice: number };
+  headcount: { active: number; onNotice: number } | null;
   today: {
     present: number;
     halfDay: number;
@@ -42,12 +45,27 @@ interface DashboardData {
     late: number;
     missingCheckout: number;
     weeklyOff: number;
-  };
+  } | null;
   pendingLeaves: number;
   exceptions: Array<{ kind: string; label: string; count: number; link: string }>;
   payroll: { year: number; month: number; status: string; headcount: number; total: number } | null;
   outstandingInvoices: { count: number; total: number } | null;
   recentActivity: Array<{ action: string; entityType: string; at: string }>;
+  my?: {
+    today: { status: string; checkInAt: string | null; checkOutAt: string | null } | null;
+    weeklyOff: boolean;
+    leaveBalance: number;
+    pendingLeaves: number;
+    notifications?: Array<{
+      id: string;
+      kind: "wfh" | "leave" | "payslip";
+      title: string;
+      detail?: string;
+      status: string;
+      link: string;
+      at: string;
+    }>;
+  };
 }
 
 interface PendingLeave {
@@ -167,31 +185,65 @@ export default function DashboardPage() {
     month: "long",
     year: "numeric",
   }).format(new Date());
-  const summaryParts = [
-    `${data.today.present} present`,
-    `${data.today.onLeave} on leave`,
-    `${data.today.absent} absent`,
-  ];
-  if (data.pendingLeaves > 0) {
-    summaryParts.push(`${data.pendingLeaves} leave ${data.pendingLeaves === 1 ? "request" : "requests"} awaiting review`);
-  }
+
+  const myToday = data.my?.today ?? null;
+  const myStatusLabel = myToday
+    ? prettify(myToday.status)
+    : data.my?.weeklyOff
+      ? "Weekly off"
+      : "Not checked in";
+  const myCheckInLabel = myToday?.checkInAt
+    ? new Intl.DateTimeFormat("en-IN", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(
+        new Date(myToday.checkInAt),
+      )
+    : "—";
+
+  const summaryParts = canApprove && data.today
+    ? [
+        `${data.today.present} present`,
+        `${data.today.onLeave} on leave`,
+        `${data.today.absent} absent`,
+        ...(data.pendingLeaves > 0
+          ? [`${data.pendingLeaves} leave ${data.pendingLeaves === 1 ? "request" : "requests"} awaiting review`]
+          : []),
+      ]
+    : [
+        myToday?.checkInAt ? `Checked in at ${myCheckInLabel}` : myStatusLabel,
+        ...(data.my && data.my.pendingLeaves > 0
+          ? [`${data.my.pendingLeaves} pending leave ${data.my.pendingLeaves === 1 ? "request" : "requests"}`]
+          : []),
+      ];
   const summaryLine = summaryParts.join(" · ");
 
-  const stats = [
-    { label: "Active employees", value: data.headcount.active, href: "/employees", icon: Users, sub: data.headcount.onNotice ? `${data.headcount.onNotice} on notice` : undefined },
-    { label: "Present today", value: data.today.present, href: "/attendance", icon: UserCheck },
-    { label: "Absent", value: data.today.absent, href: "/attendance", icon: UserX },
-    { label: "On leave", value: data.today.onLeave, href: "/attendance", icon: CalendarOff },
-    { label: "Missing check-outs", value: data.today.missingCheckout, href: "/attendance", icon: LogOut },
-    { label: "Pending leaves", value: data.pendingLeaves, href: "/leave/approvals", icon: Inbox },
-  ];
+  const stats = canApprove && data.headcount && data.today
+    ? [
+        { label: "Active employees", value: data.headcount.active, href: "/employees", icon: Users, sub: data.headcount.onNotice ? `${data.headcount.onNotice} on notice` : undefined },
+        { label: "Present today", value: data.today.present, href: "/attendance", icon: UserCheck },
+        { label: "Absent", value: data.today.absent, href: "/attendance", icon: UserX },
+        { label: "On leave", value: data.today.onLeave, href: "/attendance", icon: CalendarOff },
+        { label: "Missing check-outs", value: data.today.missingCheckout, href: "/attendance", icon: LogOut },
+        { label: "Pending leaves", value: data.pendingLeaves, href: "/leave/approvals", icon: Inbox },
+      ]
+    : [
+        { label: "Today's status", value: myStatusLabel, href: "/attendance", icon: UserCheck },
+        { label: "Check-in time", value: myCheckInLabel, href: "/attendance", icon: Clock },
+        { label: "Leave balance", value: data.my?.leaveBalance ?? 0, href: "/leave/balances", icon: CalendarDays, sub: "days available" },
+        { label: "Pending leaves", value: data.my?.pendingLeaves ?? 0, href: "/leave/my", icon: Inbox },
+      ];
 
-  const quickActions = [
-    { label: "Add employee", href: "/employees/new", icon: Plus },
-    { label: "Import employees", href: "/employees/import", icon: Upload },
-    { label: "New payroll period", href: "/payroll", icon: Wallet },
-    { label: "Apply leave", href: "/leave/apply", icon: CalendarPlus },
-  ];
+  const quickActions = canApprove
+    ? [
+        { label: "Add employee", href: "/employees/new", icon: Plus },
+        { label: "Import employees", href: "/employees/import", icon: Upload },
+        { label: "New payroll period", href: "/payroll", icon: Wallet },
+        { label: "Apply leave", href: "/leave/apply", icon: CalendarPlus },
+      ]
+    : [
+        { label: "My attendance", href: "/attendance", icon: Clock },
+        { label: "Apply leave", href: "/leave/apply", icon: CalendarPlus },
+        { label: "My leave", href: "/leave/my", icon: CalendarDays },
+        { label: "My payslips", href: "/payroll/payslips", icon: Receipt },
+      ];
 
   return (
     <div className="space-y-6">
@@ -217,14 +269,21 @@ export default function DashboardPage() {
       </div>
 
       {/* Stat cards */}
-      <div className="animate-stagger grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+      <div
+        className={
+          canApprove
+            ? "animate-stagger grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6"
+            : "animate-stagger grid grid-cols-2 gap-4 lg:grid-cols-4"
+        }
+      >
         {stats.map((s) => (
           <StatCard key={s.label} label={s.label} value={s.value} sub={s.sub} href={s.href} icon={s.icon} />
         ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Needs attention */}
+        {/* Needs attention (always shown for HR/MD; for employees only when they have a missing check-out) */}
+        {(canApprove || data.exceptions.length > 0) && (
         <Card className="p-5 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-base font-bold tracking-tight text-ink">Needs attention</h2>
@@ -314,9 +373,10 @@ export default function DashboardPage() {
             </>
           )}
         </Card>
+        )}
 
         {/* Right column */}
-        <div className="space-y-6">
+        <div className={canApprove || data.exceptions.length > 0 ? "space-y-6" : "space-y-6 lg:col-span-3"}>
           {canApprove && (
             <Card className="p-5">
               <div className="mb-3 flex items-center justify-between">
@@ -354,32 +414,34 @@ export default function DashboardPage() {
               )}
             </Card>
           )}
-          <Card className="p-5">
-            <h2 className="mb-3 text-base font-bold tracking-tight text-ink">Payroll</h2>
-            {data.payroll ? (
-              <Link href="/payroll" className="block">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-inksoft">
-                    {monthLabel(data.payroll.year, data.payroll.month)}
+          {canApprove && (
+            <Card className="p-5">
+              <h2 className="mb-3 text-base font-bold tracking-tight text-ink">Payroll</h2>
+              {data.payroll ? (
+                <Link href="/payroll" className="block">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-medium text-inksoft">
+                      {monthLabel(data.payroll.year, data.payroll.month)}
+                    </p>
+                    <StatusBadge status={data.payroll.status} />
+                  </div>
+                  <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
+                    {formatINR(data.payroll.total)}
                   </p>
-                  <StatusBadge status={data.payroll.status} />
-                </div>
-                <p className="mt-2 text-2xl font-semibold tabular-nums text-ink">
-                  {formatINR(data.payroll.total)}
-                </p>
-                <p className="mt-1 text-xs text-muted">{data.payroll.headcount} employees</p>
-              </Link>
-            ) : (
-              <div>
-                <p className="text-sm text-muted">No payroll period yet.</p>
-                <Link href="/payroll">
-                  <Button size="sm" className="mt-3">
-                    New payroll period
-                  </Button>
+                  <p className="mt-1 text-xs text-muted">{data.payroll.headcount} employees</p>
                 </Link>
-              </div>
-            )}
-          </Card>
+              ) : (
+                <div>
+                  <p className="text-sm text-muted">No payroll period yet.</p>
+                  <Link href="/payroll">
+                    <Button size="sm" className="mt-3">
+                      New payroll period
+                    </Button>
+                  </Link>
+                </div>
+              )}
+            </Card>
+          )}
 
           {data.outstandingInvoices && (
             <Card className="p-5">
@@ -412,29 +474,65 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Recent activity */}
-      <Card className="p-5">
-        <h2 className="mb-4 text-base font-bold tracking-tight text-ink">Recent activity</h2>
-        {data.recentActivity.length === 0 ? (
-          <EmptyState
-            icon={FileText}
-            title="No recent activity"
-            description="Actions taken across the workspace will show up here."
-          />
-        ) : (
-          <ul className="divide-y divide-line">
-            {data.recentActivity.map((a, i) => (
-              <li key={`${a.at}-${i}`} className="flex items-center justify-between gap-4 py-2.5 text-sm">
-                <p className="text-inksoft">
-                  {prettify(a.action)}
-                  <span className="text-faint"> · {prettify(a.entityType)}</span>
-                </p>
-                <p className="shrink-0 text-xs text-muted">{formatDateTime(a.at, tz)}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      {/* Personal notifications (employee only) */}
+      {!canApprove && (
+        <Card className="p-5">
+          <h2 className="mb-4 text-base font-bold tracking-tight text-ink">My notifications</h2>
+          {(data.my?.notifications ?? []).length === 0 ? (
+            <EmptyState
+              icon={Inbox}
+              title="No notifications yet"
+              description="Your leave, work-from-home, and payslip updates will appear here."
+            />
+          ) : (
+            <ul className="divide-y divide-line">
+              {(data.my?.notifications ?? []).map((n) => (
+                <li key={n.id}>
+                  <Link
+                    href={n.link}
+                    className="flex items-center justify-between gap-4 rounded-lg px-2 py-3 text-sm transition-colors hover:bg-soft"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-inksoft">{n.title}</p>
+                      {n.detail && <p className="mt-0.5 truncate text-xs text-muted">“{n.detail}”</p>}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3">
+                      <StatusBadge status={n.status} />
+                      <span className="hidden text-xs text-muted sm:inline">{formatDateTime(n.at, tz)}</span>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
+
+      {/* Recent activity (hr/md only) */}
+      {canApprove && (
+        <Card className="p-5">
+          <h2 className="mb-4 text-base font-bold tracking-tight text-ink">Recent activity</h2>
+          {data.recentActivity.length === 0 ? (
+            <EmptyState
+              icon={FileText}
+              title="No recent activity"
+              description="Actions taken across the workspace will show up here."
+            />
+          ) : (
+            <ul className="divide-y divide-line">
+              {data.recentActivity.map((a, i) => (
+                <li key={`${a.at}-${i}`} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+                  <p className="text-inksoft">
+                    {prettify(a.action)}
+                    <span className="text-faint"> · {prettify(a.entityType)}</span>
+                  </p>
+                  <p className="shrink-0 text-xs text-muted">{formatDateTime(a.at, tz)}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
 
       {/* Approve / reject dialog */}
       <Dialog

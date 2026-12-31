@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,7 +22,7 @@ import {
   type CreateEmployeeInput,
   type PostalAddress,
 } from "@hrms/shared";
-import { apiPost, ApiError } from "@/lib/api";
+import { apiGet, apiPost, ApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
 import { Button } from "@/components/ui/Button";
@@ -39,6 +39,7 @@ import {
   AddressFields,
   BankDetailsFields,
   EMPLOYMENT_TYPES,
+  StatutoryFields,
   useEmployeeLookups,
   cleanEmployeePayload,
 } from "../employee-form";
@@ -77,6 +78,10 @@ const FIELD_STEP: Record<string, number> = {
   designationId: 1,
   managerId: 1,
   employmentType: 1,
+  pfApplicable: 1,
+  esiApplicable: 1,
+  tdsApplicable: 1,
+  tdsDeductedYtd: 1,
   address: 2,
   bankDetails: 3,
   emergencyContact: 0,
@@ -139,6 +144,7 @@ export default function NewEmployeePage() {
   const [submitting, setSubmitting] = useState(false);
   const [createdLogin, setCreatedLogin] = useState<CreatedLogin | null>(null);
   const [copied, setCopied] = useState(false);
+  const submitBtnRef = useRef<HTMLButtonElement>(null);
 
   const {
     register,
@@ -147,12 +153,18 @@ export default function NewEmployeePage() {
     getValues,
     setError,
     clearErrors,
+    setValue,
+    setFocus,
     watch,
     formState: { errors },
   } = useForm<CreateEmployeeInput>({
     resolver: zodResolver(createEmployeeSchema),
     defaultValues: {
       employmentType: "full_time",
+      pfApplicable: null,
+      esiApplicable: null,
+      tdsApplicable: null,
+      tdsDeductedYtd: 0,
       phone: "",
       joiningDate: todayInTZ(tz),
       address: {
@@ -162,6 +174,32 @@ export default function NewEmployeePage() {
       bankDetails: { accountHolder: "", bankName: "", accountNumber: "", ifsc: "", branch: "" },
     },
   });
+
+  useEffect(() => {
+    let active = true;
+    apiGet<{ employeeCode: string }>("/employees/next-code")
+      .then((res) => {
+        if (active && res.employeeCode && !getValues("employeeCode")) {
+          setValue("employeeCode", res.employeeCode);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [getValues, setValue]);
+
+  useEffect(() => {
+    if (lookups.loading) return;
+    const id = requestAnimationFrame(() => {
+      if (step === 0) setFocus("fullName");
+      else if (step === 1) setFocus("departmentId");
+      else if (step === 2) setFocus("address.current.line");
+      else if (step === 3) setFocus("bankDetails.accountHolder");
+      else if (step === LAST_STEP) submitBtnRef.current?.focus();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [step, lookups.loading, setFocus]);
 
   /** Step-3 gate: any PIN that is filled in must be exactly 6 digits. */
   const validatePins = (): boolean => {
@@ -197,12 +235,37 @@ export default function NewEmployeePage() {
 
   const goNext = async () => {
     if (step === 0) {
-      const ok = await trigger(["fullName", "employeeCode", "workEmail", "joiningDate"]);
+      const ok = await trigger(["fullName", "workEmail", "phone", "joiningDate"]);
       if (!ok) return;
     }
     if (step === 2 && !validatePins()) return;
     if (step === 3 && !validateIfsc()) return;
     setStep((s) => Math.min(s + 1, LAST_STEP));
+  };
+
+  const handleFormKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
+    if (e.altKey && e.key === "ArrowRight" && step < LAST_STEP) {
+      e.preventDefault();
+      void goNext();
+      return;
+    }
+    if (e.altKey && e.key === "ArrowLeft" && step > 0) {
+      e.preventDefault();
+      setStep((s) => Math.max(s - 1, 0));
+      return;
+    }
+  };
+
+  const handleStepKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const list = e.currentTarget.closest("ol");
+    if (!list) return;
+    const buttons = Array.from(list.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
+    const pos = buttons.indexOf(e.currentTarget);
+    if (pos === -1) return;
+    const nextPos = e.key === "ArrowDown" ? (pos + 1) % buttons.length : (pos - 1 + buttons.length) % buttons.length;
+    buttons[nextPos]?.focus();
   };
 
   const onInvalid = (errs: FieldErrors<CreateEmployeeInput>) => {
@@ -307,7 +370,7 @@ export default function NewEmployeePage() {
         </div>
       </Card>
 
-      <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)} onKeyDown={handleFormKeyDown}>
         <div className="grid items-start gap-6 lg:grid-cols-[300px_1fr]">
           {/* Step rail (desktop) */}
           <Card className="hidden p-3 lg:sticky lg:top-6 lg:block">
@@ -321,9 +384,12 @@ export default function NewEmployeePage() {
                     <button
                       type="button"
                       disabled={i > step}
+                      aria-current={current ? "step" : undefined}
                       onClick={() => setStep(i)}
+                      onKeyDown={handleStepKeyDown}
                       className={cn(
                         "flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-150",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                         current && "bg-accent-soft",
                         !current && i <= step && "hover:bg-soft",
                         i > step && "cursor-default",
@@ -382,14 +448,14 @@ export default function NewEmployeePage() {
                 <FormField label="Full name" required error={errors.fullName?.message}>
                   <Input {...register("fullName")} placeholder="e.g. Priya Raman" />
                 </FormField>
-                <FormField label="Employee code" required error={errors.employeeCode?.message}>
-                  <Input {...register("employeeCode")} placeholder="e.g. EMP001" />
+                <FormField label="Employee code" hint="Auto-generated (editable)" error={errors.employeeCode?.message}>
+                  <Input {...register("employeeCode")} placeholder="Auto-generated (e.g. EMP001)" />
                 </FormField>
                 <FormField label="Work email" required error={errors.workEmail?.message}>
                   <Input {...register("workEmail")} type="email" placeholder="priya@company.com" />
                 </FormField>
                 <FormField label="Phone" error={errors.phone?.message}>
-                  <Input {...register("phone")} placeholder="+91 98765 43210" />
+                  <Input {...register("phone")} inputMode="numeric" maxLength={10} placeholder="9876543210" />
                 </FormField>
                 <FormField label="Joining date" required error={errors.joiningDate?.message}>
                   <Input {...register("joiningDate")} type="date" />
@@ -438,6 +504,11 @@ export default function NewEmployeePage() {
                     ))}
                   </Select>
                 </FormField>
+                <StatutoryFields
+                  register={register}
+                  errors={errors}
+                  statutoryDefaults={lookups.statutoryDefaults}
+                />
               </div>
             )}
 
@@ -450,7 +521,7 @@ export default function NewEmployeePage() {
                     type="checkbox"
                     checked={sameAddress}
                     onChange={(e) => setSameAddress(e.target.checked)}
-                    className="h-4 w-4 rounded border-line accent-accent"
+                    className="h-4 w-4 rounded border-line accent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   />
                   Permanent address is the same as current
                 </label>
@@ -494,6 +565,46 @@ export default function NewEmployeePage() {
                   <ReviewItem
                     label="Employment type"
                     value={review.employmentType ? prettify(review.employmentType) : "—"}
+                  />
+                  <ReviewItem
+                    label="PF applicable"
+                    value={
+                      review.pfApplicable === null || review.pfApplicable === undefined
+                        ? lookups.statutoryDefaults
+                          ? `Company default (${lookups.statutoryDefaults.pfApplicable ? "Yes" : "No"})`
+                          : "Company default"
+                        : review.pfApplicable
+                          ? "Yes"
+                          : "No"
+                    }
+                  />
+                  <ReviewItem
+                    label="ESI applicable"
+                    value={
+                      review.esiApplicable === null || review.esiApplicable === undefined
+                        ? lookups.statutoryDefaults
+                          ? `Company default (${lookups.statutoryDefaults.esiApplicable ? "Yes" : "No"})`
+                          : "Company default"
+                        : review.esiApplicable
+                          ? "Yes"
+                          : "No"
+                    }
+                  />
+                  <ReviewItem
+                    label="TDS applicable"
+                    value={
+                      review.tdsApplicable === null || review.tdsApplicable === undefined
+                        ? lookups.statutoryDefaults
+                          ? `Company default (${lookups.statutoryDefaults.tdsApplicable ? "Yes" : "No"})`
+                          : "Company default"
+                        : review.tdsApplicable
+                          ? "Yes"
+                          : "No"
+                    }
+                  />
+                  <ReviewItem
+                    label="TDS deducted this FY"
+                    value={`₹${Number(review.tdsDeductedYtd ?? 0).toLocaleString("en-IN")}`}
                   />
                 </ReviewSection>
                 <ReviewSection title="Address" stepIndex={2} onEdit={setStep}>
@@ -551,11 +662,11 @@ export default function NewEmployeePage() {
                 <span />
               )}
               {step < LAST_STEP ? (
-                <Button type="button" onClick={() => void goNext()}>
+                <Button type="button" data-wizard-next="true" onClick={() => void goNext()}>
                   Continue <ChevronRight className="h-4 w-4" />
                 </Button>
               ) : (
-                <Button type="submit" loading={submitting}>
+                <Button ref={submitBtnRef} type="submit" loading={submitting}>
                   Add employee
                 </Button>
               )}

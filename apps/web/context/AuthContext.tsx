@@ -119,12 +119,15 @@ export function useAuth(): AuthContextValue {
   return ctx;
 }
 
-/** Redirects to /login when the session is resolved and there is no user. */
+/** Redirects to /login when unauthenticated, or /change-password when a password change is required. */
 export function useRequireAuth(): AuthUser | null {
   const { user, loading } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!loading && !user) router.replace("/login");
+    if (loading) return;
+    if (!user) router.replace("/login");
+    else if (user.mustChangePassword) router.replace("/change-password");
   }, [loading, user, router]);
+  if (user?.mustChangePassword) return null;
   return user;
 }

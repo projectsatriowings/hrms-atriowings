@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronsLeft, ChevronsRight, X } from "lucide-react";
@@ -29,9 +30,28 @@ export function Sidebar({
 }) {
   const { user } = useAuth();
   const pathname = usePathname();
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent | globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") onCloseMobile();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileOpen, onCloseMobile]);
+
   if (!user) return null;
   const sections = navFor(user.role);
   const allHrefs = sections.flatMap((s) => s.items.map((i) => i.href));
+
+  const onNavKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const links = Array.from(e.currentTarget.querySelectorAll<HTMLAnchorElement>("a[href]"));
+    const idx = links.indexOf(e.target as HTMLAnchorElement);
+    if (idx === -1) return;
+    e.preventDefault();
+    const next = e.key === "ArrowDown" ? (idx + 1) % links.length : (idx - 1 + links.length) % links.length;
+    links[next]?.focus();
+  };
 
   const nav = (
     <div className="flex h-full flex-col">
@@ -47,7 +67,7 @@ export function Sidebar({
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-4">
+      <nav aria-label="Main navigation" onKeyDown={onNavKeyDown} className="flex-1 overflow-y-auto px-2.5 py-4">
         {sections.map((section) => (
           <div key={section.title} className="mb-5">
             {!collapsed && (

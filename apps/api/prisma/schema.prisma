@@ -321,6 +321,7 @@ model Employee {
   dateOfExit       DateTime?        @db.Date
   pfApplicable     Boolean?
   esiApplicable    Boolean?
+  tdsApplicable    Boolean?
   tdsDeductedYtd   Decimal          @db.Decimal(12, 2) @default(0)
   // TDS regime override for this employee: "old" | "new". Null = use the
   // company default (Company.settings.statutory.tdsRegime), else "new".

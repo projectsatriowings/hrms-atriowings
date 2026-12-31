@@ -7,11 +7,11 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Avatar } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
+import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { apiGet, ApiError } from "@/lib/api";
 import { titleFor } from "@/lib/nav";
-import { roleLabel } from "@/lib/format";
+import { formatDateTime, roleLabel } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
@@ -20,43 +20,127 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const router = useRouter();
   const { toast } = useToast();
   const [pending, setPending] = useState<number | null>(null);
+  const [notifs, setNotifs] = useState<
+    Array<{ id: string; key: string; title: string; status?: string; count?: number; link: string; at?: string }>
+  >([]);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [searching, setSearching] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
 
   const canSearchEmployees = !!user && ["hr", "md"].includes(user.role);
   const isApprover = !!user && ["hr", "md"].includes(user.role);
 
-  // Pending approvals badge
+  const seenStorageKey = user ? `attenza_seen_notif_${user.id}` : null;
+
+  const readSeenSet = (): Set<string> => {
+    if (!seenStorageKey || typeof window === "undefined") return new Set();
+    try {
+      const raw = window.localStorage.getItem(seenStorageKey);
+      return raw ? new Set(JSON.parse(raw) as string[]) : new Set();
+    } catch {
+      return new Set();
+    }
+  };
+
+  const markAllSeen = (items: Array<{ key: string }>) => {
+    if (!seenStorageKey || typeof window === "undefined") return;
+    try {
+      const next = new Set(readSeenSet());
+      for (const item of items) next.add(item.key);
+      window.localStorage.setItem(seenStorageKey, JSON.stringify([...next].slice(-50)));
+    } catch {
+      /* ignore storage errors */
+    }
+  };
+
+  // Notifications & badge
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
     (async () => {
       try {
+        const dash = await apiGet<{
+          pendingLeaves?: number;
+          exceptions?: Array<{ kind: string; label: string; count: number; link: string }>;
+          my?: {
+            notifications?: Array<{ id: string; title: string; status: string; link: string; at: string }>;
+          };
+        }>("/dashboard");
+        if (cancelled) return;
+        const seen = readSeenSet();
         if (isApprover) {
-          const r = await apiGet<{ total: number }>("/leave/requests/pending", { pageSize: 1 });
-          if (!cancelled) setPending(r.total);
+          const wfhPending = await apiGet<Array<{ id: string }>>("/attendance/wfh-requests/team", {
+            status: "pending",
+          }).catch(() => []);
+          if (cancelled) return;
+          const items: Array<{
+            id: string;
+            key: string;
+            title: string;
+            status?: string;
+            count?: number;
+            link: string;
+            at?: string;
+          }> = (dash.exceptions ?? []).map((ex) => ({
+            id: ex.kind,
+            key: `${ex.kind}:${ex.count}`,
+            title: ex.label,
+            count: ex.count,
+            link: ex.link,
+          }));
+          if (wfhPending.length > 0) {
+            items.unshift({
+              id: "pending-wfh",
+              key: `pending-wfh:${wfhPending.length}`,
+              title: `${wfhPending.length} WFH request${wfhPending.length > 1 ? "s" : ""} awaiting decision`,
+              count: wfhPending.length,
+              link: "/leave/approvals",
+            });
+          }
+          setNotifs(items);
+          setPending(items.filter((i) => !seen.has(i.key)).length);
         } else {
-          const r = await apiGet<{ total: number }>("/leave/requests/me", { status: "pending", pageSize: 1 });
-          if (!cancelled) setPending(r.total);
+          const list = (dash.my?.notifications ?? []).map((n) => ({
+            ...n,
+            key: `${n.id}:${n.status}:${n.at}`,
+          }));
+          setNotifs(list);
+          setPending(list.filter((i) => !seen.has(i.key)).length);
         }
       } catch {
-        if (!cancelled) setPending(null);
+        if (!cancelled) {
+          setNotifs([]);
+          setPending(null);
+        }
       }
     })();
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, isApprover, pathname]);
 
-  // Close user menu on outside click
+  // Close menus on outside click or Escape
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) setNotifOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setNotifOpen(false);
+      }
     };
     document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   const runSearch = async () => {
@@ -112,26 +196,82 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
           </form>
         )}
 
-        <button
-          onClick={() => router.push(isApprover ? "/leave/approvals" : "/leave/my")}
-          className="relative rounded-lg p-2.5 text-muted transition-colors duration-150 hover:bg-soft hover:text-inksoft"
-          aria-label="Notifications"
-          title={isApprover ? "Pending leave approvals" : "My pending leave requests"}
-        >
-          <Bell className="h-5 w-5" />
-          {pending !== null && pending > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
-              {pending > 99 ? "99+" : pending}
-            </span>
+        <div className="relative" ref={notifRef}>
+          <button
+            type="button"
+            onClick={() => {
+              const next = !notifOpen;
+              setNotifOpen(next);
+              setMenuOpen(false);
+              if (next) {
+                markAllSeen(notifs);
+                setPending(0);
+              }
+            }}
+            aria-expanded={notifOpen}
+            aria-haspopup="menu"
+            className="relative rounded-lg p-2.5 text-muted transition-colors duration-150 hover:bg-soft hover:text-inksoft"
+            aria-label="Notifications"
+            title="Notifications"
+          >
+            <Bell className="h-5 w-5" />
+            {pending !== null && pending > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+                {pending > 99 ? "99+" : pending}
+              </span>
+            )}
+          </button>
+          {notifOpen && (
+            <div className="animate-pop absolute right-0 top-full z-50 mt-2 w-80 rounded-xl border border-line bg-surface/95 p-2 shadow-xl backdrop-blur-xl">
+              <div className="flex items-center justify-between border-b border-line px-3 py-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">Notifications</p>
+                {notifs.length > 0 && <Badge variant="slate">{notifs.length}</Badge>}
+              </div>
+              {notifs.length === 0 ? (
+                <p className="px-3 py-6 text-center text-xs text-muted">All caught up — no notifications.</p>
+              ) : (
+                <ul className="max-h-80 divide-y divide-line overflow-y-auto py-1">
+                  {notifs.map((n) => (
+                    <li key={n.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotifOpen(false);
+                          router.push(n.link);
+                        }}
+                        className="flex w-full items-start justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-xs transition-colors hover:bg-soft"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium text-inksoft">{n.title}</p>
+                          {n.at && (
+                            <p className="mt-0.5 text-[11px] text-muted">
+                              {formatDateTime(n.at, user?.companyTimezone)}
+                            </p>
+                          )}
+                        </div>
+                        {n.status ? (
+                          <StatusBadge status={n.status} />
+                        ) : n.count !== undefined ? (
+                          <Badge variant="amber">{n.count}</Badge>
+                        ) : null}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
-        </button>
+        </div>
 
         <ThemeToggle />
 
         {user && (
           <div className="relative" ref={menuRef}>
             <button
+              type="button"
               onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
               className="flex items-center gap-2 rounded-lg p-1.5 transition-colors duration-150 hover:bg-soft"
               aria-label="User menu"
             >

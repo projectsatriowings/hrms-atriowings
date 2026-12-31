@@ -1,5 +1,6 @@
 import { computePayroll, annualTdsOn } from "./payroll.calc";
 import { PayrollService } from "./payroll.service";
+import { resolveStatutory } from "@hrms/shared";
 
 const HIGH_EARNER = {
   daysInMonth: 30,
@@ -42,6 +43,38 @@ describe("payroll review fixes", () => {
   test("TDS floors at 0 when YTD already covers the annual tax", () => {
     const r = computePayroll({ ...HIGH_EARNER, tdsDeductedYtd: 999_999_999 });
     expect(r.components.find((c) => c.componentKey === "tds")).toBeUndefined();
+  });
+
+  test("resolveStatutory respects per-employee tdsApplicable override", () => {
+    const settings = { statutory: { pfApplicable: true, esiApplicable: true, ptApplicable: true, tdsApplicable: true } };
+    expect(resolveStatutory(settings, { tdsApplicable: null }).tds).toBe(true);
+    expect(resolveStatutory(settings, { tdsApplicable: false }).tds).toBe(false);
+    expect(resolveStatutory({ statutory: { tdsApplicable: false } }, { tdsApplicable: true }).tds).toBe(true);
+  });
+
+  test("TDS remainingMonths divides remaining tax over remaining FY months", () => {
+    const annualTax = annualTdsOn(220000 * 12);
+    const ytd = 120000;
+    const r = computePayroll({ ...HIGH_EARNER, tdsDeductedYtd: ytd, remainingMonths: 4 });
+    const expected = Math.round(Math.max(0, annualTax - ytd) / 4 * 100) / 100;
+    expect(r.components.find((c) => c.componentKey === "tds")?.amount).toBe(expected);
+  });
+
+  test("finalize() increments employee.tdsDeductedYtd by finalized TDS", async () => {
+    const { service, prisma } = mockService();
+    prisma.payrollPeriod.findFirst.mockResolvedValue({ id: "p1", companyId: "co", year: 2026, month: 12, status: "approved" });
+    prisma.payrollPeriod.updateMany = jest.fn().mockResolvedValue({ count: 1 });
+    prisma.payrollRecord.updateMany = jest.fn().mockResolvedValue({ count: 1 });
+    prisma.payrollComponent.findMany = jest.fn().mockResolvedValue([
+      { amount: 15000, payrollRecord: { employeeId: "e1" } },
+    ]);
+    prisma.employee.update = jest.fn().mockResolvedValue({ id: "e1" });
+
+    await service.finalize({ userId: "u1", companyId: "co", role: "md", email: "md@x", employeeId: null } as never, "p1");
+    expect(prisma.employee.update).toHaveBeenCalledWith({
+      where: { id: "e1" },
+      data: { tdsDeductedYtd: { increment: 15000 } },
+    });
   });
 
   test("joiner mid-month: pre-joining days are not LOP (paid + lop == window)", async () => {

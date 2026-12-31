@@ -6,6 +6,7 @@ import { apiGet, ApiError } from "@/lib/api";
 import { monthLabel, formatDate, todayInTZ } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { LeaveTabs } from "@/components/leave/LeaveTabs";
 import { Card } from "@/components/ui/Card";
 import { Select } from "@/components/ui/Select";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -149,6 +150,7 @@ export default function LeaveCalendarPage() {
         title="Team calendar"
         description={`${monthLabel(year, month)} · ${totalLeaves} leave ${totalLeaves === 1 ? "entry" : "entries"}`}
       />
+      <LeaveTabs active="calendar" className="mb-5" />
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="w-40">

@@ -142,6 +142,8 @@ export interface PayrollInput {
   statutory: StatutoryConfig;
   /** TDS already deducted earlier in the financial year (for annual projection). */
   tdsDeductedYtd?: number;
+  /** Remaining months in the FY including the current month (1–12; defaults to 12). */
+  remainingMonths?: number;
 }
 
 export interface ComputedComponent {
@@ -471,7 +473,8 @@ export function computePayroll(input: PayrollInput): PayrollComputation {
     const annualTaxPaise = statutory.tdsRegime === "old"
       ? annualTdsOldPaise(annualPaise, statutory.taxDeclaration)
       : annualTdsNewPaise(annualPaise);
-    const monthlyPaise = roundDiv(Math.max(0, annualTaxPaise - toPaise(input.tdsDeductedYtd ?? 0)), 12);
+    const divisor = Math.max(1, Math.min(12, Math.floor(input.remainingMonths ?? 12)));
+    const monthlyPaise = roundDiv(Math.max(0, annualTaxPaise - toPaise(input.tdsDeductedYtd ?? 0)), divisor);
     // Labelled an estimate: the calc annualises this month's wages and nets
     // off tdsDeductedYtd, but bonuses/arrears/declarations beyond the
     // structured old-regime fields are not modelled — verify before filing.

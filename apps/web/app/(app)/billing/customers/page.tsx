@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Pencil, Plus, Users } from "lucide-react";
 import { apiGet, apiPatch, apiPost, ApiError } from "@/lib/api";
-import { customerSchema } from "@hrms/shared";
+import { customerSchema, phoneSchema } from "@hrms/shared";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { BillingTabs } from "@/components/billing/BillingTabs";
 import { Table } from "@/components/ui/Table";
@@ -34,7 +34,7 @@ const blankToUndef = (v: unknown) => (typeof v === "string" && v.trim() === "" ?
 const customerFormSchema = customerSchema.omit({ address: true }).extend({
   gstin: z.preprocess(blankToUndef, z.string().max(15).optional()),
   email: z.preprocess(blankToUndef, z.string().email("Enter a valid email address").optional()),
-  phone: z.preprocess(blankToUndef, z.string().max(20).optional()),
+  phone: phoneSchema,
   addressText: z.string().optional(),
 });
 
@@ -196,7 +196,7 @@ export default function CustomersPage() {
               <Input {...register("gstin")} placeholder="33ABCDE1234F1Z5" />
             </FormField>
             <FormField label="Phone" error={errors.phone?.message}>
-              <Input {...register("phone")} placeholder="+91 98400 12345" />
+              <Input {...register("phone")} inputMode="numeric" maxLength={10} placeholder="9840012345" />
             </FormField>
           </div>
           <FormField label="Email" error={errors.email?.message}>

@@ -50,6 +50,7 @@ export class AuthService {
 
   private toAuthUser(user: {
     id: string; email: string; role: string; companyId: string; employeeId: string | null;
+    mustChangePassword?: boolean;
     company: { name: string; timezone: string }; employee: { fullName: string } | null;
   }): AuthUser {
     return {
@@ -61,6 +62,7 @@ export class AuthService {
       companyTimezone: user.company.timezone,
       employeeId: user.employeeId,
       employeeName: user.employee?.fullName ?? null,
+      mustChangePassword: Boolean(user.mustChangePassword),
     };
   }
 
