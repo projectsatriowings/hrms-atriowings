@@ -81,6 +81,9 @@ export const NAV: NavSection[] = [
 ];
 
 export const OPERATIONS_ITEMS: NavItem[] = [
+  { href: "/work-tracker/tasks", label: "Tasks", icon: CheckSquare, roles: ADMIN },
+  { href: "/work-tracker/field-visits", label: "Field Visits", icon: MapPin, roles: ADMIN },
+  { href: "/work-tracker/team", label: "Team Work Tracker", icon: BarChart3, roles: ADMIN },
   { href: "/billing/invoices", label: "Billing — Invoices", icon: FileText, roles: ADMIN },
   { href: "/billing/quotations", label: "Billing — Quotations", icon: FileCheck2, roles: ADMIN },
   { href: "/billing/customers", label: "Billing — Customers", icon: UserCheck, roles: ADMIN },
@@ -100,6 +103,9 @@ export function primaryNavFor(role: Role): NavItem[] {
     return [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ALL },
       { href: "/attendance", label: "Attendance", icon: Clock, roles: ALL, exact: true },
+      { href: "/work-tracker", label: "Work Tracker", icon: Activity, roles: ALL, exact: true },
+      { href: "/work-tracker/tasks", label: "Tasks", icon: CheckSquare, roles: ALL },
+      { href: "/work-tracker/field-visits", label: "Field Visits", icon: MapPin, roles: ALL },
       { href: "/leave", label: "Leave", icon: CalendarDays, roles: ALL },
       { href: "/payroll/payslips", label: "My Payslips", icon: Receipt, roles: ["employee"] },
     ];
@@ -108,6 +114,7 @@ export function primaryNavFor(role: Role): NavItem[] {
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ALL },
     { href: "/employees", label: "Employees", icon: Users, roles: ADMIN },
     { href: "/attendance", label: "Attendance", icon: Clock, roles: ALL, exact: true },
+    { href: "/work-tracker", label: "Work Tracker", icon: Activity, roles: ALL, exact: true },
     { href: "/leave", label: "Leave", icon: CalendarDays, roles: ALL },
     { href: "/payroll", label: "Payroll", icon: Wallet, roles: ADMIN },
   ];
