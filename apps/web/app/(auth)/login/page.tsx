@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { FormField } from "@/components/ui/FormField";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { LogoMark } from "@/components/brand/Logo";
 import { ApiError } from "@/lib/api";
 
@@ -61,35 +60,36 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-canvas px-4 py-10">
-      {/* Animated aurora backdrop */}
+    <div className="crextio-canvas relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
       <div
         aria-hidden
-        className="animate-drift no-print pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-accent/25 blur-3xl"
+        className="animate-drift no-print pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent/20 blur-3xl"
       />
       <div
         aria-hidden
-        className="animate-drift-slow no-print pointer-events-none absolute -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full bg-accent-2/25 blur-3xl"
+        className="animate-drift-slow no-print pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-accent-2/15 blur-3xl"
       />
-      <div
-        aria-hidden
-        className="no-print pointer-events-none absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl"
-      />
-      <div className="absolute right-4 top-4 z-10">
-        <ThemeToggle />
-      </div>
+
       <div className="animate-rise relative z-10 w-full max-w-md">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <LogoMark className="h-16 w-16 drop-shadow-md" />
-          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">Attenza</h1>
+        <div className="mb-7 flex flex-col items-center text-center">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-3xl border border-line bg-surface shadow-bento">
+            <LogoMark className="h-9 w-9" />
+          </div>
+          <h1 className="mt-4 text-3xl font-normal tracking-tight text-ink">Attenza</h1>
           <p className="mt-1 text-sm text-muted">HR without the follow-up</p>
         </div>
 
-        <Card className="glass-card p-6 shadow-xl sm:p-8">
-          <p className="mb-5 text-sm font-medium text-inksoft">Sign in to your workspace</p>
+        <Card className="p-6 sm:p-8">
+          <div className="mb-5 flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-ink">Sign in to your workspace</p>
+            <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium text-accent-ink">
+              Workspace
+            </span>
+          </div>
+
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             {serverError && (
-              <div className="flex items-start gap-2.5 rounded-lg border border-danger/30 bg-danger-soft px-3.5 py-3 text-sm text-danger">
+              <div className="flex items-start gap-2.5 rounded-2xl border border-danger/30 bg-danger-soft px-3.5 py-3 text-sm text-danger">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{serverError}</span>
               </div>
@@ -103,20 +103,28 @@ export default function LoginPage() {
               />
             </FormField>
             <FormField label="Password" error={errors.password?.message} required>
-              <Input type="password" autoComplete="current-password" placeholder="••••••••" {...register("password")} />
+              <Input
+                type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                {...register("password")}
+              />
             </FormField>
             <Button type="submit" loading={isSubmitting} className="w-full" size="lg">
               Sign in
             </Button>
             <p className="text-center text-sm">
-              <Link href="/forgot-password" className="text-accent hover:underline">
+              <Link
+                href="/forgot-password"
+                className="font-medium text-ink underline-offset-4 hover:underline"
+              >
                 Forgot password?
               </Link>
             </p>
           </form>
 
-          <div className="mt-6 border-t border-line pt-4">
-            <p className="mb-2.5 text-center text-xs font-medium text-muted">
+          <div className="mt-6 border-t border-line pt-5">
+            <p className="mb-3 text-center text-xs font-medium text-muted">
               Demo credentials (password: <span className="font-mono text-inksoft">Admin@1234</span>)
             </p>
             <div className="grid grid-cols-3 gap-2">
@@ -125,7 +133,7 @@ export default function LoginPage() {
                   key={acc.email}
                   type="button"
                   onClick={() => fillDemo(acc.email)}
-                  className="rounded-lg border border-line bg-soft/60 px-2.5 py-2 text-left transition-colors hover:border-accent/40 hover:bg-accent-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="rounded-2xl border border-line bg-canvas-warm px-3 py-2.5 text-left transition-all duration-150 hover:border-charcoal/40 hover:bg-accent-soft/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                 >
                   <span className="block text-xs font-semibold text-ink">{acc.role}</span>
                   <span className="block truncate text-[11px] text-muted">{acc.email}</span>
@@ -135,7 +143,7 @@ export default function LoginPage() {
           </div>
         </Card>
 
-        <p className="mt-6 text-center text-xs text-faint">
+        <p className="mt-6 text-center text-xs text-muted">
           Protected workspace. Contact HR for access.
         </p>
       </div>

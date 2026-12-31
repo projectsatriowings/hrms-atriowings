@@ -46,18 +46,18 @@ export function FilterPills({
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKeyDown(e, idx)}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors",
+              "inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors",
               active
-                ? "border-accent bg-accent text-white shadow-sm"
-                : "border-line bg-white text-muted hover:border-faint hover:text-ink",
+                ? "border-charcoal bg-charcoal text-white shadow-sm"
+                : "border-line bg-surface text-muted hover:bg-soft hover:text-ink",
             )}
           >
             {o.label}
             {o.count !== undefined && (
               <span
                 className={cn(
-                  "rounded-full px-1.5 text-xs",
-                  active ? "bg-white/20 text-white" : "bg-soft text-muted",
+                  "rounded-full px-1.5 py-0.5 text-xs tabular-nums",
+                  active ? "bg-white/15 text-white" : "bg-soft text-muted",
                 )}
               >
                 {o.count}

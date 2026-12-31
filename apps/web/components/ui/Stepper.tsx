@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 /** Horizontal wizard stepper. `current` is the 0-based active step. */
 export function Stepper({ steps, current }: { steps: string[]; current: number }) {
   return (
-    <ol className="flex items-center gap-0 overflow-x-auto">
+    <ol className="flex items-center gap-0 overflow-x-auto py-1">
       {steps.map((label, i) => {
         const done = i < current;
         const active = i === current;
@@ -15,9 +15,9 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
             <div className="flex items-center gap-2">
               <span
                 className={cn(
-                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                  done && "bg-accent text-white",
-                  active && "bg-accent text-white ring-4 ring-accent/15",
+                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-all",
+                  done && "bg-charcoal text-white",
+                  active && "bg-accent text-charcoal ring-4 ring-accent/25",
                   !done && !active && "bg-soft text-muted",
                 )}
               >
@@ -26,13 +26,20 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
               <span
                 className={cn(
                   "whitespace-nowrap text-xs font-medium",
-                  active ? "text-ink" : "text-muted",
+                  active || done ? "text-ink" : "text-muted",
                 )}
               >
                 {label}
               </span>
             </div>
-            {i < steps.length - 1 && <span className="mx-3 h-px min-w-6 flex-1 bg-line" />}
+            {i < steps.length - 1 && (
+              <span
+                className={cn(
+                  "mx-3 h-0.5 min-w-6 flex-1 rounded-full transition-colors",
+                  done ? "bg-accent" : "bg-line",
+                )}
+              />
+            )}
           </li>
         );
       })}

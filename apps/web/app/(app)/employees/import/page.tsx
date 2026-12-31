@@ -213,23 +213,23 @@ export default function ImportEmployeesPage() {
 
       {/* Step 0 — Template */}
       {step === 0 && (
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6">
           <h2 className="text-base font-semibold tracking-tight text-ink">Download the template</h2>
           <p className="mt-1 text-sm text-muted">
             Start from the CSV template so every column lines up with what the importer expects.
           </p>
-          <Button className="mt-4" onClick={downloadTemplate}>
+          <Button variant="accent" className="mt-4" onClick={downloadTemplate}>
             <Download className="h-4 w-4" /> Download template
           </Button>
-          <h3 className="mt-6 text-sm font-semibold text-inksoft">Expected columns</h3>
+          <h3 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">Expected columns</h3>
           <ul className="mt-2 divide-y divide-line">
             {EXPECTED_FIELDS.map((f) => (
-              <li key={f.key} className="flex items-start justify-between gap-4 py-2 text-sm">
+              <li key={f.key} className="flex items-start justify-between gap-4 py-2.5 text-sm">
                 <div>
-                  <code className="rounded bg-soft px-1.5 py-0.5 text-xs font-medium text-inksoft">
+                  <code className="rounded-lg bg-soft px-2 py-0.5 text-xs font-medium text-inksoft">
                     {f.label}
                   </code>
-                  <p className="mt-0.5 text-xs text-muted">{f.description}</p>
+                  <p className="mt-1 text-xs text-muted">{f.description}</p>
                 </div>
                 {f.required ? (
                   <Badge variant="rose">Required</Badge>
@@ -249,7 +249,7 @@ export default function ImportEmployeesPage() {
 
       {/* Step 1 — Upload */}
       {step === 1 && (
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6">
           <h2 className="text-base font-semibold tracking-tight text-ink">Upload your CSV</h2>
           <p className="mt-1 text-sm text-muted">
             Nothing is imported yet — the file is only validated at this stage.
@@ -261,17 +261,21 @@ export default function ImportEmployeesPage() {
             className="hidden"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-line bg-canvas-warm p-5">
             <Button variant="outline" onClick={() => fileRef.current?.click()}>
               <FileUp className="h-4 w-4" /> {file ? "Change file" : "Choose CSV file"}
             </Button>
-            {file && <span className="text-sm text-muted">{file.name}</span>}
+            {file ? (
+              <span className="text-sm font-medium text-ink">{file.name}</span>
+            ) : (
+              <span className="text-sm text-muted">Select a .csv file matching the template</span>
+            )}
           </div>
           <div className="mt-6 flex justify-between">
             <Button variant="ghost" onClick={() => setStep(0)}>
               <ArrowLeft className="h-4 w-4" /> Back
             </Button>
-            <Button loading={busy} disabled={!file} onClick={handleValidate}>
+            <Button variant="accent" loading={busy} disabled={!file} onClick={handleValidate}>
               <Upload className="h-4 w-4" /> Validate file
             </Button>
           </div>
@@ -351,7 +355,7 @@ export default function ImportEmployeesPage() {
 
       {/* Step 3 — Map columns */}
       {step === 3 && preview && (
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6">
           <h2 className="text-base font-semibold tracking-tight text-ink">Map columns</h2>
           <p className="mt-1 text-sm text-muted">
             Match each expected field to a column in your file. Headers were auto-matched where
@@ -381,15 +385,15 @@ export default function ImportEmployeesPage() {
               </FormField>
             ))}
           </div>
-          <div className="mt-6 flex justify-between">
+          <div className="mt-6 flex flex-wrap justify-between gap-2">
             <Button variant="ghost" onClick={() => setStep(2)}>
               <ArrowLeft className="h-4 w-4" /> Back
             </Button>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => setStep(4)}>
                 Skip mapping
               </Button>
-              <Button loading={busy} onClick={handleApplyMapping}>
+              <Button variant="accent" loading={busy} onClick={handleApplyMapping}>
                 Apply mapping & re-validate
               </Button>
             </div>
@@ -399,7 +403,7 @@ export default function ImportEmployeesPage() {
 
       {/* Step 4 — Summary */}
       {step === 4 && preview && (
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6">
           <h2 className="text-base font-semibold tracking-tight text-ink">Ready to import</h2>
           <div className="mt-3 flex flex-wrap gap-3">
             <Badge variant="emerald">{preview.validCount} valid rows</Badge>
@@ -416,7 +420,7 @@ export default function ImportEmployeesPage() {
                 {invalidRows.map((r) => (
                   <div
                     key={r.rowNumber}
-                    className="rounded-lg border border-danger/30 bg-danger-soft/50 px-3 py-2 text-sm"
+                    className="rounded-2xl border border-danger/30 bg-danger-soft/50 px-3.5 py-2.5 text-sm"
                   >
                     <span className="font-medium text-inksoft">Row {r.rowNumber}:</span>{" "}
                     <span className="text-muted">
@@ -432,6 +436,7 @@ export default function ImportEmployeesPage() {
               <ArrowLeft className="h-4 w-4" /> Back
             </Button>
             <Button
+              variant="accent"
               loading={busy}
               disabled={preview.validCount === 0}
               onClick={handleCommit}
@@ -444,9 +449,11 @@ export default function ImportEmployeesPage() {
 
       {/* Step 5 — Done */}
       {step === 5 && result && (
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="h-8 w-8 text-accent" />
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+              <CheckCircle2 className="h-6 w-6" />
+            </span>
             <div>
               <h2 className="text-base font-semibold tracking-tight text-ink">Import complete</h2>
               <p className="text-sm text-muted">
@@ -463,7 +470,7 @@ export default function ImportEmployeesPage() {
                 {result.failed.map((f, i) => (
                   <div
                     key={i}
-                    className="rounded-lg border border-danger/30 bg-danger-soft/50 px-3 py-2 text-sm"
+                    className="rounded-2xl border border-danger/30 bg-danger-soft/50 px-3.5 py-2.5 text-sm"
                   >
                     <span className="font-medium text-inksoft">Row {f.rowNumber}:</span>{" "}
                     <span className="text-muted">
@@ -480,7 +487,7 @@ export default function ImportEmployeesPage() {
           )}
           <div className="mt-6 flex flex-wrap gap-2">
             <Link href="/employees">
-              <Button>
+              <Button variant="primary">
                 <Users className="h-4 w-4" /> Back to employees
               </Button>
             </Link>

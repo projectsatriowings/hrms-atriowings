@@ -354,16 +354,19 @@ export default function NewEmployeePage() {
       />
 
       {/* Mobile step indicator */}
-      <Card className="mb-4 px-4 py-3 lg:hidden">
+      <Card variant="charcoal" className="mb-4 px-4 py-3.5 lg:hidden">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-medium text-ink">
-            Step {step + 1} of {STEPS.length} · {STEPS[step].title}
+          <p className="text-sm font-medium text-white">
+            Step {step + 1} of {STEPS.length} · <span className="text-accent-2">{STEPS[step].title}</span>
           </p>
-          <div className="flex shrink-0 gap-1">
+          <div className="flex shrink-0 gap-1.5">
             {STEPS.map((s, i) => (
               <span
                 key={s.title}
-                className={cn("h-1.5 w-4 rounded-full", i <= step ? "bg-accent" : "bg-line")}
+                className={cn(
+                  "h-1.5 w-4 rounded-full transition-colors",
+                  i < step ? "bg-accent" : i === step ? "bg-white" : "bg-white/20",
+                )}
               />
             ))}
           </div>
@@ -371,10 +374,15 @@ export default function NewEmployeePage() {
       </Card>
 
       <form onSubmit={handleSubmit(onSubmit, onInvalid)} onKeyDown={handleFormKeyDown}>
-        <div className="grid items-start gap-6 lg:grid-cols-[300px_1fr]">
-          {/* Step rail (desktop) */}
-          <Card className="hidden p-3 lg:sticky lg:top-6 lg:block">
-            <ol className="space-y-1">
+        <div className="grid items-start gap-6 lg:grid-cols-[310px_1fr]">
+          {/* Step rail (desktop — Crextio dark charcoal & gold rail) */}
+          <Card variant="charcoal" className="hidden p-3.5 lg:sticky lg:top-20 lg:block">
+            <div className="mb-3 px-2 pt-1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+                Onboarding steps
+              </p>
+            </div>
+            <ol className="space-y-1.5">
               {STEPS.map((s, i) => {
                 const done = i < step;
                 const current = i === step;
@@ -388,19 +396,19 @@ export default function NewEmployeePage() {
                       onClick={() => setStep(i)}
                       onKeyDown={handleStepKeyDown}
                       className={cn(
-                        "flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-150",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                        current && "bg-accent-soft",
-                        !current && i <= step && "hover:bg-soft",
-                        i > step && "cursor-default",
+                        "flex w-full items-start gap-3 rounded-2xl px-3 py-3 text-left transition-colors duration-150",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-2",
+                        current && "bg-white/10",
+                        !current && i <= step && "hover:bg-white/5",
+                        i > step && "cursor-default opacity-60",
                       )}
                     >
                       <span
                         className={cn(
-                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
-                          done && "bg-accent text-white",
-                          current && "bg-brand-gradient text-white shadow-glow",
-                          !done && !current && "border border-line text-faint",
+                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-all",
+                          done && "bg-accent text-charcoal",
+                          current && "bg-white text-charcoal ring-4 ring-accent/30",
+                          !done && !current && "border border-white/20 text-white/60",
                         )}
                       >
                         {done ? <Check className="h-4 w-4" /> : i + 1}
@@ -409,13 +417,13 @@ export default function NewEmployeePage() {
                         <span
                           className={cn(
                             "flex items-center gap-1.5 text-sm font-semibold",
-                            current ? "text-accent-ink" : done ? "text-ink" : "text-muted",
+                            current ? "text-accent-2" : done ? "text-white" : "text-white/70",
                           )}
                         >
                           <Icon className="h-4 w-4 shrink-0" />
                           {s.title}
                         </span>
-                        <span className="mt-0.5 block text-xs leading-relaxed text-muted">
+                        <span className="mt-0.5 block text-xs leading-relaxed text-white/60">
                           {s.description}
                         </span>
                       </span>
@@ -430,15 +438,15 @@ export default function NewEmployeePage() {
           <Card className="p-5 md:p-6">
             <div className="mb-5 flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
                   <StepIcon className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="text-base font-bold tracking-tight text-ink">{STEPS[step].title}</h2>
+                  <h2 className="text-base font-semibold tracking-tight text-ink">{STEPS[step].title}</h2>
                   <p className="text-sm text-muted">{STEPS[step].description}</p>
                 </div>
               </div>
-              <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
+              <span className="shrink-0 rounded-full border border-line bg-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
                 Step {step + 1} of {STEPS.length}
               </span>
             </div>
@@ -521,7 +529,7 @@ export default function NewEmployeePage() {
                     type="checkbox"
                     checked={sameAddress}
                     onChange={(e) => setSameAddress(e.target.checked)}
-                    className="h-4 w-4 rounded border-line accent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                    className="h-4 w-4 rounded border-line accent-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
                   />
                   Permanent address is the same as current
                 </label>
@@ -662,11 +670,11 @@ export default function NewEmployeePage() {
                 <span />
               )}
               {step < LAST_STEP ? (
-                <Button type="button" data-wizard-next="true" onClick={() => void goNext()}>
+                <Button type="button" variant="accent" data-wizard-next="true" onClick={() => void goNext()}>
                   Continue <ChevronRight className="h-4 w-4" />
                 </Button>
               ) : (
-                <Button ref={submitBtnRef} type="submit" loading={submitting}>
+                <Button ref={submitBtnRef} type="submit" variant="accent" loading={submitting}>
                   Add employee
                 </Button>
               )}
@@ -694,7 +702,7 @@ export default function NewEmployeePage() {
               A login has been created for{" "}
               <span className="font-medium text-ink">{createdLogin.name}</span>.
             </p>
-            <div className="space-y-2 rounded-xl border border-line bg-soft px-4 py-3 font-mono text-sm text-ink">
+            <div className="space-y-2 rounded-2xl border border-line bg-soft px-4 py-3 font-mono text-sm text-ink">
               <p>
                 <span className="text-muted">Email: </span>
                 {createdLogin.email}

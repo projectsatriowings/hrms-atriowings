@@ -48,13 +48,13 @@ interface Department {
 /* ── Status colors ─────────────────────────────────────────────────── */
 
 const STATUS_DOT: Record<string, string> = {
-  present: "bg-accent-soft0",
-  late: "bg-warning-soft0",
-  half_day: "bg-amber-400",
-  on_leave: "bg-sky-500",
-  absent: "bg-danger-soft0",
+  present: "bg-success",
+  late: "bg-warning",
+  half_day: "bg-accent",
+  on_leave: "bg-info",
+  absent: "bg-danger",
   missing_checkout: "bg-fuchsia-500",
-  weekly_off: "bg-slate-300",
+  weekly_off: "bg-faint/50",
   holiday: "bg-violet-500",
   future: "bg-soft border border-line",
 };
@@ -168,7 +168,7 @@ export default function MonthlyAttendancePage() {
         }
       />
 
-      <Card className="p-4">
+      <Card className="p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <FormField label="Year" className="sm:w-32">
             <Select value={String(year)} onChange={(e) => setYear(Number(e.target.value))}>
@@ -218,7 +218,7 @@ export default function MonthlyAttendancePage() {
       ) : (
         <>
           {/* Legend */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-white px-4 py-3 shadow-sm">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-3xl border border-line bg-surface px-5 py-3 shadow-bento">
             {LEGEND.map((s) => (
               <span key={s} className="inline-flex items-center gap-1.5 text-xs text-muted">
                 <span className={`inline-block h-3 w-3 rounded-full ${STATUS_DOT[s]}`} />
@@ -227,11 +227,11 @@ export default function MonthlyAttendancePage() {
             ))}
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-3xl border border-line bg-surface shadow-bento">
             <table className="w-full border-collapse text-xs">
               <thead>
-                <tr className="bg-canvas">
-                  <th className="sticky left-0 z-10 min-w-44 border-b border-line bg-canvas px-3 py-2 text-left font-semibold text-inksoft">
+                <tr className="bg-canvas-warm">
+                  <th className="sticky left-0 z-10 min-w-44 border-b border-line bg-canvas-warm px-4 py-3 text-left font-semibold text-inksoft">
                     Employee
                   </th>
                   {data.days.map((d) => {
@@ -243,14 +243,14 @@ export default function MonthlyAttendancePage() {
                       <th
                         key={d}
                         title={formatDate(d)}
-                        className="min-w-7 border-b border-line px-1 py-2 text-center font-medium text-muted"
+                        className="min-w-7 border-b border-line px-1 py-2.5 text-center font-medium text-muted"
                       >
                         <span className="block text-[10px] uppercase">{wd}</span>
-                        <span className="block text-xs font-semibold text-inksoft">{day}</span>
+                        <span className="block text-xs font-semibold tabular-nums text-inksoft">{day}</span>
                       </th>
                     );
                   })}
-                  <th className="sticky right-0 border-b border-line bg-canvas px-3 py-2 text-center font-semibold text-inksoft">
+                  <th className="sticky right-0 border-b border-line bg-canvas-warm px-4 py-3 text-center font-semibold text-inksoft">
                     Totals
                   </th>
                 </tr>
@@ -260,10 +260,10 @@ export default function MonthlyAttendancePage() {
                   const row = data.matrix[emp.id] ?? {};
                   const sum = data.summary[emp.id];
                   return (
-                    <tr key={emp.id} className="hover:bg-canvas/60">
-                      <td className="sticky left-0 z-10 border-b border-line bg-white px-3 py-1.5">
+                    <tr key={emp.id} className="hover:bg-soft/60">
+                      <td className="sticky left-0 z-10 border-b border-line bg-surface px-4 py-2">
                         <p className="whitespace-nowrap font-medium text-ink">{emp.fullName}</p>
-                        <p className="text-[11px] text-muted">{emp.employeeCode}</p>
+                        <p className="text-[11px] tabular-nums text-muted">{emp.employeeCode}</p>
                       </td>
                       {data.days.map((d) => (
                         <MonthCell
@@ -272,10 +272,10 @@ export default function MonthlyAttendancePage() {
                           title={`${emp.fullName} · ${formatDate(d)} · ${prettify(row[d] ?? "—")}`}
                         />
                       ))}
-                      <td className="sticky right-0 border-b border-line bg-white px-3 py-1.5 text-center">
+                      <td className="sticky right-0 border-b border-line bg-surface px-4 py-2 text-center tabular-nums">
                         {sum && (
                           <span className="whitespace-nowrap">
-                            <span className="font-semibold text-accent-ink">P:{sum.present}</span>
+                            <span className="font-semibold text-success">P:{sum.present}</span>
                             {" · "}
                             <span className="font-semibold text-danger">A:{sum.absent}</span>
                             {(sum.late > 0 || sum.missingCheckout > 0) && (

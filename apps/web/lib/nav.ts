@@ -1,9 +1,11 @@
 import {
   BarChart3,
   Building2,
+  CalendarCheck2,
   CalendarDays,
   CalendarOff,
   Clock,
+  FileCheck2,
   FileText,
   Fingerprint,
   LayoutDashboard,
@@ -12,6 +14,7 @@ import {
   Settings,
   ShieldCheck,
   Umbrella,
+  UserCheck,
   Users,
   Wallet,
   type LucideIcon,
@@ -23,6 +26,7 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   roles: Role[];
+  exact?: boolean;
 }
 
 export interface NavSection {
@@ -38,8 +42,8 @@ export const NAV: NavSection[] = [
     title: "Workspace",
     items: [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ALL },
-      { href: "/employees", label: "Employees", icon: Users, roles: ["hr", "md"] },
-      { href: "/attendance", label: "Attendance", icon: Clock, roles: ALL },
+      { href: "/employees", label: "Employees", icon: Users, roles: ADMIN },
+      { href: "/attendance", label: "Attendance", icon: Clock, roles: ALL, exact: true },
       { href: "/leave", label: "Leave", icon: CalendarDays, roles: ALL },
       { href: "/payroll/payslips", label: "My Payslips", icon: Receipt, roles: ["employee"] },
     ],
@@ -48,14 +52,17 @@ export const NAV: NavSection[] = [
     title: "Finance",
     items: [
       { href: "/payroll", label: "Payroll", icon: Wallet, roles: ADMIN },
-      { href: "/billing/invoices", label: "Billing", icon: FileText, roles: ADMIN },
+      { href: "/billing/invoices", label: "Billing — Invoices", icon: FileText, roles: ADMIN },
+      { href: "/billing/quotations", label: "Billing — Quotations", icon: FileCheck2, roles: ADMIN },
+      { href: "/billing/customers", label: "Billing — Customers", icon: UserCheck, roles: ADMIN },
       { href: "/reports", label: "Reports", icon: BarChart3, roles: ADMIN },
+      { href: "/attendance/monthly", label: "Monthly Attendance", icon: CalendarCheck2, roles: ADMIN },
     ],
   },
   {
     title: "Administration",
     items: [
-      { href: "/admin/departments", label: "Departments", icon: Building2, roles: ADMIN },
+      { href: "/admin/departments", label: "Departments & Designations", icon: Building2, roles: ADMIN },
       { href: "/admin/holidays", label: "Holidays & Policies", icon: CalendarOff, roles: ADMIN },
       { href: "/admin/leave-types", label: "Leave Types", icon: Umbrella, roles: ADMIN },
       { href: "/admin/users", label: "Users & Permissions", icon: ShieldCheck, roles: ADMIN },
@@ -66,10 +73,47 @@ export const NAV: NavSection[] = [
   },
 ];
 
+export const OPERATIONS_ITEMS: NavItem[] = [
+  { href: "/billing/invoices", label: "Billing — Invoices", icon: FileText, roles: ADMIN },
+  { href: "/billing/quotations", label: "Billing — Quotations", icon: FileCheck2, roles: ADMIN },
+  { href: "/billing/customers", label: "Billing — Customers", icon: UserCheck, roles: ADMIN },
+  { href: "/reports", label: "Reports", icon: BarChart3, roles: ADMIN },
+  { href: "/attendance/monthly", label: "Monthly Attendance", icon: CalendarCheck2, roles: ADMIN },
+];
+
 export function navFor(role: Role): NavSection[] {
   return NAV.map((s) => ({ ...s, items: s.items.filter((i) => i.roles.includes(role)) })).filter(
     (s) => s.items.length > 0,
   );
+}
+
+/** Primary top-level navigation pills shown in the centered floating bar. */
+export function primaryNavFor(role: Role): NavItem[] {
+  if (role === "employee") {
+    return [
+      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ALL },
+      { href: "/attendance", label: "Attendance", icon: Clock, roles: ALL, exact: true },
+      { href: "/leave", label: "Leave", icon: CalendarDays, roles: ALL },
+      { href: "/payroll/payslips", label: "My Payslips", icon: Receipt, roles: ["employee"] },
+    ];
+  }
+  return [
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ALL },
+    { href: "/employees", label: "Employees", icon: Users, roles: ADMIN },
+    { href: "/attendance", label: "Attendance", icon: Clock, roles: ALL, exact: true },
+    { href: "/leave", label: "Leave", icon: CalendarDays, roles: ALL },
+    { href: "/payroll", label: "Payroll", icon: Wallet, roles: ADMIN },
+  ];
+}
+
+/** Operations & Administration grouped navigation for TopNav dropdowns. */
+export function secondaryNavFor(role: Role): { operations: NavItem[]; admin: NavItem[] } {
+  if (role === "employee") return { operations: [], admin: [] };
+  const adminSection = NAV.find((s) => s.title === "Administration");
+  return {
+    operations: OPERATIONS_ITEMS.filter((i) => i.roles.includes(role)),
+    admin: (adminSection?.items ?? []).filter((i) => i.roles.includes(role)),
+  };
 }
 
 const TITLES: Array<[RegExp, string]> = [
@@ -94,6 +138,11 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/billing\/invoices\/new$/, "New Invoice"],
   [/^\/billing\/invoices\/[^/]+$/, "Invoice"],
   [/^\/billing\/invoices$/, "Invoices"],
+  [/^\/billing\/quotations\/new$/, "New Quotation"],
+  [/^\/billing\/quotations\/[^/]+\/edit$/, "Edit Quotation"],
+  [/^\/billing\/quotations\/[^/]+$/, "Quotation"],
+  [/^\/billing\/quotations$/, "Quotations"],
+  [/^\/billing$/, "Billing"],
   [/^\/reports$/, "Reports"],
   [/^\/admin\/departments$/, "Departments & Designations"],
   [/^\/admin\/holidays$/, "Holidays & Policies"],

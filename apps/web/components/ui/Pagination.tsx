@@ -21,14 +21,14 @@ export function Pagination({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-3">
-      <p className="text-xs text-muted">
+      <p className="text-xs tabular-nums text-muted">
         Showing {from}–{to} of {total}
       </p>
       <div className="flex items-center gap-2">
         <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => onChange(page - 1)}>
           <ChevronLeft className="h-4 w-4" /> Prev
         </Button>
-        <span className="text-xs text-muted">
+        <span className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium tabular-nums text-muted">
           Page {page} of {totalPages}
         </span>
         <Button size="sm" variant="outline" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>

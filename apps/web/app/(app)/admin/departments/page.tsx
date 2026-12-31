@@ -174,6 +174,15 @@ export default function DepartmentsPage() {
       <PageHeader
         title="Departments & Designations"
         description="Organise employees into departments and define job levels"
+        kpiStrip={
+          <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs shadow-pill">
+            <span className="text-muted">Departments</span>
+            <span className="font-semibold tabular-nums text-ink">{departments.length}</span>
+            <span className="text-line">·</span>
+            <span className="text-muted">Designations</span>
+            <span className="font-semibold tabular-nums text-ink">{designations.length}</span>
+          </div>
+        }
       />
 
       <Tabs
@@ -189,7 +198,7 @@ export default function DepartmentsPage() {
       {tab === "departments" && (
         <>
           <div className="mb-4 flex justify-end">
-            <Button onClick={() => setDeptDialog({ mode: "add" })}>
+            <Button variant="accent" onClick={() => setDeptDialog({ mode: "add" })}>
               <Plus className="h-4 w-4" /> Add department
             </Button>
           </div>
@@ -237,7 +246,7 @@ export default function DepartmentsPage() {
       {tab === "designations" && (
         <>
           <div className="mb-4 flex justify-end">
-            <Button onClick={() => setDesgDialog({ mode: "add" })}>
+            <Button variant="accent" onClick={() => setDesgDialog({ mode: "add" })}>
               <Plus className="h-4 w-4" /> Add designation
             </Button>
           </div>

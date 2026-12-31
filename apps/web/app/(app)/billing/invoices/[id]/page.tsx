@@ -11,6 +11,7 @@ import { formatDate, formatINR, prettify, todayInTZ } from "@/lib/format";
 import { invoicePaymentSchema, type InvoicePaymentInput } from "@hrms/shared";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
+import { HatchedProgress } from "@/components/ui/HatchedProgress";
 import { Table } from "@/components/ui/Table";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -192,7 +193,11 @@ export default function InvoiceDetailPage() {
                 <Plus className="h-4 w-4" /> Record payment
               </Button>
             )}
-            {isDraft && <Button onClick={() => setIssueOpen(true)}>Issue invoice</Button>}
+            {isDraft && (
+              <Button variant="accent" onClick={() => setIssueOpen(true)}>
+                Issue invoice
+              </Button>
+            )}
           </>
         }
       />
@@ -200,53 +205,67 @@ export default function InvoiceDetailPage() {
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <StatusBadge status={invoice.displayStatus} />
         {invoice.isOverdue && (
-          <span className="text-xs font-medium text-danger">Overdue — payment is past due</span>
+          <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-xs font-medium text-danger ring-1 ring-inset ring-danger/25">
+            Overdue — payment is past due
+          </span>
         )}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="p-5">
-          <h2 className="mb-3 text-sm font-semibold tracking-tight text-ink">Bill to</h2>
-          <p className="font-medium text-ink">{invoice.customer.name}</p>
+        <Card className="p-5 sm:p-6">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Bill to</h2>
+          <p className="text-base font-semibold text-ink">{invoice.customer.name}</p>
           {invoice.customer.gstin && (
-            <p className="mt-1 font-mono text-xs text-muted">GSTIN: {invoice.customer.gstin}</p>
+            <p className="mt-1.5 font-mono text-xs text-muted">GSTIN: {invoice.customer.gstin}</p>
           )}
           {invoice.customer.email && <p className="mt-1 text-sm text-muted">{invoice.customer.email}</p>}
           {invoice.customer.phone && <p className="mt-1 text-sm text-muted">{invoice.customer.phone}</p>}
         </Card>
 
-        <Card className="p-5">
-          <h2 className="mb-3 text-sm font-semibold tracking-tight text-ink">Summary</h2>
-          <dl className="space-y-1.5 text-sm">
-            <div className="flex justify-between text-muted">
+        <Card variant="charcoal" className="p-5 sm:p-6">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/60">Summary</h2>
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between text-white/70">
               <dt>Subtotal</dt>
               <dd className="tabular-nums">{formatINR(invoice.subtotal)}</dd>
             </div>
-            <div className="flex justify-between text-muted">
+            <div className="flex justify-between text-white/70">
               <dt>Tax</dt>
               <dd className="tabular-nums">{formatINR(invoice.taxTotal)}</dd>
             </div>
-            <div className="flex justify-between font-medium text-ink">
+            <div className="flex justify-between font-medium text-white">
               <dt>Total</dt>
               <dd className="tabular-nums">{formatINR(invoice.total)}</dd>
             </div>
-            <div className="flex justify-between text-muted">
+            <div className="flex justify-between text-white/70">
               <dt>Amount paid</dt>
               <dd className="tabular-nums">{formatINR(invoice.amountPaid)}</dd>
             </div>
-            <div className="flex justify-between border-t border-line pt-1.5">
-              <dt className="font-semibold tracking-tight text-ink">Balance due</dt>
+            <div className="flex justify-between border-t border-white/15 pt-2.5">
+              <dt className="font-semibold tracking-tight text-white">Balance due</dt>
               <dd
                 className={
                   invoice.balance > 0
-                    ? "text-base font-bold text-danger tabular-nums"
-                    : "font-semibold text-accent-ink tabular-nums"
+                    ? "text-xl font-light text-accent-2 tabular-nums"
+                    : "text-base font-semibold text-emerald-300 tabular-nums"
                 }
               >
                 {formatINR(invoice.balance)}
               </dd>
             </div>
           </dl>
+          {invoice.total > 0 && (
+            <div className="mt-4">
+              <HatchedProgress
+                value={invoice.amountPaid}
+                max={invoice.total}
+                label="Payment collected"
+                showPercent
+                dark
+                height="sm"
+              />
+            </div>
+          )}
         </Card>
       </div>
 

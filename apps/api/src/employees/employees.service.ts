@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { parse } from "csv-parse/sync";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit.service";
@@ -8,6 +8,8 @@ import { dateOnly, pageParams, pageResult, toCsv, ymdOf } from "../common/utils"
 import type { CreateEmployeeInput, ImportPreviewRow, SalaryStructureInput, UpdateEmployeeInput } from "@hrms/shared";
 import { proratedLeaveAllocation } from "@hrms/shared";
 import { RequestUser } from "../common/decorators";
+import { getLegal } from "../billing/letterhead";
+import { buildExperienceLetterPdf } from "./experience-letter.pdf";
 import { randomBytes } from "crypto";
 
 const employeeSelect = {
@@ -345,10 +347,67 @@ export class EmployeesService {
         await tx.user.update({ where: { id: existing.user.id }, data: { status: "disabled" } });
         await tx.authSession.updateMany({ where: { userId: existing.user.id, revokedAt: null }, data: { revokedAt: new Date() } });
       }
+      // Offboarding cleanup: cancel pending leave/WFH requests and unlink direct reports.
+      await tx.leaveRequest.updateMany({
+        where: { companyId: user.companyId, employeeId: id, status: "pending" },
+        data: { status: "cancelled" },
+      });
+      await tx.wfhRequest.updateMany({
+        where: { companyId: user.companyId, employeeId: id, status: "pending" },
+        data: { status: "rejected" },
+      });
+      await tx.employee.updateMany({
+        where: { companyId: user.companyId, managerId: id },
+        data: { managerId: null },
+      });
       return emp;
     });
     await this.audit.log({ companyId: user.companyId, actorId: user.userId, action: "employee.deactivated", entityType: "employee", entityId: id, before: { employmentStatus: existing.employmentStatus }, after: { employmentStatus: "exited", reason } });
     return updated;
+  }
+
+  async experienceLetterPdf(user: RequestUser, id: string): Promise<{ buffer: Buffer; filename: string }> {
+    const isHr = user.role === "hr" || user.role === "md";
+    const isSelf = user.employeeId === id;
+    if (!isHr && !isSelf) throw new ForbiddenException({ code: "forbidden", message: "Insufficient permissions" });
+
+    const emp = await this.prisma.employee.findFirst({
+      where: { id, companyId: user.companyId },
+      include: {
+        company: { select: { name: true, settings: true, timezone: true } },
+        department: { select: { name: true } },
+        designation: { select: { title: true } },
+      },
+    });
+    if (!emp) throw new NotFoundException({ code: "not_found", message: "Employee not found" });
+    if (emp.employmentStatus !== "exited" && !emp.dateOfExit) {
+      throw new BadRequestException({
+        code: "not_exited",
+        message: "Experience letter is available once the employee is deactivated with an exit date",
+      });
+    }
+
+    const legal = getLegal(emp.company.settings);
+    const exitDate = ymdOf(emp.dateOfExit ?? new Date());
+    const buffer = await buildExperienceLetterPdf({
+      legalName: legal.legalName || emp.company.name,
+      employeeName: emp.fullName,
+      employeeCode: emp.employeeCode,
+      designation: emp.designation?.title,
+      department: emp.department?.name,
+      joiningDate: ymdOf(emp.joiningDate),
+      exitDate,
+      issuedDate: ymdOf(new Date()),
+    });
+
+    await this.audit.log({
+      companyId: user.companyId,
+      actorId: user.userId,
+      action: "employee.experience_letter_downloaded",
+      entityType: "employee",
+      entityId: id,
+    });
+    return { buffer, filename: `experience-letter-${emp.employeeCode}.pdf` };
   }
 
   async reactivate(user: RequestUser, id: string) {

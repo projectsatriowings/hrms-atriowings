@@ -119,8 +119,8 @@ export function EmployeeFormFields({
   >;
   return (
     <div className="space-y-6">
-      <Card className="p-5">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">Personal</h2>
+      <Card className="p-5 sm:p-6">
+        <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted">Personal</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Full name" required error={errors.fullName?.message}>
             <Input {...register("fullName")} placeholder="e.g. Priya Raman" />
@@ -134,8 +134,8 @@ export function EmployeeFormFields({
         </div>
       </Card>
 
-      <Card className="p-5">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">Employment</h2>
+      <Card className="p-5 sm:p-6">
+        <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted">Employment</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Employee code" required error={errors.employeeCode?.message}>
             <Input {...register("employeeCode")} placeholder="e.g. EMP001" />
@@ -190,8 +190,8 @@ export function EmployeeFormFields({
         </div>
       </Card>
 
-      <Card className="p-5">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">
+      <Card className="p-5 sm:p-6">
+        <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted">
           Emergency contact
         </h2>
         <div className="grid gap-4 sm:grid-cols-3">

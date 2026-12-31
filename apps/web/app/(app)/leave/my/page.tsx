@@ -164,21 +164,21 @@ export default function MyLeaveRequestsPage() {
   ];
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader
         title="My leave requests"
         description="Track the status of your leave applications."
         action={
           <Link href="/leave/apply">
-            <Button>
+            <Button variant="accent">
               <Plus className="h-4 w-4" /> Apply for leave
             </Button>
           </Link>
         }
       />
-      <LeaveTabs active="my" className="mb-5" />
+      <LeaveTabs active="my" />
 
-      <FilterPills options={STATUS_OPTIONS} value={status} onChange={onFilterChange} className="mb-4" />
+      <FilterPills options={STATUS_OPTIONS} value={status} onChange={onFilterChange} />
 
       {loading ? (
         <PageSkeleton />
@@ -195,7 +195,7 @@ export default function MyLeaveRequestsPage() {
                 description="Your leave applications will show up here."
                 action={
                   <Link href="/leave/apply">
-                    <Button>
+                    <Button variant="accent">
                       <Plus className="h-4 w-4" /> Apply for leave
                     </Button>
                   </Link>

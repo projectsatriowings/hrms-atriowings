@@ -115,8 +115,16 @@ export default function LeaveTypesPage() {
       <PageHeader
         title="Leave Types"
         description="Define the leave categories employees can apply for"
+        kpiStrip={
+          leaveTypes.length > 0 ? (
+            <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs shadow-pill">
+              <span className="text-muted">Types</span>
+              <span className="font-semibold tabular-nums text-ink">{leaveTypes.length}</span>
+            </div>
+          ) : undefined
+        }
         action={
-          <Button onClick={() => setDialog({ mode: "add" })}>
+          <Button variant="accent" onClick={() => setDialog({ mode: "add" })}>
             <Plus className="h-4 w-4" /> Add leave type
           </Button>
         }
@@ -225,7 +233,7 @@ export default function LeaveTypesPage() {
             <input
               type="checkbox"
               {...register("carryForward")}
-              className="h-4 w-4 rounded border-line accent-accent"
+              className="h-4 w-4 rounded border-line accent-charcoal"
             />
             Allow unused days to carry forward to next year
           </label>
@@ -233,7 +241,7 @@ export default function LeaveTypesPage() {
             <input
               type="checkbox"
               {...register("isActive")}
-              className="h-4 w-4 rounded border-line accent-accent"
+              className="h-4 w-4 rounded border-line accent-charcoal"
             />
             Active (employees can apply for this leave)
           </label>

@@ -25,7 +25,7 @@ const ICONS: Record<ToastType, typeof CheckCircle2> = {
 const COLORS: Record<ToastType, string> = {
   success: "text-success",
   error: "text-danger",
-  info: "text-muted",
+  info: "text-accent-ink",
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -53,14 +53,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           return (
             <div
               key={t.id}
-              className="animate-rise-fast pointer-events-auto flex items-start gap-3 rounded-xl border border-line bg-surface/90 p-3 shadow-xl backdrop-blur-xl"
+              className="animate-rise-fast pointer-events-auto flex items-start gap-3 rounded-2xl border border-line bg-surface/95 p-3.5 shadow-xl backdrop-blur-xl"
             >
               <Icon className={cn("mt-0.5 h-5 w-5 shrink-0", COLORS[t.type])} />
               <p className="flex-1 text-sm text-inksoft">{t.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                className="rounded p-0.5 text-faint transition-colors duration-150 hover:bg-soft hover:text-muted"
+                className="rounded-full p-1 text-faint transition-colors duration-150 hover:bg-soft hover:text-ink"
                 aria-label="Dismiss"
               >
                 <X className="h-4 w-4" />

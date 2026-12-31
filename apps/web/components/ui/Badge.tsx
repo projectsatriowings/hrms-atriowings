@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 import { prettify } from "@/lib/format";
 
-type BadgeVariant = "emerald" | "rose" | "amber" | "orange" | "slate" | "navy" | "blue" | "accent";
+export type BadgeVariant = "emerald" | "rose" | "amber" | "orange" | "slate" | "navy" | "blue" | "accent";
 
 const VARIANTS: Record<BadgeVariant, string> = {
   emerald: "bg-success-soft text-success ring-success/25",
@@ -9,9 +9,9 @@ const VARIANTS: Record<BadgeVariant, string> = {
   amber: "bg-warning-soft text-warning ring-warning/25",
   orange: "bg-warning-soft text-warning ring-warning/25",
   slate: "bg-soft text-muted ring-line",
-  navy: "bg-ink text-canvas ring-ink/20",
+  navy: "bg-charcoal text-white ring-charcoal/20",
   blue: "bg-info-soft text-info ring-info/25",
-  accent: "bg-accent-soft text-accent-ink ring-accent/25",
+  accent: "bg-accent-soft text-accent-ink ring-accent/30",
 };
 
 export function Badge({

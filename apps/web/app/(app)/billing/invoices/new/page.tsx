@@ -98,7 +98,7 @@ export default function NewInvoicePage() {
       />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Customer" required error={errors.customerId?.message}>
               <Select {...register("customerId")}>
@@ -127,7 +127,7 @@ export default function NewInvoicePage() {
           </div>
         </Card>
 
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-semibold tracking-tight text-ink">Line items</h2>
             <Button
@@ -140,10 +140,10 @@ export default function NewInvoicePage() {
             </Button>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {fields.map((field, i) => (
-              <div key={field.id} className="rounded-lg border border-line p-3">
-                <div className="grid grid-cols-12 gap-2">
+              <div key={field.id} className="rounded-2xl border border-line bg-canvas-warm/60 p-3.5">
+                <div className="grid grid-cols-12 gap-2.5">
                   <div className="col-span-12 sm:col-span-5">
                     <FormField
                       label="Description"
@@ -176,7 +176,7 @@ export default function NewInvoicePage() {
                       />
                     </FormField>
                   </div>
-                  <div className="col-span-3 sm:col-span-2">
+                  <div className="col-span-4 sm:col-span-2">
                     <FormField label="Tax %" error={errors.items?.[i]?.taxRate?.message}>
                       <Input
                         type="number"
@@ -187,12 +187,12 @@ export default function NewInvoicePage() {
                       />
                     </FormField>
                   </div>
-                  <div className="col-span-1 flex items-end justify-end pb-1">
+                  <div className="col-span-12 flex justify-end sm:col-span-1 sm:items-end sm:pb-1">
                     <Button
                       type="button"
                       size="sm"
                       variant="ghost"
-                      className="text-danger hover:text-danger"
+                      className="text-danger hover:text-danger sm:px-2"
                       disabled={fields.length === 1}
                       onClick={() => remove(i)}
                       aria-label="Remove item"
@@ -209,24 +209,26 @@ export default function NewInvoicePage() {
           )}
 
           <div className="mt-5 flex justify-end">
-            <dl className="w-full max-w-xs space-y-1.5 text-sm">
-              <div className="flex justify-between text-muted">
-                <dt>Subtotal</dt>
-                <dd className="tabular-nums">{formatINR(subtotal)}</dd>
-              </div>
-              <div className="flex justify-between text-muted">
-                <dt>Tax</dt>
-                <dd className="tabular-nums">{formatINR(taxTotal)}</dd>
-              </div>
-              <div className="flex justify-between border-t border-line pt-1.5 text-base font-semibold tracking-tight text-ink">
-                <dt>Total</dt>
-                <dd className="tabular-nums">{formatINR(grandTotal)}</dd>
-              </div>
-            </dl>
+            <Card variant="charcoal" className="w-full max-w-xs p-4">
+              <dl className="space-y-1.5 text-sm">
+                <div className="flex justify-between text-white/70">
+                  <dt>Subtotal</dt>
+                  <dd className="tabular-nums">{formatINR(subtotal)}</dd>
+                </div>
+                <div className="flex justify-between text-white/70">
+                  <dt>Tax</dt>
+                  <dd className="tabular-nums">{formatINR(taxTotal)}</dd>
+                </div>
+                <div className="flex justify-between border-t border-white/15 pt-2 text-base font-semibold tracking-tight text-white">
+                  <dt>Total</dt>
+                  <dd className="tabular-nums text-accent-2">{formatINR(grandTotal)}</dd>
+                </div>
+              </dl>
+            </Card>
           </div>
         </Card>
 
-        <Card className="p-5">
+        <Card className="p-5 sm:p-6">
           <FormField label="Notes" hint="Optional — payment terms, bank details, etc.">
             <Textarea {...register("notes")} placeholder="Payment due within 15 days…" />
           </FormField>
@@ -236,7 +238,7 @@ export default function NewInvoicePage() {
           <Button type="button" variant="outline" onClick={() => router.push("/billing/invoices")}>
             Cancel
           </Button>
-          <Button type="submit" loading={isSubmitting}>
+          <Button type="submit" variant="accent" loading={isSubmitting}>
             Create invoice
           </Button>
         </div>

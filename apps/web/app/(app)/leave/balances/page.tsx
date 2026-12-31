@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Badge } from "@/components/ui/Badge";
 import { FormField } from "@/components/ui/FormField";
 import { Dialog } from "@/components/ui/Dialog";
+import { HatchedProgress } from "@/components/ui/HatchedProgress";
 import { Table } from "@/components/ui/Table";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
@@ -112,7 +113,7 @@ export default function LeaveBalancesPage() {
   const selectedEmployee = employees.find((e) => e.id === employeeId);
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader
         title="Leave balances"
         description={
@@ -124,42 +125,44 @@ export default function LeaveBalancesPage() {
         }
         action={
           canAdjust && (
-            <Button onClick={() => setAdjustOpen(true)}>
+            <Button variant="accent" onClick={() => setAdjustOpen(true)}>
               <Scale className="h-4 w-4" /> Adjust balance
             </Button>
           )
         }
       />
-      <LeaveTabs active="balances" className="mb-5" />
+      <LeaveTabs active="balances" />
 
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="w-36">
-          <Select value={String(year)} onChange={(e) => setYear(Number(e.target.value))}>
-            {yearOptions.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </Select>
-        </div>
-        {canPickEmployee && (
-          <div className="w-64">
-            <Select value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}>
-              <option value="">My own balances</option>
-              {employees.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.fullName} ({e.employeeCode})
+      <Card className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="w-36">
+            <Select value={String(year)} onChange={(e) => setYear(Number(e.target.value))} aria-label="Year">
+              {yearOptions.map((y) => (
+                <option key={y} value={y}>
+                  {y}
                 </option>
               ))}
             </Select>
           </div>
-        )}
-      </div>
+          {canPickEmployee && (
+            <div className="w-72">
+              <Select value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} aria-label="Employee">
+                <option value="">My own balances</option>
+                {employees.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.fullName} ({e.employeeCode})
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
+        </div>
+      </Card>
 
       {loading ? (
         <PageSkeleton />
       ) : balances.length === 0 ? (
-        <Card className="p-4">
+        <Card className="p-5">
           <EmptyState
             icon={CalendarDays}
             title="No leave balances"
@@ -170,17 +173,29 @@ export default function LeaveBalancesPage() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {balances.map((b) => {
             const open = expanded === b.leaveType.id;
+            const pool = Math.max(0, b.allocated + b.carryForward + b.adjustments);
+            const meterMax = pool > 0 ? pool : Math.max(b.balance, 1);
             return (
-              <Card key={b.leaveType.id} className="p-5">
+              <Card key={b.leaveType.id} className="p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="truncate text-sm font-semibold tracking-tight text-ink">{b.leaveType.name}</h3>
-                  <Badge variant="blue">{b.leaveType.code}</Badge>
+                  <Badge variant="accent">{b.leaveType.code}</Badge>
                 </div>
-                <p className="mt-2 text-3xl font-bold text-ink">
+                <p className="mt-3 text-4xl font-light tabular-nums tracking-tight text-ink">
                   {b.balance}
-                  <span className="ml-1 text-sm font-normal text-muted">days left</span>
+                  <span className="ml-1.5 text-sm font-normal text-muted">days left</span>
                 </p>
-                <dl className="mt-4 space-y-1.5 text-sm">
+
+                <HatchedProgress
+                  value={Math.max(0, b.balance)}
+                  max={meterMax}
+                  label="Available quota"
+                  showPercent
+                  height="md"
+                  className="mt-4"
+                />
+
+                <dl className="mt-4 space-y-1.5 border-t border-line pt-3.5 text-sm">
                   <Breakdown label="Allocated" value={b.allocated} />
                   <Breakdown label="Used" value={b.used} negative />
                   <Breakdown label="Adjustments" value={b.adjustments} />
@@ -188,7 +203,7 @@ export default function LeaveBalancesPage() {
                 </dl>
                 <button
                   onClick={() => setExpanded(open ? null : b.leaveType.id)}
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent-ink hover:text-accent-ink"
+                  className="mt-3.5 inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1 text-xs font-medium text-ink transition-colors hover:bg-line"
                 >
                   {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                   {open ? "Hide ledger" : `View ledger (${b.ledger.length})`}
@@ -203,7 +218,7 @@ export default function LeaveBalancesPage() {
                           header: "Change",
                           className: "text-right tabular-nums",
                           render: (l: LedgerEntry) => (
-                            <span className={cn("font-medium", l.deltaDays >= 0 ? "text-accent-ink" : "text-danger")}>
+                            <span className={cn("font-medium", l.deltaDays >= 0 ? "text-success" : "text-danger")}>
                               {l.deltaDays >= 0 ? "+" : ""}
                               {l.deltaDays} d
                             </span>
@@ -241,7 +256,7 @@ function Breakdown({ label, value, negative = false }: { label: string; value: n
   return (
     <div className="flex items-center justify-between">
       <dt className="text-muted">{label}</dt>
-      <dd className={cn("font-medium", negative ? "text-ink" : "text-ink")}>
+      <dd className={cn("font-medium tabular-nums", negative ? "text-ink" : "text-ink")}>
         {negative && value > 0 ? `−${value}` : value}
       </dd>
     </div>

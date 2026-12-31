@@ -5,7 +5,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { correctAttendanceSchema, type CorrectAttendanceInput } from "@hrms/shared";
-import { CheckCircle2, Clock, Download, Fingerprint, History, House, MapPin, Pencil } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, CheckCircle2, Clock, Download, Fingerprint, History, House, MapPin, Pencil } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError, apiGet, apiPost, downloadFile } from "@/lib/api";
 import {
@@ -130,19 +131,19 @@ interface Department {
 /* ── Shared helpers ────────────────────────────────────────────────── */
 
 const STATUS_DOT: Record<string, string> = {
-  present: "bg-accent-soft0",
-  late: "bg-warning-soft0",
-  half_day: "bg-amber-400",
-  absent: "bg-danger-soft0",
-  on_leave: "bg-sky-500",
-  weekly_off: "bg-slate-300",
+  present: "bg-success",
+  late: "bg-warning",
+  half_day: "bg-accent",
+  absent: "bg-danger",
+  on_leave: "bg-info",
+  weekly_off: "bg-faint/50",
   holiday: "bg-violet-500",
   missing_checkout: "bg-fuchsia-500",
 };
 
 function dotFor(status: string | null | undefined): string {
-  if (!status) return "bg-soft";
-  return STATUS_DOT[status] ?? "bg-slate-400";
+  if (!status) return "bg-line";
+  return STATUS_DOT[status] ?? "bg-faint";
 }
 
 function weekRange(todayStr: string): { monday: string; sunday: string } {
@@ -344,12 +345,12 @@ function MyAttendance({ tz }: { tz: string }) {
 
   return (
     <div className="space-y-6">
-      {/* Today status card */}
-      <Card className="p-5 sm:p-6">
+      {/* Today status card — contrasting Crextio dark charcoal hero */}
+      <Card variant="charcoal" className="p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm text-muted">Today · {formatDate(todayInTZ(tz))}</p>
-            <h2 className="mt-1 text-lg font-semibold tracking-tight text-ink">My attendance</h2>
+            <p className="text-sm text-white/65">Today · {formatDate(todayInTZ(tz))}</p>
+            <h2 className="mt-1 text-xl font-normal tracking-tight text-white">My attendance</h2>
           </div>
           <StatusBadge
             status={record ? record.status : "not_checked_in"}
@@ -358,124 +359,137 @@ function MyAttendance({ tz }: { tz: string }) {
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-lg bg-canvas p-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">Check in</p>
-            <p className="mt-1 text-base font-semibold tracking-tight text-ink">
+          <div className="rounded-2xl bg-white/10 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60">Check in</p>
+            <p className="mt-1.5 text-lg font-light tabular-nums tracking-tight text-white">
               {record?.checkInAt ? formatTime(record.checkInAt, tz) : "—"}
             </p>
           </div>
-          <div className="rounded-lg bg-canvas p-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">Check out</p>
-            <p className="mt-1 text-base font-semibold tracking-tight text-ink">
+          <div className="rounded-2xl bg-white/10 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60">Check out</p>
+            <p className="mt-1.5 text-lg font-light tabular-nums tracking-tight text-white">
               {record?.checkOutAt ? formatTime(record.checkOutAt, tz) : "—"}
             </p>
           </div>
-          <div className="rounded-lg bg-canvas p-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">Worked</p>
-            <p className="mt-1 text-base font-semibold tracking-tight text-ink">
+          <div className="rounded-2xl bg-white/10 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60">Worked</p>
+            <p className="mt-1.5 text-lg font-light tabular-nums tracking-tight text-accent-2">
               {formatMinutes(record?.workingMinutes)}
             </p>
           </div>
-          <div className="rounded-lg bg-canvas p-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">Late by</p>
-            <p className="mt-1 text-base font-semibold tracking-tight text-ink">
+          <div className="rounded-2xl bg-white/10 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60">Late by</p>
+            <p className="mt-1.5 text-lg font-light tabular-nums tracking-tight text-white">
               {record?.lateMinutes ? `${record.lateMinutes} min` : "—"}
             </p>
           </div>
         </div>
 
-        {policy && (
-          <p className="mt-4 flex items-center gap-1.5 text-sm text-muted">
-            <Clock className="h-4 w-4" />
-            Work hours {formatPolicyTime(policy.workStart)} – {formatPolicyTime(policy.workEnd)} ·
-            grace {policy.graceMinutes} min
-          </p>
-        )}
-        <p className="mt-3 text-xs text-muted">
-          GPS check-in is a deterrent, not proof of presence — mock-location apps can defeat it.
-          Biometric devices are the real control.
-        </p>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4">
+          <div className="space-y-1.5">
+            {policy && (
+              <p className="flex items-center gap-1.5 text-sm text-white/80">
+                <Clock className="h-4 w-4 text-accent-2" />
+                Work hours {formatPolicyTime(policy.workStart)} – {formatPolicyTime(policy.workEnd)} ·
+                grace {policy.graceMinutes} min
+              </p>
+            )}
+            <p className="text-xs text-white/55">
+              GPS check-in is a deterrent, not proof of presence — mock-location apps can defeat it.
+              Biometric devices are the real control.
+            </p>
+          </div>
+
+          {/* Big punch button — thumb friendly, sticky on mobile */}
+          <div className="sticky bottom-4 z-10 w-full md:static md:w-auto">
+            {dayComplete ? (
+              <Button
+                variant="accent"
+                size="lg"
+                disabled
+                className="h-12 w-full text-sm md:w-auto md:min-w-56"
+              >
+                <CheckCircle2 className="h-5 w-5" />
+                Day complete · {formatMinutes(record?.workingMinutes)} worked
+              </Button>
+            ) : openCheckIn ? (
+              <Button
+                variant="accent"
+                size="lg"
+                onClick={() => punch("check-out")}
+                loading={punching}
+                className="h-12 w-full text-sm md:w-auto md:min-w-56"
+              >
+                Check out
+              </Button>
+            ) : (
+              <Button
+                variant="accent"
+                size="lg"
+                onClick={() => punch("check-in")}
+                loading={punching}
+                className={`h-12 w-full text-sm md:w-auto md:min-w-56 ${!record?.checkInAt ? "animate-pulse-ring" : ""}`}
+              >
+                {locating ? "Checking your location…" : "Check in"}
+              </Button>
+            )}
+          </div>
+        </div>
+
         {today?.isWfhToday && (
-          <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-info-soft px-3 py-2 text-sm font-medium text-info">
-            <House className="h-4 w-4" />
+          <p className="mt-4 flex items-center gap-2 rounded-2xl bg-info/20 px-3.5 py-2.5 text-sm font-medium text-blue-200">
+            <House className="h-4 w-4 shrink-0" />
             Work from home day — check in from anywhere, no location needed.
           </p>
         )}
       </Card>
 
-      {/* Big punch button — thumb friendly, sticky on mobile */}
-      <div className="sticky bottom-4 z-10 md:static">
-        {dayComplete ? (
-          <Button size="lg" disabled className="h-14 w-full text-base md:w-auto md:min-w-64">
-            <CheckCircle2 className="h-5 w-5" />
-            Day complete · {formatMinutes(record?.workingMinutes)} worked
-          </Button>
-        ) : openCheckIn ? (
-          <Button
-            size="lg"
-            onClick={() => punch("check-out")}
-            loading={punching}
-            className="h-14 w-full text-base md:w-auto md:min-w-64"
-          >
-            Check out
-          </Button>
-        ) : (
-          <Button
-            size="lg"
-            onClick={() => punch("check-in")}
-            loading={punching}
-            className={`h-14 w-full text-base md:w-auto md:min-w-64 ${!record?.checkInAt ? "animate-pulse-ring" : ""}`}
-          >
-            {locating ? "Checking your location…" : "Check in"}
-          </Button>
-        )}
-      </div>
-
       {/* Work from home */}
       <WfhSection tz={tz} />
 
       {/* This week strip */}
-      <Card className="p-5">
-        <h3 className="text-sm font-semibold tracking-tight text-ink">This week</h3>
-        <div className="mt-3 flex items-stretch justify-between gap-1.5 sm:gap-2">
+      <Card className="p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold tracking-tight text-ink">This week</h3>
+          <span className="text-xs text-muted">Mon – Sun</span>
+        </div>
+        <div className="mt-3.5 flex items-stretch justify-between gap-1.5 sm:gap-2.5">
           {weekDays.map((d) => (
             <div
               key={d.key}
               title={d.row ? prettify(d.row.status) : "No record"}
-              className={`flex flex-1 flex-col items-center gap-1.5 rounded-lg border px-1 py-2.5 ${
-                d.isToday ? "border-accent bg-accent-soft" : "border-line bg-surface"
+              className={`flex flex-1 flex-col items-center gap-1.5 rounded-2xl border px-1.5 py-3 transition-colors ${
+                d.isToday ? "border-accent bg-accent-soft" : "border-line bg-canvas-warm"
               }`}
             >
               <span className="text-[11px] font-medium uppercase text-muted">{d.weekday}</span>
-              <span className="text-sm font-semibold tracking-tight text-ink">{d.dayNum}</span>
-              <span className={`h-2 w-2 rounded-full ${dotFor(d.row?.status)}`} />
+              <span className="text-sm font-semibold tabular-nums tracking-tight text-ink">{d.dayNum}</span>
+              <span className={`h-2.5 w-2.5 rounded-full ${dotFor(d.row?.status)}`} />
             </div>
           ))}
         </div>
       </Card>
 
       {/* Recent history */}
-      <Card className="overflow-hidden">
-        <div className="border-b border-line px-5 py-4">
-          <h3 className="text-sm font-semibold tracking-tight text-ink">Recent history</h3>
-        </div>
+      <div className="space-y-3">
+        <h3 className="px-1 text-sm font-semibold tracking-tight text-ink">Recent history</h3>
         <Table<MyRow>
           columns={[
             { key: "workDate", header: "Date", render: (r) => formatDate(r.workDate) },
             {
               key: "checkInAt",
               header: "Check in",
-              render: (r) => (r.checkInAt ? formatTime(r.checkInAt, tz) : "—"),
+              render: (r) => <span className="tabular-nums">{r.checkInAt ? formatTime(r.checkInAt, tz) : "—"}</span>,
             },
             {
               key: "checkOutAt",
               header: "Check out",
-              render: (r) => (r.checkOutAt ? formatTime(r.checkOutAt, tz) : "—"),
+              render: (r) => <span className="tabular-nums">{r.checkOutAt ? formatTime(r.checkOutAt, tz) : "—"}</span>,
             },
             {
               key: "workingMinutes",
               header: "Worked",
-              render: (r) => formatMinutes(r.workingMinutes),
+              render: (r) => <span className="tabular-nums">{formatMinutes(r.workingMinutes)}</span>,
             },
             {
               key: "status",
@@ -492,7 +506,7 @@ function MyAttendance({ tz }: { tz: string }) {
           rowKey={(r) => r.id}
           empty={<EmptyState title="No attendance yet" description="Your check-ins will show up here." />}
         />
-      </Card>
+      </div>
     </div>
   );
 }
@@ -844,14 +858,22 @@ function TeamDaily({ tz, canCorrect }: { tz: string; canCorrect: boolean }) {
         title="Team attendance"
         description={`Daily view · ${formatDate(date)}`}
         action={
-          <Button variant="outline" onClick={exportCsv}>
-            <Download className="h-4 w-4" />
-            Export CSV
-          </Button>
+          <>
+            <Link href="/attendance/monthly">
+              <Button variant="outline" size="sm">
+                <CalendarDays className="h-4 w-4" />
+                Monthly matrix
+              </Button>
+            </Link>
+            <Button variant="outline" size="sm" onClick={exportCsv}>
+              <Download className="h-4 w-4" />
+              Export CSV
+            </Button>
+          </>
         }
       />
 
-      <Card className="p-4">
+      <Card className="p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <FormField label="Date" className="sm:w-48">
             <Input type="date" value={date} max={todayInTZ()} onChange={(e) => setDate(e.target.value)} />
@@ -888,7 +910,7 @@ function TeamDaily({ tz, canCorrect }: { tz: string; canCorrect: boolean }) {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-            <StatCard label="Present" value={totals?.present ?? 0} />
+            <StatCard variant="charcoal" label="Present" value={totals?.present ?? 0} />
             <StatCard label="Late" value={totals?.late ?? 0} />
             <StatCard label="Half day" value={totals?.half_day ?? 0} />
             <StatCard label="Absent" value={totals?.absent ?? 0} />
@@ -898,114 +920,112 @@ function TeamDaily({ tz, canCorrect }: { tz: string; canCorrect: boolean }) {
             <StatCard label="Holiday" value={totals?.holiday ?? 0} />
           </div>
 
-          <Card className="overflow-hidden">
-            <Table<DailyRow>
-              columns={[
-                {
-                  key: "employee",
-                  header: "Employee",
-                  render: (r) => (
-                    <div className="flex items-center gap-2.5">
-                      <Avatar name={r.employee.fullName} size="sm" />
-                      <div>
-                        <p className="font-medium text-ink">{r.employee.fullName}</p>
-                        <p className="text-xs text-muted">{r.employee.employeeCode}</p>
-                      </div>
+          <Table<DailyRow>
+            columns={[
+              {
+                key: "employee",
+                header: "Employee",
+                render: (r) => (
+                  <div className="flex items-center gap-2.5">
+                    <Avatar name={r.employee.fullName} size="sm" />
+                    <div>
+                      <p className="font-medium text-ink">{r.employee.fullName}</p>
+                      <p className="text-xs tabular-nums text-muted">{r.employee.employeeCode}</p>
                     </div>
-                  ),
-                },
-                {
-                  key: "department",
-                  header: "Department",
-                  render: (r) => r.employee.department?.name ?? "—",
-                },
-                {
-                  key: "checkInAt",
-                  header: "Check in",
-                  render: (r) => (r.record?.checkInAt ? formatTime(r.record.checkInAt, tz) : "—"),
-                },
-                {
-                  key: "checkOutAt",
-                  header: "Check out",
-                  render: (r) => (r.record?.checkOutAt ? formatTime(r.record.checkOutAt, tz) : "—"),
-                },
-                {
-                  key: "workingMinutes",
-                  header: "Working",
-                  render: (r) => formatMinutes(r.record?.workingMinutes),
-                },
-                {
-                  key: "displayStatus",
-                  header: "Status",
-                  render: (r) => (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <StatusBadge status={r.displayStatus} />
-                      {r.missingCheckout && <StatusBadge status="missing_checkout" />}
-                      {r.record?.needsReview && <Badge variant="amber">Needs review</Badge>}
-                      {r.record?.source === "biometric" && (
-                        <Badge variant="blue">
-                          <Fingerprint className="h-3 w-3" /> Biometric
-                        </Badge>
+                  </div>
+                ),
+              },
+              {
+                key: "department",
+                header: "Department",
+                render: (r) => r.employee.department?.name ?? "—",
+              },
+              {
+                key: "checkInAt",
+                header: "Check in",
+                render: (r) => <span className="tabular-nums">{r.record?.checkInAt ? formatTime(r.record.checkInAt, tz) : "—"}</span>,
+              },
+              {
+                key: "checkOutAt",
+                header: "Check out",
+                render: (r) => <span className="tabular-nums">{r.record?.checkOutAt ? formatTime(r.record.checkOutAt, tz) : "—"}</span>,
+              },
+              {
+                key: "workingMinutes",
+                header: "Working",
+                render: (r) => <span className="tabular-nums">{formatMinutes(r.record?.workingMinutes)}</span>,
+              },
+              {
+                key: "displayStatus",
+                header: "Status",
+                render: (r) => (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <StatusBadge status={r.displayStatus} />
+                    {r.missingCheckout && <StatusBadge status="missing_checkout" />}
+                    {r.record?.needsReview && <Badge variant="amber">Needs review</Badge>}
+                    {r.record?.source === "biometric" && (
+                      <Badge variant="blue">
+                        <Fingerprint className="h-3 w-3" /> Biometric
+                      </Badge>
+                    )}
+                    {r.record?.checkInAt && r.record.locationVerified && (
+                      <Badge variant="emerald">
+                        <MapPin className="h-3 w-3" /> In geofence
+                      </Badge>
+                    )}
+                    {r.record?.wfh && (
+                      <Badge variant="blue">
+                        <House className="h-3 w-3" /> WFH
+                      </Badge>
+                    )}
+                    {r.record?.checkInAt &&
+                      !r.record.locationVerified &&
+                      (r.record.checkInLat != null || r.record.checkInLng != null) && (
+                        <Badge variant="amber">Unverified</Badge>
                       )}
-                      {r.record?.checkInAt && r.record.locationVerified && (
-                        <Badge variant="emerald">
-                          <MapPin className="h-3 w-3" /> In geofence
-                        </Badge>
-                      )}
-                      {r.record?.wfh && (
-                        <Badge variant="blue">
-                          <House className="h-3 w-3" /> WFH
-                        </Badge>
-                      )}
-                      {r.record?.checkInAt &&
-                        !r.record.locationVerified &&
-                        (r.record.checkInLat != null || r.record.checkInLng != null) && (
-                          <Badge variant="amber">Unverified</Badge>
-                        )}
-                    </div>
-                  ),
-                },
-                {
-                  key: "actions",
-                  header: "Actions",
-                  className: "text-right tabular-nums",
-                  render: (r) =>
-                    r.record ? (
-                      <div className="flex justify-end gap-1.5">
+                  </div>
+                ),
+              },
+              {
+                key: "actions",
+                header: "Actions",
+                className: "text-right tabular-nums",
+                render: (r) =>
+                  r.record ? (
+                    <div className="flex justify-end gap-1.5">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openHistory(r)}
+                        title="Correction history"
+                      >
+                        <History className="h-4 w-4" />
+                      </Button>
+                      {canCorrect && (
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
-                          onClick={() => openHistory(r)}
-                          title="Correction history"
+                          onClick={() => openCorrect(r)}
+                          title="Correct attendance"
                         >
-                          <History className="h-4 w-4" />
+                          <Pencil className="h-4 w-4" />
                         </Button>
-                        {canCorrect && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openCorrect(r)}
-                            title="Correct attendance"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-xs text-faint">—</span>
-                    ),
-                },
-              ]}
-              rows={filtered}
-              rowKey={(r) => r.employeeId}
-              empty={
-                <EmptyState
-                  title="No records match"
-                  description="Try a different filter or date."
-                />
-              }
-            />
-          </Card>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-xs text-faint">—</span>
+                  ),
+              },
+            ]}
+            rows={filtered}
+            rowKey={(r) => r.employeeId}
+            empty={
+              <EmptyState
+                title="No records match"
+                description="Try a different filter or date."
+              />
+            }
+          />
         </>
       )}
 

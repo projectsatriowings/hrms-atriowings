@@ -11,8 +11,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
         <select
           ref={ref}
           className={cn(
-            "h-10 w-full appearance-none rounded-lg border border-line bg-surface pl-3 pr-9 text-sm text-ink",
-            "focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20",
+            "h-10 w-full appearance-none rounded-2xl border border-line bg-surface pl-3.5 pr-9 text-sm text-ink transition-colors",
+            "focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/40",
             "disabled:cursor-not-allowed disabled:bg-soft disabled:text-muted",
             className,
           )}

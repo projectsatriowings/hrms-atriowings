@@ -36,7 +36,13 @@ export function Tabs({
   };
 
   return (
-    <div className={cn("flex gap-1 overflow-x-auto border-b border-line", className)} role="tablist">
+    <div
+      className={cn(
+        "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-soft/80 p-1",
+        className,
+      )}
+      role="tablist"
+    >
       {tabs.map((t, idx) => {
         const active = t.id === value;
         return (
@@ -49,22 +55,23 @@ export function Tabs({
             onClick={() => onChange(t.id)}
             onKeyDown={(e) => onKeyDown(e, idx)}
             className={cn(
-              "relative whitespace-nowrap px-4 py-2.5 text-sm font-medium transition-colors",
-              active ? "text-accent-ink" : "text-muted hover:text-inksoft",
+              "inline-flex items-center whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-150",
+              active
+                ? "bg-charcoal text-white shadow-sm"
+                : "text-muted hover:bg-surface/70 hover:text-ink",
             )}
           >
             {t.label}
             {t.count !== undefined && (
               <span
                 className={cn(
-                  "ml-1.5 rounded-full px-1.5 py-0.5 text-xs",
-                  active ? "bg-accent-soft text-accent-ink" : "bg-soft text-muted",
+                  "ml-1.5 rounded-full px-1.5 py-0.5 text-xs tabular-nums",
+                  active ? "bg-white/15 text-white" : "bg-surface text-muted",
                 )}
               >
                 {t.count}
               </span>
             )}
-            {active && <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-accent" />}
           </button>
         );
       })}

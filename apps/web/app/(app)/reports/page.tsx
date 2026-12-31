@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Play } from "lucide-react";
+import { CalendarCheck2, CalendarDays, Download, FileSpreadsheet, Play, Users } from "lucide-react";
 import { apiGet, downloadFile, ApiError } from "@/lib/api";
 import {
   formatDate,
@@ -19,8 +19,8 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { FormField } from "@/components/ui/FormField";
-import { StatusBadge } from "@/components/ui/Badge";
-import { Badge } from "@/components/ui/Badge";
+import { StatusBadge, Badge } from "@/components/ui/Badge";
+import { HatchedProgress } from "@/components/ui/HatchedProgress";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
@@ -121,15 +121,27 @@ function DailyAttendanceCard() {
     }
   };
 
+  const totalCount = report?.records.length ?? 0;
+  const presentCount = report?.totals?.present ?? 0;
+
   return (
-    <Card className="p-5">
-      <div className="mb-4">
-        <h2 className="text-base font-semibold tracking-tight text-ink">Daily attendance</h2>
-        <p className="text-sm text-muted">
-          Who checked in, when, and how long they worked — for one day
-        </p>
+    <Card className="p-6">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
+            <CalendarCheck2 className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-medium tracking-tight text-ink">Daily attendance</h2>
+            <p className="text-sm text-muted">
+              Who checked in, when, and how long they worked — for one day
+            </p>
+          </div>
+        </div>
+        <Badge variant="slate">Daily snapshot</Badge>
       </div>
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+
+      <div className="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-canvas-warm/70 p-4">
         <FormField label="Date">
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-auto" />
         </FormField>
@@ -144,13 +156,22 @@ function DailyAttendanceCard() {
       {!ran ? (
         <EmptyState title="Pick a date and run the report" />
       ) : report && report.records.length > 0 ? (
-        <>
-          <div className="mb-3 flex flex-wrap gap-2">
-            {Object.entries(report.totals ?? {}).map(([k, v]) => (
-              <Badge key={k} variant="slate">
-                {prettify(k)}: {v}
-              </Badge>
-            ))}
+        <div className="space-y-4">
+          <div className="grid gap-4 rounded-2xl border border-line bg-canvas-warm/50 p-4 sm:grid-cols-2 sm:items-center">
+            <HatchedProgress
+              value={presentCount}
+              max={Math.max(1, totalCount)}
+              label={`Attendance presence (${presentCount} of ${totalCount})`}
+              showPercent
+              height="md"
+            />
+            <div className="flex flex-wrap gap-2 sm:justify-end">
+              {Object.entries(report.totals ?? {}).map(([k, v]) => (
+                <Badge key={k} variant="accent">
+                  {prettify(k)}: <span className="tabular-nums font-semibold">{v}</span>
+                </Badge>
+              ))}
+            </div>
           </div>
           <Table<DailyRecord>
             columns={[
@@ -189,7 +210,7 @@ function DailyAttendanceCard() {
             rows={report.records}
             rowKey={(_, i) => `${report.date}-${i}`}
           />
-        </>
+        </div>
       ) : (
         <EmptyState title="No attendance records" description={`Nothing recorded for ${formatDate(date)}.`} />
       )}
@@ -247,12 +268,21 @@ function MonthlyAttendanceCard() {
   const totals = isPlainObject(result?.totals) ? (result.totals as Record<string, unknown>) : null;
 
   return (
-    <Card className="p-5">
-      <div className="mb-4">
-        <h2 className="text-base font-semibold tracking-tight text-ink">Monthly attendance</h2>
-        <p className="text-sm text-muted">Attendance summary for a full month</p>
+    <Card className="p-6">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-soft text-ink">
+            <CalendarDays className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-medium tracking-tight text-ink">Monthly attendance</h2>
+            <p className="text-sm text-muted">Attendance summary for a full month</p>
+          </div>
+        </div>
+        <Badge variant="slate">{monthLabel(year, month)}</Badge>
       </div>
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+
+      <div className="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-canvas-warm/70 p-4">
         <FormField label="Year">
           <Select value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-auto">
             {YEAR_OPTIONS.map((y) => (
@@ -282,12 +312,12 @@ function MonthlyAttendanceCard() {
       {!ran ? (
         <EmptyState title="Pick a month and run the report" />
       ) : (
-        <>
+        <div className="space-y-4">
           {totals && (
-            <div className="mb-3 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               {Object.entries(totals).map(([k, v]) => (
-                <Badge key={k} variant="slate">
-                  {prettify(k)}: {String(v)}
+                <Badge key={k} variant="accent">
+                  {prettify(k)}: <span className="tabular-nums font-semibold">{String(v)}</span>
                 </Badge>
               ))}
             </div>
@@ -304,7 +334,7 @@ function MonthlyAttendanceCard() {
               description={`Nothing found for ${monthLabel(year, month)}.`}
             />
           )}
-        </>
+        </div>
       )}
     </Card>
   );
@@ -356,15 +386,27 @@ function LeaveBalancesCard() {
     }
   };
 
+  const totalAllocated = rows.reduce((s, r) => s + (r.allocated || 0) + (r.carryForward || 0), 0);
+  const totalUsed = rows.reduce((s, r) => s + (r.used || 0), 0);
+
   return (
-    <Card className="p-5">
-      <div className="mb-4">
-        <h2 className="text-base font-semibold tracking-tight text-ink">Leave balances</h2>
-        <p className="text-sm text-muted">
-          Allocated, used and remaining leave per employee and leave type
-        </p>
+    <Card className="p-6">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
+            <Users className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-medium tracking-tight text-ink">Leave balances</h2>
+            <p className="text-sm text-muted">
+              Allocated, used and remaining leave per employee and leave type
+            </p>
+          </div>
+        </div>
+        <Badge variant="slate">{year}</Badge>
       </div>
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+
+      <div className="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-canvas-warm/70 p-4">
         <FormField label="Year">
           <Select value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-auto">
             {YEAR_OPTIONS.map((y) => (
@@ -385,26 +427,77 @@ function LeaveBalancesCard() {
       {!ran ? (
         <EmptyState title="Pick a year and run the report" />
       ) : rows.length > 0 ? (
-        <Table<LeaveBalanceRow>
-          columns={[
-            { key: "employeeCode", header: "Code", render: (r) => <span className="font-mono text-xs">{r.employeeCode}</span> },
-            { key: "fullName", header: "Employee", render: (r) => <span className="font-medium text-ink">{r.fullName}</span> },
-            { key: "department", header: "Department", render: (r) => r.department || "—" },
-            { key: "leaveType", header: "Leave type", render: (r) => r.leaveType },
-            { key: "allocated", header: "Allocated", className: "text-right tabular-nums", render: (r) => <span className="tabular-nums">{r.allocated}</span> },
-            { key: "used", header: "Used", className: "text-right tabular-nums", render: (r) => <span className="tabular-nums">{r.used}</span> },
-            { key: "adjustments", header: "Adjustments", className: "text-right tabular-nums", render: (r) => <span className="tabular-nums">{r.adjustments}</span> },
-            { key: "carryForward", header: "Carry fwd", className: "text-right tabular-nums", render: (r) => <span className="tabular-nums">{r.carryForward}</span> },
-            {
-              key: "balance",
-              header: "Balance",
-              className: "text-right tabular-nums",
-              render: (r) => <span className={cn("font-semibold tabular-nums", r.balance < 0 && "text-danger")}>{r.balance}</span>,
-            },
-          ]}
-          rows={rows}
-          rowKey={(r, i) => `${r.employeeCode}-${r.leaveType}-${i}`}
-        />
+        <div className="space-y-4">
+          <div className="grid gap-4 rounded-2xl border border-line bg-canvas-warm/50 p-4 sm:grid-cols-2 sm:items-center">
+            <HatchedProgress
+              value={totalUsed}
+              max={Math.max(1, totalAllocated)}
+              label={`Leave utilization (${totalUsed} used of ${totalAllocated} days)`}
+              showPercent
+              height="md"
+            />
+            <div className="flex flex-wrap gap-2 sm:justify-end">
+              <Badge variant="slate">
+                Rows: <span className="tabular-nums font-semibold">{rows.length}</span>
+              </Badge>
+              <Badge variant="accent">
+                Used: <span className="tabular-nums font-semibold">{totalUsed}</span>
+              </Badge>
+            </div>
+          </div>
+          <Table<LeaveBalanceRow>
+            columns={[
+              {
+                key: "employeeCode",
+                header: "Code",
+                render: (r) => <span className="font-mono text-xs">{r.employeeCode}</span>,
+              },
+              {
+                key: "fullName",
+                header: "Employee",
+                render: (r) => <span className="font-medium text-ink">{r.fullName}</span>,
+              },
+              { key: "department", header: "Department", render: (r) => r.department || "—" },
+              { key: "leaveType", header: "Leave type", render: (r) => r.leaveType },
+              {
+                key: "allocated",
+                header: "Allocated",
+                className: "text-right tabular-nums",
+                render: (r) => <span className="tabular-nums">{r.allocated}</span>,
+              },
+              {
+                key: "used",
+                header: "Used",
+                className: "text-right tabular-nums",
+                render: (r) => <span className="tabular-nums">{r.used}</span>,
+              },
+              {
+                key: "adjustments",
+                header: "Adjustments",
+                className: "text-right tabular-nums",
+                render: (r) => <span className="tabular-nums">{r.adjustments}</span>,
+              },
+              {
+                key: "carryForward",
+                header: "Carry fwd",
+                className: "text-right tabular-nums",
+                render: (r) => <span className="tabular-nums">{r.carryForward}</span>,
+              },
+              {
+                key: "balance",
+                header: "Balance",
+                className: "text-right tabular-nums",
+                render: (r) => (
+                  <span className={cn("font-semibold tabular-nums", r.balance < 0 && "text-danger")}>
+                    {r.balance}
+                  </span>
+                ),
+              },
+            ]}
+            rows={rows}
+            rowKey={(r, i) => `${r.employeeCode}-${r.leaveType}-${i}`}
+          />
+        </div>
       ) : (
         <EmptyState title="No leave balances" description={`No leave data for ${year}.`} />
       )}
@@ -437,33 +530,45 @@ function PayrollRegisterCard() {
   };
 
   return (
-    <Card className="p-5">
-      <div className="mb-4">
-        <h2 className="text-base font-semibold tracking-tight text-ink">Payroll register</h2>
-        <p className="text-sm text-muted">
-          Full payroll register for a pay month, as a CSV download
-        </p>
+    <Card className="p-6">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-charcoal text-accent-2">
+            <FileSpreadsheet className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-medium tracking-tight text-ink">Payroll register</h2>
+            <p className="text-sm text-muted">
+              Full payroll register for a pay month, as a CSV download
+            </p>
+          </div>
+        </div>
+        <Badge variant="navy">CSV export</Badge>
       </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <FormField label="Year">
-          <Select value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-auto">
-            {YEAR_OPTIONS.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </Select>
-        </FormField>
-        <FormField label="Month">
-          <Select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="w-auto">
-            {MONTH_OPTIONS.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
-            ))}
-          </Select>
-        </FormField>
-        <Button onClick={downloadCsv} loading={downloading}>
+
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-line bg-canvas-warm/70 p-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <FormField label="Year">
+            <Select value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-auto">
+              {YEAR_OPTIONS.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+          <FormField label="Month">
+            <Select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="w-auto">
+              {MONTH_OPTIONS.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        </div>
+
+        <Button variant="accent" onClick={downloadCsv} loading={downloading}>
           <Download className="h-4 w-4" /> Download CSV — {monthLabel(year, month)}
         </Button>
       </div>
@@ -477,6 +582,12 @@ export default function ReportsPage() {
       <PageHeader
         title="Reports"
         description="Operational reports with CSV export for audits and sharing"
+        kpiStrip={
+          <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs font-medium text-inksoft shadow-pill">
+            <span className="h-2 w-2 rounded-full bg-accent" />
+            <span>4 operational exports · CSV ready</span>
+          </div>
+        }
       />
       <div className="space-y-6">
         <DailyAttendanceCard />

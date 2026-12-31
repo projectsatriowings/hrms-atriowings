@@ -70,6 +70,14 @@ export class EmployeesController {
     return this.employees.reactivate(user, id);
   }
 
+  @Get(":id/experience-letter")
+  async experienceLetter(@CurrentUser() user: RequestUser, @Param("id") id: string, @Res() res: Response) {
+    const { buffer, filename } = await this.employees.experienceLetterPdf(user, id);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    res.send(buffer);
+  }
+
   @Post(":id/create-login")
   @Roles("hr", "md")
   createLogin(

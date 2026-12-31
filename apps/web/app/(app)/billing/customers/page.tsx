@@ -132,8 +132,16 @@ export default function CustomersPage() {
       <PageHeader
         title="Customers"
         description="Bill-to customers for GST invoicing"
+        kpiStrip={
+          total > 0 ? (
+            <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs shadow-pill">
+              <span className="text-muted">Customers</span>
+              <span className="font-semibold tabular-nums text-ink">{total}</span>
+            </div>
+          ) : undefined
+        }
         action={
-          <Button onClick={() => setDialog({ mode: "add" })}>
+          <Button variant="accent" onClick={() => setDialog({ mode: "add" })}>
             <Plus className="h-4 w-4" /> Add customer
           </Button>
         }

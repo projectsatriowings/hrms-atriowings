@@ -190,7 +190,7 @@ export default function QuotationDetailPage() {
               </>
             )}
             {isAccepted && (
-              <Button onClick={() => setPending({ kind: "convert" })}>
+              <Button variant="accent" onClick={() => setPending({ kind: "convert" })}>
                 Convert to invoice <ArrowRight className="h-4 w-4" />
               </Button>
             )}
@@ -204,7 +204,7 @@ export default function QuotationDetailPage() {
           (quotation.convertedInvoiceId ? (
             <button
               onClick={() => router.push(`/billing/invoices/${quotation.convertedInvoiceId}`)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-accent-ink hover:underline"
+              className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent-ink hover:underline"
             >
               Converted to invoice{quotation.convertedInvoiceNo ? ` ${quotation.convertedInvoiceNo}` : ""}{" "}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -215,34 +215,34 @@ export default function QuotationDetailPage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="p-5">
-          <h2 className="mb-3 text-sm font-semibold tracking-tight text-ink">Prepared for</h2>
-          <p className="font-medium text-ink">{quotation.customer.name}</p>
+        <Card className="p-5 sm:p-6">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Prepared for</h2>
+          <p className="text-base font-semibold text-ink">{quotation.customer.name}</p>
           {quotation.customer.gstin && (
-            <p className="mt-1 font-mono text-xs text-muted">GSTIN: {quotation.customer.gstin}</p>
+            <p className="mt-1.5 font-mono text-xs text-muted">GSTIN: {quotation.customer.gstin}</p>
           )}
           {quotation.customer.email && <p className="mt-1 text-sm text-muted">{quotation.customer.email}</p>}
           {quotation.customer.phone && <p className="mt-1 text-sm text-muted">{quotation.customer.phone}</p>}
         </Card>
 
-        <Card className="p-5">
-          <h2 className="mb-3 text-sm font-semibold tracking-tight text-ink">Summary</h2>
-          <dl className="space-y-1.5 text-sm">
-            <div className="flex justify-between text-muted">
+        <Card variant="charcoal" className="p-5 sm:p-6">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/60">Summary</h2>
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between text-white/70">
               <dt>Subtotal</dt>
               <dd className="tabular-nums">{formatINR(quotation.subtotal)}</dd>
             </div>
-            <div className="flex justify-between text-muted">
+            <div className="flex justify-between text-white/70">
               <dt>Tax (GST)</dt>
               <dd className="tabular-nums">{formatINR(quotation.taxTotal)}</dd>
             </div>
-            <div className="flex justify-between border-t border-line pt-1.5">
-              <dt className="font-semibold tracking-tight text-ink">Total</dt>
-              <dd className="text-base font-bold text-ink tabular-nums">{formatINR(quotation.total)}</dd>
+            <div className="flex justify-between border-t border-white/15 pt-2.5">
+              <dt className="font-semibold tracking-tight text-white">Total</dt>
+              <dd className="text-xl font-light text-accent-2 tabular-nums">{formatINR(quotation.total)}</dd>
             </div>
-            <div className="flex justify-between text-muted">
+            <div className="flex justify-between pt-1 text-white/70">
               <dt>Valid until</dt>
-              <dd>{formatDate(quotation.validUntil)}</dd>
+              <dd className="tabular-nums">{formatDate(quotation.validUntil)}</dd>
             </div>
           </dl>
         </Card>

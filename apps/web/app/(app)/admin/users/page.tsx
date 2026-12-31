@@ -160,9 +160,17 @@ export default function UsersPage() {
             ? "Manage logins, roles and account status"
             : "View logins and roles (MD-only actions are disabled)"
         }
+        kpiStrip={
+          total > 0 ? (
+            <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs shadow-pill">
+              <span className="text-muted">Users</span>
+              <span className="font-semibold tabular-nums text-ink">{total}</span>
+            </div>
+          ) : undefined
+        }
         action={
           isMd ? (
-            <Button onClick={() => setAddOpen(true)}>
+            <Button variant="accent" onClick={() => setAddOpen(true)}>
               <Plus className="h-4 w-4" /> Add user
             </Button>
           ) : undefined

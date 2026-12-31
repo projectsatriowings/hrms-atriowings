@@ -1,14 +1,23 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: "class",
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        sans: [
+          '"Plus Jakarta Sans"',
+          '"Inter"',
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          '"Segoe UI"',
+          "Roboto",
+          "sans-serif",
+        ],
       },
       colors: {
         canvas: "rgb(var(--canvas) / <alpha-value>)",
+        "canvas-warm": "rgb(var(--canvas-warm) / <alpha-value>)",
         surface: "rgb(var(--surface) / <alpha-value>)",
         soft: "rgb(var(--soft) / <alpha-value>)",
         line: "rgb(var(--line) / <alpha-value>)",
@@ -16,6 +25,8 @@ module.exports = {
         inksoft: "rgb(var(--inksoft) / <alpha-value>)",
         muted: "rgb(var(--muted) / <alpha-value>)",
         faint: "rgb(var(--faint) / <alpha-value>)",
+        charcoal: "rgb(var(--charcoal) / <alpha-value>)",
+        "charcoal-soft": "rgb(var(--charcoal-soft) / <alpha-value>)",
         accent: "rgb(var(--accent) / <alpha-value>)",
         "accent-2": "rgb(var(--accent-2) / <alpha-value>)",
         "accent-hover": "rgb(var(--accent-hover) / <alpha-value>)",
@@ -29,6 +40,14 @@ module.exports = {
         "danger-soft": "rgb(var(--danger-soft) / <alpha-value>)",
         info: "rgb(var(--info) / <alpha-value>)",
         "info-soft": "rgb(var(--info-soft) / <alpha-value>)",
+      },
+      borderRadius: {
+        bento: "1.5rem",
+        "bento-lg": "1.75rem",
+      },
+      boxShadow: {
+        bento: "0 1px 2px rgba(31, 32, 36, 0.04), 0 8px 24px -12px rgba(31, 32, 36, 0.08)",
+        pill: "0 2px 10px -2px rgba(31, 32, 36, 0.06)",
       },
     },
   },

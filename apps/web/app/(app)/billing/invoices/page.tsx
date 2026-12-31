@@ -105,8 +105,16 @@ export default function InvoicesPage() {
       <PageHeader
         title="Invoices"
         description="GST invoices raised to customers"
+        kpiStrip={
+          total > 0 ? (
+            <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs shadow-pill">
+              <span className="text-muted">Total</span>
+              <span className="font-semibold tabular-nums text-ink">{total}</span>
+            </div>
+          ) : undefined
+        }
         action={
-          <Button onClick={() => router.push("/billing/invoices/new")}>
+          <Button variant="accent" onClick={() => router.push("/billing/invoices/new")}>
             <Plus className="h-4 w-4" /> New invoice
           </Button>
         }
@@ -115,18 +123,20 @@ export default function InvoicesPage() {
       <BillingTabs active="invoices" className="mb-5" />
 
       {outstanding && outstanding.totalOutstanding > 0 && (
-        <Card className="mb-5 flex flex-wrap items-center gap-4 border-warning/30 bg-warning-soft p-4">
-          <span className="rounded-full bg-warning-soft p-2 text-warning">
+        <Card variant="warm" className="mb-5 flex flex-wrap items-center gap-4 p-4 sm:px-5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-charcoal">
             <AlertTriangle className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-warning">
-              {formatINR(outstanding.totalOutstanding)} outstanding across{" "}
-              {outstanding.invoices.length} invoice{outstanding.invoices.length === 1 ? "" : "s"}
+            <p className="text-sm font-semibold text-ink">
+              <span className="tabular-nums">{formatINR(outstanding.totalOutstanding)}</span> outstanding across{" "}
+              <span className="tabular-nums">{outstanding.invoices.length}</span> invoice{outstanding.invoices.length === 1 ? "" : "s"}
             </p>
-            <p className="text-xs text-warning">{outstanding.overdueCount} overdue</p>
+            <p className="text-xs font-medium text-accent-ink">
+              <span className="tabular-nums">{outstanding.overdueCount}</span> overdue
+            </p>
           </div>
-          <Button size="sm" variant="outline" onClick={() => setStatus("overdue")}>
+          <Button size="sm" variant="primary" onClick={() => setStatus("overdue")}>
             View overdue
           </Button>
         </Card>

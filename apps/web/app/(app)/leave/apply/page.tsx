@@ -123,9 +123,9 @@ export default function ApplyLeavePage() {
   if (loading) return <PageSkeleton />;
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader title="Apply for leave" description="Request time off — HR will review your request." backHref="/leave/my" />
-      <LeaveTabs active="apply" className="mb-5" />
+      <LeaveTabs active="apply" />
 
       <Card className="max-w-2xl p-5 sm:p-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -152,11 +152,11 @@ export default function ApplyLeavePage() {
             </FormField>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-muted">
-            <span className="font-medium text-ink">{dayCount}</span>
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-canvas-warm px-4 py-2.5 text-sm text-muted">
+            <span className="font-semibold tabular-nums text-ink">{dayCount}</span>
             day{dayCount === 1 ? "" : "s"}
             {selectedType && balanceFor(selectedType.id) !== null && dayCount > 0 && (
-              <span className="text-faint">
+              <span className="text-faint tabular-nums">
                 · {balanceFor(selectedType.id)} available on {selectedType.name.toLowerCase()}
               </span>
             )}
@@ -170,7 +170,7 @@ export default function ApplyLeavePage() {
             <Button type="button" variant="outline" onClick={() => router.back()}>
               Cancel
             </Button>
-            <Button type="submit" loading={isSubmitting} disabled={dayCount === 0}>
+            <Button type="submit" variant="accent" loading={isSubmitting} disabled={dayCount === 0}>
               Submit request
             </Button>
           </div>
@@ -201,7 +201,7 @@ export default function ApplyLeavePage() {
       >
         <ul className="space-y-2">
           {(overlapInfo ?? []).map((o, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-sm">
+            <li key={i} className="flex flex-wrap items-center gap-2 rounded-2xl border border-warning/30 bg-warning-soft px-3.5 py-2.5 text-sm">
               <span className="font-medium text-ink">{o.employeeName}</span>
               <Badge variant="amber">
                 {o.dates.map((d) => formatDate(d)).join(", ")}

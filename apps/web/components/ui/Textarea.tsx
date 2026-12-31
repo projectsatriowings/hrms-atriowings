@@ -9,10 +9,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
       <textarea
         ref={ref}
         className={cn(
-          "min-h-[96px] w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink",
+          "min-h-[96px] w-full rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink transition-colors",
           "placeholder:text-faint",
-          "focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20",
-          "disabled:cursor-not-allowed disabled:bg-soft",
+          "focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent/40",
+          "disabled:cursor-not-allowed disabled:bg-soft disabled:text-muted",
           className,
         )}
         {...rest}

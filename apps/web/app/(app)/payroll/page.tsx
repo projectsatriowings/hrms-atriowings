@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "lucide-react";
+import { CalendarClock, Plus } from "lucide-react";
 import { payrollPeriodSchema, type PayrollPeriodInput } from "@hrms/shared";
 import { apiGet, apiPost, ApiError } from "@/lib/api";
 import { formatDateTime, monthLabel } from "@/lib/format";
@@ -13,6 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Card } from "@/components/ui/Card";
 import { Table } from "@/components/ui/Table";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -96,33 +97,63 @@ export default function PayrollPeriodsPage() {
     );
   }
 
+  const finalizedCount = periods.filter((p) => p.status === "finalized").length;
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title="Payroll"
         description="Monthly payroll periods — compute, review, approve and finalize. Bonuses and arrears are handled as adjustment components on a period's register, and survive recomputation."
+        kpiStrip={
+          periods.length > 0 ? (
+            <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs shadow-pill">
+              <span className="text-muted">Periods</span>
+              <span className="font-semibold tabular-nums text-ink">{periods.length}</span>
+              <span className="text-line">·</span>
+              <span className="text-muted">Finalized</span>
+              <span className="font-semibold tabular-nums text-ink">{finalizedCount}</span>
+            </div>
+          ) : undefined
+        }
         action={
-          <Button onClick={openDialog}>
+          <Button variant="accent" onClick={openDialog}>
             <Plus className="h-4 w-4" /> New period
           </Button>
         }
       />
 
-      <div className="mb-6 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
-        Statutory reminder: PF/ESI contributions are due by the 15th · TDS is due by the 7th of the
-        next month.
-      </div>
+      <Card variant="warm" className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-5">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-charcoal">
+            <CalendarClock className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-ink">Statutory compliance deadlines</p>
+            <p className="text-xs text-accent-ink">
+              PF &amp; ESI contributions due by the 15th · TDS remittance due by the 7th of the next month.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 text-xs font-medium">
+          <span className="rounded-full bg-surface/80 px-3 py-1 tabular-nums text-ink ring-1 ring-accent/30">
+            TDS: 7th
+          </span>
+          <span className="rounded-full bg-surface/80 px-3 py-1 tabular-nums text-ink ring-1 ring-accent/30">
+            PF / ESI: 15th
+          </span>
+        </div>
+      </Card>
 
       <Table<PayrollPeriod>
         columns={[
-          { key: "period", header: "Period", render: (p) => <span className="font-medium">{monthLabel(p.year, p.month)}</span> },
+          { key: "period", header: "Period", render: (p) => <span className="font-medium text-ink">{monthLabel(p.year, p.month)}</span> },
           { key: "status", header: "Status", render: (p) => <StatusBadge status={p.status} /> },
-          { key: "employees", header: "Employees", render: (p) => p._count?.records ?? 0 },
+          { key: "employees", header: "Employees", render: (p) => <span className="tabular-nums">{p._count?.records ?? 0}</span> },
           {
             key: "locked",
             header: "Locked",
             render: (p) => (
-              <span className="text-muted">{p.lockedAt ? formatDateTime(p.lockedAt, user?.companyTimezone) : "—"}</span>
+              <span className="tabular-nums text-muted">{p.lockedAt ? formatDateTime(p.lockedAt, user?.companyTimezone) : "—"}</span>
             ),
           },
         ]}
@@ -134,7 +165,7 @@ export default function PayrollPeriodsPage() {
             title="No payroll periods yet"
             description="Create your first payroll period to start the monthly run."
             action={
-              <Button onClick={openDialog}>
+              <Button variant="accent" onClick={openDialog}>
                 <Plus className="h-4 w-4" /> New period
               </Button>
             }

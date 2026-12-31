@@ -12,8 +12,8 @@ import {
   type BankDetails,
   type PostalAddress,
 } from "@hrms/shared";
-import { Check, Clock, LogIn, Pencil, Plus, Trash2, UserX, Wallet } from "lucide-react";
-import { apiGet, apiPost, ApiError } from "@/lib/api";
+import { Check, Clock, FileText, LogIn, Pencil, Plus, Trash2, UserX, Wallet } from "lucide-react";
+import { apiGet, apiPost, ApiError, downloadFile } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
 import { Button } from "@/components/ui/Button";
@@ -328,6 +328,22 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
   const [exitReason, setExitReason] = useState("");
   const [loginRole, setLoginRole] = useState<"employee" | "hr" | "md">("employee");
   const [working, setWorking] = useState(false);
+  const [downloadingLetter, setDownloadingLetter] = useState(false);
+
+  const downloadExperienceLetter = async () => {
+    if (!employee) return;
+    setDownloadingLetter(true);
+    try {
+      await downloadFile(
+        `/employees/${id}/experience-letter`,
+        `experience-letter-${employee.employeeCode}.pdf`,
+      );
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : "Failed to download experience letter", "error");
+    } finally {
+      setDownloadingLetter(false);
+    }
+  };
 
   const load = useCallback(async () => {
     try {
@@ -343,8 +359,8 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
   }, [load]);
 
   const employee = profile?.employee;
-  const isActive = employee?.employmentStatus === "active";
-  const canManageLogin = hasRole("hr", "md");
+  const isExited = employee?.employmentStatus === "exited";
+  const canManage = hasRole("hr", "md");
 
   const doDeactivate = async () => {
     setWorking(true);
@@ -404,45 +420,76 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Employee Profile" backHref="/employees" />
+      <PageHeader title="Employee Profile" backHref={canManage ? "/employees" : "/dashboard"} />
 
-      {/* Header card */}
-      <Card className="p-5">
+      {/* Header card — contrasting dark charcoal Crextio bento card */}
+      <Card variant="charcoal" className="p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <Avatar name={employee.fullName} size="lg" />
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight text-ink md:text-[28px]">{employee.fullName}</h1>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-normal tracking-tight text-white md:text-[28px]">
+                  {employee.fullName}
+                </h1>
                 <StatusBadge status={employee.employmentStatus} />
               </div>
-              <p className="mt-1 text-sm text-muted">
-                {employee.employeeCode} · {employee.designation?.title ?? "No designation"} ·{" "}
+              <p className="mt-1 text-sm text-white/75">
+                <span className="tabular-nums font-medium text-accent-2">{employee.employeeCode}</span> ·{" "}
+                {employee.designation?.title ?? "No designation"} ·{" "}
                 {employee.department?.name ?? "No department"}
               </p>
-              <p className="mt-0.5 text-sm text-muted">
+              <p className="mt-0.5 text-sm text-white/60">
                 {employee.workEmail}
                 {employee.phone ? ` · ${employee.phone}` : ""}
               </p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href={`/employees/${id}/edit`}>
-              <Button variant="outline" size="sm">
-                <Pencil className="h-4 w-4" /> Edit
-              </Button>
-            </Link>
-            {isActive ? (
-              <Button variant="outline" size="sm" onClick={() => setDeactivateOpen(true)}>
+            {canManage && (
+              <Link href={`/employees/${id}/edit`}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="border border-white/15 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                >
+                  <Pencil className="h-4 w-4" /> Edit
+                </Button>
+              </Link>
+            )}
+            {canManage && !isExited && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setDeactivateOpen(true)}
+                className="border border-white/15 bg-white/10 text-white hover:bg-danger hover:text-white"
+              >
                 <UserX className="h-4 w-4" /> Deactivate
               </Button>
-            ) : (
-              <Button variant="outline" size="sm" onClick={() => setReactivateOpen(true)}>
+            )}
+            {isExited && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={downloadExperienceLetter}
+                loading={downloadingLetter}
+                className="border border-white/15 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+              >
+                <FileText className="h-4 w-4" /> Experience letter
+              </Button>
+            )}
+            {canManage && isExited && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setReactivateOpen(true)}
+                className="border border-white/15 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+              >
                 <Check className="h-4 w-4" /> Reactivate
               </Button>
             )}
-            {canManageLogin && !employee.user && (
-              <Button size="sm" onClick={() => setLoginOpen(true)}>
+            {canManage && !employee.user && (
+              <Button variant="accent" size="sm" onClick={() => setLoginOpen(true)}>
                 <LogIn className="h-4 w-4" /> Create login
               </Button>
             )}
@@ -453,9 +500,25 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
 
       {tab === "overview" && (
+        <div className="space-y-6">
+          {isExited && (
+            <Card variant="warm" className="p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-sm font-semibold text-ink">Offboarding completed</h2>
+                  <p className="mt-1 text-xs text-accent-ink">
+                    Exit date: {employee.dateOfExit ? formatDate(employee.dateOfExit) : "—"} · Login disabled &amp; active sessions revoked · Pending leave/WFH requests cleared
+                  </p>
+                </div>
+                <Button size="sm" variant="primary" onClick={downloadExperienceLetter} loading={downloadingLetter}>
+                  <FileText className="h-4 w-4" /> Download Experience Letter (PDF)
+                </Button>
+              </div>
+            </Card>
+          )}
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="p-5">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">
+          <Card className="p-5 sm:p-6">
+            <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted">
               Personal
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -469,8 +532,8 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
               )}
             </div>
           </Card>
-          <Card className="p-5">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">
+          <Card className="p-5 sm:p-6">
+            <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted">
               Employment
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -504,8 +567,8 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
               />
             </div>
           </Card>
-          <Card className="p-5">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">
+          <Card className="p-5 sm:p-6">
+            <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted">
               Address
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -519,8 +582,8 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
               </div>
             </div>
           </Card>
-          <Card className="p-5">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">
+          <Card className="p-5 sm:p-6">
+            <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted">
               Emergency contact
             </h2>
             {employee.emergencyContact && Object.keys(employee.emergencyContact).length > 0 ? (
@@ -533,8 +596,8 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
               <p className="text-sm text-faint">No emergency contact on record.</p>
             )}
           </Card>
-          <Card className="p-5">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">
+          <Card className="p-5 sm:p-6">
+            <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted">
               System login
             </h2>
             {employee.user ? (
@@ -545,13 +608,13 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
             ) : (
               <p className="text-sm text-faint">
                 No login created for this employee yet.
-                {canManageLogin && " Use “Create login” above to grant access."}
+                {canManage && " Use “Create login” above to grant access."}
               </p>
             )}
           </Card>
           {employee.bankDetails && (
-            <Card className="p-5">
-              <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">
+            <Card className="p-5 sm:p-6">
+              <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted">
                 Banking
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -567,6 +630,7 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
             </Card>
           )}
         </div>
+      </div>
       )}
 
       {tab === "attendance" && (
@@ -626,21 +690,29 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
 
       {tab === "salary" && (
         <div className="space-y-4">
-          <div className="flex justify-end">
-            <Button size="sm" onClick={() => setRevisionOpen(true)}>
-              <Plus className="h-4 w-4" /> Add revision
-            </Button>
-          </div>
+          {canManage && (
+            <div className="flex justify-end">
+              <Button variant="accent" size="sm" onClick={() => setRevisionOpen(true)}>
+                <Plus className="h-4 w-4" /> Add revision
+              </Button>
+            </div>
+          )}
           {profile.salaryStructures.length === 0 ? (
             <Card>
               <EmptyState
                 icon={Wallet}
                 title="No salary structures"
-                description="Add the first salary structure to start tracking revisions."
+                description={
+                  canManage
+                    ? "Add the first salary structure to start tracking revisions."
+                    : "Salary structures will appear here once configured."
+                }
                 action={
-                  <Button size="sm" onClick={() => setRevisionOpen(true)}>
-                    <Plus className="h-4 w-4" /> Add revision
-                  </Button>
+                  canManage ? (
+                    <Button variant="accent" size="sm" onClick={() => setRevisionOpen(true)}>
+                      <Plus className="h-4 w-4" /> Add revision
+                    </Button>
+                  ) : undefined
                 }
               />
             </Card>
@@ -650,7 +722,7 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
               const gross = grossOf(c);
               const dedTotal = c.deductions.reduce((t, d) => t + (d.amount || 0), 0);
               return (
-                <Card key={s.id} className="p-5">
+                <Card key={s.id} className="p-5 sm:p-6">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-semibold tracking-tight text-ink">
                       Effective {formatDate(s.effectiveFrom)}
@@ -660,34 +732,34 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
                   <div className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
                     <div className="flex justify-between">
                       <span className="text-muted">Basic</span>
-                      <span className="font-medium text-ink">{formatINR(c.basic)}</span>
+                      <span className="font-medium tabular-nums text-ink">{formatINR(c.basic)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-muted">HRA</span>
-                      <span className="font-medium text-ink">{formatINR(c.hra)}</span>
+                      <span className="font-medium tabular-nums text-ink">{formatINR(c.hra)}</span>
                     </div>
                     {c.allowances.map((a, i) => (
                       <div key={i} className="flex justify-between">
                         <span className="text-muted">{a.label || "Allowance"}</span>
-                        <span className="font-medium text-ink">{formatINR(a.amount)}</span>
+                        <span className="font-medium tabular-nums text-ink">{formatINR(a.amount)}</span>
                       </div>
                     ))}
                     {(c.variablePay || 0) > 0 && (
                       <div className="flex justify-between">
                         <span className="text-muted">Variable pay</span>
-                        <span className="font-medium text-ink">{formatINR(c.variablePay)}</span>
+                        <span className="font-medium tabular-nums text-ink">{formatINR(c.variablePay)}</span>
                       </div>
                     )}
                     {c.deductions.map((d, i) => (
                       <div key={i} className="flex justify-between">
                         <span className="text-muted">{d.label || "Deduction"}</span>
-                        <span className="font-medium text-danger">−{formatINR(d.amount)}</span>
+                        <span className="font-medium tabular-nums text-danger">−{formatINR(d.amount)}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-3 flex justify-between border-t border-line pt-3 text-sm">
+                  <div className="mt-4 flex items-center justify-between rounded-2xl bg-soft px-4 py-3 text-sm">
                     <span className="font-semibold text-inksoft">Net monthly</span>
-                    <span className="font-semibold text-accent-ink">{formatINR(gross - dedTotal)}</span>
+                    <span className="text-base font-semibold tabular-nums text-ink">{formatINR(gross - dedTotal)}</span>
                   </div>
                 </Card>
               );
@@ -698,8 +770,8 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
 
       {tab === "activity" && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="p-5">
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
+          <Card className="p-5 sm:p-6">
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">
               Recent attendance
             </h2>
             {profile.recentAttendance.length === 0 ? (
@@ -710,7 +782,7 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
                   <li key={i} className="flex items-center justify-between gap-3 text-sm">
                     <span className="text-inksoft">
                       {formatDate(a.workDate)}{" "}
-                      <span className="text-faint">
+                      <span className="text-faint tabular-nums">
                         · in {formatTime(a.checkInAt, tz)} · out {formatTime(a.checkOutAt, tz)}
                       </span>
                     </span>
@@ -720,8 +792,8 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
               </ul>
             )}
           </Card>
-          <Card className="p-5">
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
+          <Card className="p-5 sm:p-6">
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">
               Leave balances
             </h2>
             {profile.leaveBalances.length === 0 ? (

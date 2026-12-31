@@ -28,20 +28,21 @@ export function Table<T>({
   empty?: React.ReactNode;
   className?: string;
 }) {
-  const cell = (row: T, c: Column<T>) => (c.render ? c.render(row) : (row as Record<string, unknown>)[c.key] as React.ReactNode);
+  const cell = (row: T, c: Column<T>) =>
+    c.render ? c.render(row) : ((row as Record<string, unknown>)[c.key] as React.ReactNode);
 
   return (
     <div className={className}>
       {/* Desktop table */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-line bg-surface shadow-sm md:block">
+      <div className="hidden overflow-x-auto rounded-3xl border border-line bg-surface shadow-bento md:block">
         <table className="w-full text-sm">
-          <thead className="bg-soft/60">
+          <thead className="bg-canvas-warm">
             <tr>
               {columns.map((c) => (
                 <th
                   key={c.key}
                   className={cn(
-                    "whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted",
+                    "whitespace-nowrap px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-muted",
                     c.className,
                   )}
                 >
@@ -56,12 +57,12 @@ export function Table<T>({
                 key={rowKey(row, i)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={cn(
-                  "border-t border-line",
+                  "border-t border-line transition-colors",
                   onRowClick && "cursor-pointer hover:bg-soft/70",
                 )}
               >
                 {columns.map((c) => (
-                  <td key={c.key} className={cn("px-4 py-3 align-middle text-inksoft", c.className)}>
+                  <td key={c.key} className={cn("px-5 py-3.5 align-middle text-inksoft", c.className)}>
                     {cell(row, c)}
                   </td>
                 ))}
@@ -69,7 +70,7 @@ export function Table<T>({
             ))}
           </tbody>
         </table>
-        {rows.length === 0 && <div className="px-4 py-10">{empty}</div>}
+        {rows.length === 0 && <div className="px-5 py-10">{empty}</div>}
       </div>
 
       {/* Mobile cards */}
@@ -79,7 +80,7 @@ export function Table<T>({
             key={rowKey(row, i)}
             onClick={onRowClick ? () => onRowClick(row) : undefined}
             className={cn(
-              "rounded-2xl border border-line bg-surface p-4 shadow-sm",
+              "rounded-3xl border border-line bg-surface p-4 shadow-bento",
               onRowClick && "cursor-pointer active:bg-soft",
             )}
           >
@@ -94,7 +95,7 @@ export function Table<T>({
           </div>
         ))}
         {rows.length === 0 && (
-          <div className="rounded-2xl border border-line bg-surface px-4 py-10 shadow-sm">{empty}</div>
+          <div className="rounded-3xl border border-line bg-surface px-4 py-10 shadow-bento">{empty}</div>
         )}
       </div>
     </div>

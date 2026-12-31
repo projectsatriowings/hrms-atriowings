@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertTriangle, Calculator, Download, FileText, Info } from "lucide-react";
+import { AlertTriangle, Calculator, Download, FileText, Info, Lock } from "lucide-react";
 import { payrollAdjustmentSchema, type PayrollAdjustmentInput } from "@hrms/shared";
 import { apiDelete, apiGet, apiPost, downloadFile, ApiError } from "@/lib/api";
 import { formatDate, formatINR, formatDateTime, monthLabel } from "@/lib/format";
@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Card } from "@/components/ui/Card";
+import { HatchedProgress } from "@/components/ui/HatchedProgress";
 import { Table } from "@/components/ui/Table";
 import { StatusBadge, Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -179,6 +180,21 @@ export default function PayrollPeriodPage() {
     }
   };
 
+  const downloadNeft = async () => {
+    if (!detail) return;
+    try {
+      setBusy("neft");
+      await downloadFile(
+        `/payroll/periods/${id}/bank-transfer`,
+        `neft-${detail.period.year}-${String(detail.period.month).padStart(2, "0")}.csv`,
+      );
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : "NEFT export failed", "error");
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const sums = useMemo(() => {
     const records = detail?.records ?? [];
     return {
@@ -256,20 +272,25 @@ export default function PayrollPeriodPage() {
           <div className="flex items-center gap-2">
             <StatusBadge status={status} />
             {finalized && (
-              <Button variant="outline" onClick={exportCsv} loading={busy === "export"}>
-                <Download className="h-4 w-4" /> Export CSV
-              </Button>
+              <>
+                <Button variant="outline" onClick={exportCsv} loading={busy === "export"}>
+                  <Download className="h-4 w-4" /> Export CSV
+                </Button>
+                <Button variant="outline" onClick={downloadNeft} loading={busy === "neft"}>
+                  <Download className="h-4 w-4" /> NEFT Bank File
+                </Button>
+              </>
             )}
           </div>
         }
       />
 
-      <Card className="p-5">
+      <Card className="p-5 sm:p-6">
         <ProgressSteps steps={STEPS} current={step} />
       </Card>
 
       {status === "draft" && (
-        <Card className="flex items-start gap-3 border-info/30 bg-info-soft/60 p-4">
+        <Card variant="soft" className="flex items-start gap-3 border-info/30 bg-info-soft/70 p-4 sm:px-5">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-info" />
           <p className="text-sm text-inksoft">
             Inputs are pulled automatically from attendance, approved leave, and effective salary
@@ -282,10 +303,11 @@ export default function PayrollPeriodPage() {
 
       {/* Compute summary */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold tracking-tight text-ink">Computation</h2>
           {!finalized && canManage && (
             <Button
+              variant="accent"
               onClick={() => mutate("compute", `/payroll/periods/${id}/compute`, "Payroll computed")}
               loading={busy === "compute"}
             >
@@ -297,12 +319,23 @@ export default function PayrollPeriodPage() {
           <StatCard label="Headcount" value={sums.headcount} />
           <StatCard label="Gross" value={formatINR(sums.gross)} />
           <StatCard label="Deductions" value={formatINR(sums.deductions)} />
-          <StatCard label="Net pay" value={formatINR(sums.net)} />
+          <StatCard variant="charcoal" label="Net pay" value={formatINR(sums.net)} />
         </div>
+        {detail.attendanceCoverage && (
+          <Card className="p-4 sm:px-5">
+            <HatchedProgress
+              value={detail.attendanceCoverage.coveragePercent}
+              max={100}
+              label={`Attendance coverage (${detail.attendanceCoverage.expectedDays - detail.attendanceCoverage.daysWithoutRecord} of ${detail.attendanceCoverage.expectedDays} working days)`}
+              showPercent
+              height="md"
+            />
+          </Card>
+        )}
         {detail.attendanceCoverage && detail.attendanceCoverage.daysWithoutRecord > 0 && (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning-soft p-4"
+            className="flex items-start gap-3 rounded-3xl border border-warning/40 bg-warning-soft p-4 sm:px-5"
           >
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
             <p className="text-sm text-inksoft">
@@ -316,7 +349,7 @@ export default function PayrollPeriodPage() {
         {detail.attendanceCoverage && (detail.attendanceCoverage.missingCheckoutDays ?? 0) > 0 && (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-2xl border border-warning/40 bg-warning-soft p-4"
+            className="flex items-start gap-3 rounded-3xl border border-warning/40 bg-warning-soft p-4 sm:px-5"
           >
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
             <p className="text-sm text-inksoft">
@@ -332,12 +365,12 @@ export default function PayrollPeriodPage() {
 
       {/* Exceptions */}
       {exceptions.length > 0 && (
-        <section className="space-y-2">
+        <section className="space-y-2.5">
           <h2 className="text-base font-semibold tracking-tight text-ink">Exceptions to review</h2>
           {exceptions.map(({ record, reasons }) => (
             <div
               key={record.id}
-              className="rounded-2xl border border-line border-l-4 border-l-warning bg-surface p-4 shadow-sm"
+              className="rounded-3xl border border-line border-l-4 border-l-warning bg-surface p-4 shadow-bento sm:px-5"
             >
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 text-warning" />
@@ -358,8 +391,8 @@ export default function PayrollPeriodPage() {
 
       {/* Month-on-month */}
       {momLine && (
-        <Card className="border-accent/30 bg-accent-soft/60 p-4">
-          <p className="text-sm text-accent-ink">{momLine}</p>
+        <Card variant="warm" className="p-4 sm:px-5">
+          <p className="text-sm font-medium text-accent-ink">{momLine}</p>
         </Card>
       )}
 
@@ -494,17 +527,19 @@ export default function PayrollPeriodPage() {
       )}
 
       {/* Approval workflow */}
-      <Card className="p-5">
+      <Card className="p-5 sm:p-6">
         <h2 className="text-base font-semibold tracking-tight text-ink">Approval</h2>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {finalized ? (
-            <div className="flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-canvas">
+            <div className="inline-flex items-center gap-2 rounded-full bg-charcoal px-4 py-2 text-sm font-medium text-white">
+              <Lock className="h-4 w-4 text-accent-2" />
               Finalized — records are immutable.
             </div>
           ) : (
             <>
               {status === "draft" && hasRole("hr") && (
                 <Button
+                  variant="accent"
                   onClick={() => mutate("submit", `/payroll/periods/${id}/submit`, "Submitted for approval")}
                   loading={busy === "submit"}
                 >
@@ -513,6 +548,7 @@ export default function PayrollPeriodPage() {
               )}
               {status === "in_review" && isMd && (
                 <Button
+                  variant="accent"
                   onClick={() => mutate("approve", `/payroll/periods/${id}/approve`, "Payroll approved")}
                   loading={busy === "approve"}
                 >

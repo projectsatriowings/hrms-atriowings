@@ -348,12 +348,12 @@ export default function LeaveApprovalsPage() {
   ];
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader
         title="Approvals inbox"
         description="Review and decide on pending leave and work-from-home requests from your team."
       />
-      <LeaveTabs active="approvals" className="mb-5" />
+      <LeaveTabs active="approvals" />
 
       {loading ? (
         <PageSkeleton />

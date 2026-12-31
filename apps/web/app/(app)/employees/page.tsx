@@ -7,7 +7,8 @@ import { Plus, Upload, Users } from "lucide-react";
 import { apiGet, ApiError } from "@/lib/api";
 import { useToast } from "@/components/ui/Toast";
 import { Button } from "@/components/ui/Button";
-import { StatusBadge } from "@/components/ui/Badge";
+import { Badge, StatusBadge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
 import { Table } from "@/components/ui/Table";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { FilterPills } from "@/components/ui/FilterPills";
@@ -121,10 +122,19 @@ export default function EmployeesPage() {
   }, [load]);
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader
         title="Employees"
-        description={`${total} ${total === 1 ? "employee" : "employees"} in the directory`}
+        description="Manage your people, departments, and employment status."
+        kpiStrip={
+          <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 shadow-pill">
+            <span className="text-xs font-medium text-muted">Directory</span>
+            <span className="text-sm font-semibold tabular-nums text-ink">{total}</span>
+            {status && (
+              <Badge variant="accent">{STATUS_OPTIONS.find((o) => o.value === status)?.label}</Badge>
+            )}
+          </div>
+        }
         action={
           <>
             <Link href="/employees/import">
@@ -133,7 +143,7 @@ export default function EmployeesPage() {
               </Button>
             </Link>
             <Link href="/employees/new">
-              <Button size="sm">
+              <Button variant="accent" size="sm">
                 <Plus className="h-4 w-4" /> Add employee
               </Button>
             </Link>
@@ -141,48 +151,50 @@ export default function EmployeesPage() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <SearchInput
-          className="w-full sm:w-72"
-          placeholder="Search name, code or email…"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-        />
-        {departments && (
-          <Select
-            className="w-full sm:w-56"
-            value={departmentId}
-            onChange={(e) => {
-              setDepartmentId(e.target.value);
+      <Card className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <SearchInput
+            className="w-full sm:w-72"
+            placeholder="Search name, code or email…"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+          {departments && (
+            <Select
+              className="w-full sm:w-56"
+              value={departmentId}
+              onChange={(e) => {
+                setDepartmentId(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter by department"
+            >
+              <option value="">All departments</option>
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </div>
+
+        <div className="mt-4">
+          <FilterPills
+            options={STATUS_OPTIONS}
+            value={status}
+            onChange={(v) => {
+              setStatus(v);
               setPage(1);
             }}
-            aria-label="Filter by department"
-          >
-            <option value="">All departments</option>
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </Select>
-        )}
-      </div>
-
-      <div className="mb-4">
-        <FilterPills
-          options={STATUS_OPTIONS}
-          value={status}
-          onChange={(v) => {
-            setStatus(v);
-            setPage(1);
-          }}
-        />
-      </div>
+          />
+        </div>
+      </Card>
 
       {loading ? (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-14" />
+            <Skeleton key={i} className="h-16 rounded-3xl" />
           ))}
         </div>
       ) : (
@@ -197,7 +209,7 @@ export default function EmployeesPage() {
                     <Avatar name={r.fullName} size="sm" />
                     <div>
                       <p className="font-medium text-ink">{r.fullName}</p>
-                      <p className="text-xs text-muted">{r.employeeCode}</p>
+                      <p className="text-xs tabular-nums text-muted">{r.employeeCode}</p>
                     </div>
                   </div>
                 ),
@@ -238,7 +250,7 @@ export default function EmployeesPage() {
                 action={
                   !search && !status && !departmentId ? (
                     <Link href="/employees/new">
-                      <Button size="sm">
+                      <Button variant="accent" size="sm">
                         <Plus className="h-4 w-4" /> Add employee
                       </Button>
                     </Link>

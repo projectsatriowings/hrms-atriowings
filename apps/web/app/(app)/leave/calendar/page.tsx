@@ -145,58 +145,60 @@ export default function LeaveCalendarPage() {
   const totalLeaves = events.length;
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader
         title="Team calendar"
         description={`${monthLabel(year, month)} · ${totalLeaves} leave ${totalLeaves === 1 ? "entry" : "entries"}`}
       />
-      <LeaveTabs active="calendar" className="mb-5" />
+      <LeaveTabs active="calendar" />
 
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="w-40">
-          <Select value={String(month)} onChange={(e) => setMonth(Number(e.target.value))} aria-label="Month">
-            {MONTHS.map((m, i) => (
-              <option key={m} value={i + 1}>
-                {m}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="w-28">
-          <Select value={String(year)} onChange={(e) => setYear(Number(e.target.value))} aria-label="Year">
-            {yearOptions.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </Select>
-        </div>
-        {departments.length > 0 && (
-          <div className="w-52">
-            <Select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} aria-label="Department">
-              <option value="">All departments</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
+      <Card className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="w-40">
+            <Select value={String(month)} onChange={(e) => setMonth(Number(e.target.value))} aria-label="Month">
+              {MONTHS.map((m, i) => (
+                <option key={m} value={i + 1}>
+                  {m}
                 </option>
               ))}
             </Select>
           </div>
-        )}
-      </div>
+          <div className="w-28">
+            <Select value={String(year)} onChange={(e) => setYear(Number(e.target.value))} aria-label="Year">
+              {yearOptions.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </Select>
+          </div>
+          {departments.length > 0 && (
+            <div className="w-56">
+              <Select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} aria-label="Department">
+                <option value="">All departments</option>
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
+        </div>
+      </Card>
 
       {loading ? (
         <PageSkeleton />
       ) : (
-        <Card className="p-3 sm:p-4">
-          <div className="grid grid-cols-7 gap-1 sm:gap-2">
+        <Card className="p-4 sm:p-5">
+          <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
             {WEEKDAYS.map((d) => (
-              <div key={d} className="py-1 text-center text-xs font-semibold uppercase tracking-wide text-muted">
+              <div key={d} className="py-1.5 text-center text-xs font-semibold uppercase tracking-wide text-muted">
                 {d}
               </div>
             ))}
             {cells.map((key, i) => {
-              if (!key) return <div key={i} className="min-h-[64px] rounded-lg bg-canvas/60 sm:min-h-[88px]" />;
+              if (!key) return <div key={i} className="min-h-[68px] rounded-2xl bg-canvas-warm/70 sm:min-h-[92px]" />;
               const dayEvents = dayMap.get(key) ?? [];
               const shown = dayEvents.slice(0, 3);
               const extra = dayEvents.length - shown.length;
@@ -205,13 +207,13 @@ export default function LeaveCalendarPage() {
                 <div
                   key={key}
                   className={cn(
-                    "min-h-[64px] rounded-lg border p-1 sm:min-h-[88px] sm:p-1.5",
-                    isToday ? "border-accent bg-accent-soft/40" : "border-line bg-white",
+                    "min-h-[68px] rounded-2xl border p-1.5 sm:min-h-[92px] sm:p-2",
+                    isToday ? "border-accent bg-accent-soft/45" : "border-line bg-surface",
                   )}
                 >
                   <p
                     className={cn(
-                      "text-xs font-semibold",
+                      "text-xs font-semibold tabular-nums",
                       isToday ? "text-accent-ink" : "text-muted",
                     )}
                   >
@@ -223,7 +225,7 @@ export default function LeaveCalendarPage() {
                         key={ev.id}
                         title={`${ev.employeeName} · ${ev.leaveType} · ${formatDate(ev.fromDate)} → ${formatDate(ev.toDate)} · ${ev.status}`}
                         className={cn(
-                          "truncate rounded px-1 py-0.5 text-[10px] font-medium ring-1 ring-inset sm:text-[11px]",
+                          "truncate rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset sm:text-[11px]",
                           eventColor(ev.status),
                         )}
                       >
@@ -231,7 +233,7 @@ export default function LeaveCalendarPage() {
                       </div>
                     ))}
                     {extra > 0 && (
-                      <p className="text-[10px] font-medium text-muted sm:text-[11px]">+{extra} more</p>
+                      <p className="px-1 text-[10px] font-medium text-muted sm:text-[11px]">+{extra} more</p>
                     )}
                   </div>
                 </div>
@@ -241,7 +243,7 @@ export default function LeaveCalendarPage() {
         </Card>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted">
+      <div className="flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-surface px-5 py-3 text-xs text-muted shadow-bento">
         <span className="font-medium text-ink">Legend:</span>
         <LegendSwatch label="Approved" className="bg-accent-soft text-accent-ink ring-accent/20" />
         <LegendSwatch label="Pending" className="bg-warning-soft text-warning ring-warning/20" />

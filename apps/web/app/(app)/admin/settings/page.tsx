@@ -223,7 +223,9 @@ export default function CompanySettingsPage() {
         description="Identity, timezone and billing defaults for your company"
       />
 
-      <Card className="max-w-2xl p-5">
+      <Card className="max-w-3xl p-5 sm:p-6">
+        <h2 className="mb-1 text-base font-semibold tracking-tight text-ink">Identity &amp; defaults</h2>
+        <p className="mb-4 text-xs text-muted">Display name, timezone, logo, and invoice numbering defaults.</p>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <FormField label="Company name" error={errors.name?.message}>
             <Input {...register("name", { required: "Company name is required" })} placeholder="Atriowings Technologies" />
@@ -257,8 +259,8 @@ export default function CompanySettingsPage() {
         </form>
       </Card>
 
-      <Card className="mt-5 max-w-2xl p-5">
-        <h2 className="text-sm font-semibold tracking-tight text-ink">Statutory settings</h2>
+      <Card className="mt-5 max-w-3xl p-5 sm:p-6">
+        <h2 className="text-base font-semibold tracking-tight text-ink">Statutory settings</h2>
         <p className="mb-4 mt-0.5 text-xs text-muted">
           Company defaults used by payroll computation. An employee&apos;s own PF / ESI flag, when
           set on their employment record, overrides the company default for that employee.
@@ -266,21 +268,21 @@ export default function CompanySettingsPage() {
           stored but fall back to TN slabs.
         </p>
         <form onSubmit={statutoryForm.handleSubmit(onSubmitStatutory)} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-inksoft">
-              <input type="checkbox" {...statutoryForm.register("pfApplicable")} className="h-4 w-4 rounded border-line accent-accent" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-line bg-canvas-warm/60 px-3.5 py-2.5 text-sm text-inksoft">
+              <input type="checkbox" {...statutoryForm.register("pfApplicable")} className="h-4 w-4 rounded border-line accent-charcoal" />
               Provident Fund (PF) applicable
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-inksoft">
-              <input type="checkbox" {...statutoryForm.register("esiApplicable")} className="h-4 w-4 rounded border-line accent-accent" />
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-line bg-canvas-warm/60 px-3.5 py-2.5 text-sm text-inksoft">
+              <input type="checkbox" {...statutoryForm.register("esiApplicable")} className="h-4 w-4 rounded border-line accent-charcoal" />
               Employee State Insurance (ESI) applicable
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-inksoft">
-              <input type="checkbox" {...statutoryForm.register("ptApplicable")} className="h-4 w-4 rounded border-line accent-accent" />
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-line bg-canvas-warm/60 px-3.5 py-2.5 text-sm text-inksoft">
+              <input type="checkbox" {...statutoryForm.register("ptApplicable")} className="h-4 w-4 rounded border-line accent-charcoal" />
               Professional Tax (PT) applicable
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-inksoft">
-              <input type="checkbox" {...statutoryForm.register("tdsApplicable")} className="h-4 w-4 rounded border-line accent-accent" />
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-line bg-canvas-warm/60 px-3.5 py-2.5 text-sm text-inksoft">
+              <input type="checkbox" {...statutoryForm.register("tdsApplicable")} className="h-4 w-4 rounded border-line accent-charcoal" />
               Tax Deducted at Source (TDS) applicable
             </label>
           </div>
@@ -295,8 +297,8 @@ export default function CompanySettingsPage() {
         </form>
       </Card>
 
-      <Card className="mt-5 max-w-2xl p-5">
-        <h2 className="text-sm font-semibold tracking-tight text-ink">Letterhead &amp; legal details</h2>
+      <Card className="mt-5 max-w-3xl p-5 sm:p-6">
+        <h2 className="text-base font-semibold tracking-tight text-ink">Letterhead &amp; legal details</h2>
         <p className="mb-4 mt-0.5 text-xs text-muted">Printed on quotations and invoices.</p>
         <form onSubmit={legalForm.handleSubmit(onSubmitLegal)} className="space-y-4">
           <FormField label="Legal company name">

@@ -18,16 +18,21 @@ const SIZES = {
 export function Avatar({
   name,
   size = "md",
+  tone = "warm",
   className,
 }: {
   name: string;
   size?: keyof typeof SIZES;
+  tone?: "warm" | "charcoal";
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full bg-accent-soft font-semibold text-accent-ink ring-1 ring-inset ring-accent/20",
+        "flex shrink-0 items-center justify-center rounded-full font-semibold ring-1 ring-inset",
+        tone === "charcoal"
+          ? "bg-charcoal text-white ring-charcoal/20"
+          : "bg-accent-soft text-accent-ink ring-accent/30",
         SIZES[size],
         className,
       )}

@@ -1,9 +1,7 @@
 import { useId } from "react";
 
 /**
- * Attenza brand mark — the geometric "A" (Sharika's pick, Canva variant 3,
- * 2026-10-20): a gradient triangle-A with a triangular counter, drawn with an
- * even-odd fill so the counter knocks out cleanly at any size.
+ * Attenza brand mark — geometric "A" in Crextio charcoal & warm golden-yellow.
  */
 export function LogoMark({ className }: { className?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -12,8 +10,9 @@ export function LogoMark({ className }: { className?: string }) {
     <svg viewBox="0 0 100 92" className={className} role="img" aria-label="Attenza" fill="none">
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="100" y2="92" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#4F46E5" />
-          <stop offset="1" stopColor="#7C3AED" />
+          <stop stopColor="#0B5FFF" />
+          <stop offset="0.55" stopColor="#3B82F6" />
+          <stop offset="1" stopColor="#8B5CF6" />
         </linearGradient>
       </defs>
       <path

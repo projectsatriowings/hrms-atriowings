@@ -301,8 +301,17 @@ export default function HolidaysPage() {
       <PageHeader
         title="Holidays & Policies"
         description="Company holidays for the year and attendance policies"
+        kpiStrip={
+          <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs shadow-pill">
+            <span className="text-muted">Holidays</span>
+            <span className="font-semibold tabular-nums text-ink">{holidays.length}</span>
+            <span className="text-line">·</span>
+            <span className="text-muted">Policies</span>
+            <span className="font-semibold tabular-nums text-ink">{policies.length}</span>
+          </div>
+        }
         action={
-          <Button onClick={() => setAddOpen(true)}>
+          <Button variant="accent" onClick={() => setAddOpen(true)}>
             <Plus className="h-4 w-4" /> Add holiday
           </Button>
         }
@@ -384,7 +393,7 @@ export default function HolidaysPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {policies.map((p) => (
-            <Card key={p.id} className="p-5">
+            <Card key={p.id} variant={p.isDefault ? "warm" : "default"} className="p-5 sm:p-6">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h3 className="font-semibold tracking-tight text-ink">{p.name}</h3>
                 {p.isDefault && <Badge variant="emerald">Default</Badge>}
@@ -577,8 +586,8 @@ export default function HolidaysPage() {
                         className={cn(
                           "h-9 rounded-full border px-3.5 text-sm font-medium transition-colors",
                           active
-                            ? "border-accent bg-accent text-white"
-                            : "border-line bg-white text-muted hover:border-faint",
+                            ? "border-charcoal bg-charcoal text-white shadow-sm"
+                            : "border-line bg-surface text-muted hover:bg-soft hover:text-ink",
                         )}
                       >
                         {d}
@@ -589,10 +598,10 @@ export default function HolidaysPage() {
               )}
             />
           </FormField>
-          <div className="rounded-xl border border-line bg-canvas p-4">
+          <div className="rounded-2xl border border-line bg-canvas-warm p-4">
             <div className="flex items-center justify-between gap-3">
               <h4 className="flex items-center gap-1.5 text-sm font-semibold tracking-tight text-ink">
-                <MapPin className="h-4 w-4 text-accent" /> Office location
+                <MapPin className="h-4 w-4 text-accent-ink" /> Office location
               </h4>
               <Button
                 type="button"
@@ -645,7 +654,7 @@ export default function HolidaysPage() {
               <input
                 type="checkbox"
                 {...policyForm.register("requireLocation")}
-                className="mt-0.5 h-4 w-4 rounded border-line accent-accent"
+                className="mt-0.5 h-4 w-4 rounded border-line accent-charcoal"
               />
               <span className="text-sm">
                 <span className="font-medium text-inksoft">Require location for check-in</span>
@@ -664,7 +673,7 @@ export default function HolidaysPage() {
             <input
               type="checkbox"
               {...policyForm.register("isDefault")}
-              className="h-4 w-4 rounded border-line accent-accent"
+              className="h-4 w-4 rounded border-line accent-charcoal"
             />
             Make this the default policy
           </label>

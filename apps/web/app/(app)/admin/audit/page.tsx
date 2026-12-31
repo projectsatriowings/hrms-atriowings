@@ -5,6 +5,7 @@ import { ScrollText } from "lucide-react";
 import { apiGet, ApiError } from "@/lib/api";
 import { formatDateTime, prettify } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Card } from "@/components/ui/Card";
 import { Table } from "@/components/ui/Table";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -89,9 +90,17 @@ export default function AuditLogPage() {
       <PageHeader
         title="Audit Log"
         description="Every significant change made across the company workspace"
+        kpiStrip={
+          total > 0 ? (
+            <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs shadow-pill">
+              <span className="text-muted">Entries</span>
+              <span className="font-semibold tabular-nums text-ink">{total}</span>
+            </div>
+          ) : undefined
+        }
       />
 
-      <div className="mb-4 flex flex-wrap items-end gap-3">
+      <Card className="mb-5 flex flex-wrap items-end gap-3 p-4 sm:px-5">
         <FormField label="Entity type">
           <Input
             value={entityType}
@@ -114,7 +123,7 @@ export default function AuditLogPage() {
             Clear
           </Button>
         )}
-      </div>
+      </Card>
 
       <Table<AuditLog>
         columns={[

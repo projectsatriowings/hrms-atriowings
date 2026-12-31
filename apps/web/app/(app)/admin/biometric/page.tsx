@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, Fingerprint, Pencil, Plus, Trash2 } from "lucide-react";
 import { ApiError, apiBase, apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Card } from "@/components/ui/Card";
 import { Table } from "@/components/ui/Table";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -242,93 +241,99 @@ export default function BiometricDevicesPage() {
       <PageHeader
         title="Biometric Devices"
         description="Fingerprint / face devices that push attendance punches"
+        kpiStrip={
+          devices.length > 0 ? (
+            <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs shadow-pill">
+              <span className="text-muted">Devices</span>
+              <span className="font-semibold tabular-nums text-ink">{devices.length}</span>
+            </div>
+          ) : undefined
+        }
         action={
-          <Button onClick={() => setRegisterOpen(true)}>
+          <Button variant="accent" onClick={() => setRegisterOpen(true)}>
             <Plus className="h-4 w-4" /> Register device
           </Button>
         }
       />
 
-      <Card className="overflow-hidden">
-        <Table<Device>
-          columns={[
-            {
-              key: "name",
-              header: "Device",
-              render: (d) => (
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent-ink">
-                    <Fingerprint className="h-4 w-4" />
-                  </span>
-                  <span className="font-medium text-ink">{d.name}</span>
-                </div>
-              ),
-            },
-            {
-              key: "status",
-              header: "Status",
-              render: (d) => (
-                <Badge variant={d.status === "active" ? "emerald" : "slate"}>
-                  {d.status === "active" ? "Active" : "Disabled"}
-                </Badge>
-              ),
-            },
-            {
-              key: "mappings",
-              header: "Mappings",
-              render: (d) => <span className="tabular-nums text-inksoft">{d._count.mappings}</span>,
-            },
-            {
-              key: "lastSeenAt",
-              header: "Last seen",
-              render: (d) => <span className="text-muted">{timeAgo(d.lastSeenAt)}</span>,
-            },
-            {
-              key: "actions",
-              header: "",
-              className: "text-right",
-              render: (d) => (
-                <div className="flex justify-end gap-1.5">
-                  <Button variant="outline" size="sm" onClick={() => openManage(d)}>
-                    <Pencil className="h-3.5 w-3.5" /> Manage
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => toggleStatus(d)}
-                    title={d.status === "active" ? "Disable device" : "Enable device"}
-                  >
-                    {d.status === "active" ? "Disable" : "Enable"}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-danger hover:text-danger"
-                    onClick={() => setConfirmDelete(d)}
-                    title="Delete device"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              ),
-            },
-          ]}
-          rows={devices}
-          rowKey={(d) => d.id}
-          empty={
-            <EmptyState
-              icon={Fingerprint}
-              title="No biometric devices"
-              description="Register your fingerprint or face device to start receiving attendance punches."
-              action={
-                <Button onClick={() => setRegisterOpen(true)}>
-                  <Plus className="h-4 w-4" /> Register device
+      <Table<Device>
+        columns={[
+          {
+            key: "name",
+            header: "Device",
+            render: (d) => (
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
+                  <Fingerprint className="h-4 w-4" />
+                </span>
+                <span className="font-medium text-ink">{d.name}</span>
+              </div>
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            render: (d) => (
+              <Badge variant={d.status === "active" ? "emerald" : "slate"}>
+                {d.status === "active" ? "Active" : "Disabled"}
+              </Badge>
+            ),
+          },
+          {
+            key: "mappings",
+            header: "Mappings",
+            render: (d) => <span className="tabular-nums text-inksoft">{d._count.mappings}</span>,
+          },
+          {
+            key: "lastSeenAt",
+            header: "Last seen",
+            render: (d) => <span className="text-muted">{timeAgo(d.lastSeenAt)}</span>,
+          },
+          {
+            key: "actions",
+            header: "",
+            className: "text-right",
+            render: (d) => (
+              <div className="flex justify-end gap-1.5">
+                <Button variant="outline" size="sm" onClick={() => openManage(d)}>
+                  <Pencil className="h-3.5 w-3.5" /> Manage
                 </Button>
-              }
-            />
-          }
-        />
-      </Card>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => toggleStatus(d)}
+                  title={d.status === "active" ? "Disable device" : "Enable device"}
+                >
+                  {d.status === "active" ? "Disable" : "Enable"}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-danger hover:text-danger"
+                  onClick={() => setConfirmDelete(d)}
+                  title="Delete device"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            ),
+          },
+        ]}
+        rows={devices}
+        rowKey={(d) => d.id}
+        empty={
+          <EmptyState
+            icon={Fingerprint}
+            title="No biometric devices"
+            description="Register your fingerprint or face device to start receiving attendance punches."
+            action={
+              <Button variant="accent" onClick={() => setRegisterOpen(true)}>
+                <Plus className="h-4 w-4" /> Register device
+              </Button>
+            }
+          />
+        }
+      />
 
       {/* Register dialog */}
       <Dialog open={registerOpen} onClose={closeRegister} title="Register device">
@@ -469,7 +474,7 @@ export default function BiometricDevicesPage() {
             </div>
 
             {/* Device setup instructions */}
-            <div className="rounded-xl border border-line bg-canvas p-4">
+            <div className="rounded-2xl border border-line bg-canvas-warm p-4">
               <h4 className="text-sm font-semibold tracking-tight text-ink">Device setup</h4>
               <p className="mt-1 text-xs text-muted">
                 Configure the device to push each punch to this endpoint (shown once at

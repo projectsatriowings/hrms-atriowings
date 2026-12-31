@@ -121,42 +121,40 @@ export default function EditEmployeePage({ params }: { params: { id: string } })
         description="Update the employee's details."
         backHref={`/employees/${id}`}
       />
-      <form onSubmit={handleSubmit(onSubmit)} className="max-w-3xl">
+      <form onSubmit={handleSubmit(onSubmit)} className="max-w-3xl space-y-6">
         <EmployeeFormFields
           register={register as unknown as UseFormRegister<CreateEmployeeInput>}
           errors={errors as unknown as FieldErrors<CreateEmployeeInput>}
           lookups={lookups}
         />
-        <div className="mt-6 space-y-6">
-          <Card className="p-5">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">Address</h2>
-            <h3 className="mb-3 text-sm font-semibold text-inksoft">Current address</h3>
-            <AddressFields
-              register={register as unknown as UseFormRegister<CreateEmployeeInput>}
-              errors={errors as unknown as FieldErrors<CreateEmployeeInput>}
-              which="current"
-            />
-            <h3 className="mb-3 mt-6 text-sm font-semibold text-inksoft">Permanent address</h3>
-            <AddressFields
-              register={register as unknown as UseFormRegister<CreateEmployeeInput>}
-              errors={errors as unknown as FieldErrors<CreateEmployeeInput>}
-              which="permanent"
-            />
-          </Card>
-          <Card className="p-5">
-            <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">Banking</h2>
-            <p className="mb-4 text-sm text-muted">Used for salary payment. All fields are optional.</p>
-            <BankDetailsFields
-              register={register as unknown as UseFormRegister<CreateEmployeeInput>}
-              errors={errors as unknown as FieldErrors<CreateEmployeeInput>}
-            />
-          </Card>
-        </div>
-        <div className="mt-6 flex justify-end gap-2">
+        <Card className="p-5 sm:p-6">
+          <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted">Address</h2>
+          <h3 className="mb-3 text-sm font-semibold text-inksoft">Current address</h3>
+          <AddressFields
+            register={register as unknown as UseFormRegister<CreateEmployeeInput>}
+            errors={errors as unknown as FieldErrors<CreateEmployeeInput>}
+            which="current"
+          />
+          <h3 className="mb-3 mt-6 text-sm font-semibold text-inksoft">Permanent address</h3>
+          <AddressFields
+            register={register as unknown as UseFormRegister<CreateEmployeeInput>}
+            errors={errors as unknown as FieldErrors<CreateEmployeeInput>}
+            which="permanent"
+          />
+        </Card>
+        <Card className="p-5 sm:p-6">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Banking</h2>
+          <p className="mb-4 text-sm text-muted">Used for salary payment. All fields are optional.</p>
+          <BankDetailsFields
+            register={register as unknown as UseFormRegister<CreateEmployeeInput>}
+            errors={errors as unknown as FieldErrors<CreateEmployeeInput>}
+          />
+        </Card>
+        <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={() => router.push(`/employees/${id}`)}>
             Cancel
           </Button>
-          <Button type="submit" loading={submitting}>
+          <Button type="submit" variant="accent" loading={submitting}>
             Save changes
           </Button>
         </div>

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Tabs } from "@/components/ui/Tabs";
+import { cn } from "@/lib/cn";
 
 export type BillingSection = "invoices" | "quotations" | "customers";
 
@@ -15,18 +16,19 @@ const SECTION_HREF: Record<BillingSection, string> = {
 export function BillingTabs({ active, className }: { active: BillingSection; className?: string }) {
   const router = useRouter();
   return (
-    <Tabs
-      tabs={[
-        { id: "invoices", label: "Invoices" },
-        { id: "quotations", label: "Quotations" },
-        { id: "customers", label: "Customers" },
-      ]}
-      value={active}
-      onChange={(id) => {
-        const href = SECTION_HREF[id as BillingSection];
-        if (href && id !== active) router.push(href);
-      }}
-      className={className}
-    />
+    <div className={cn("overflow-x-auto pb-1", className)}>
+      <Tabs
+        tabs={[
+          { id: "invoices", label: "Invoices" },
+          { id: "quotations", label: "Quotations" },
+          { id: "customers", label: "Customers" },
+        ]}
+        value={active}
+        onChange={(id) => {
+          const href = SECTION_HREF[id as BillingSection];
+          if (href && id !== active) router.push(href);
+        }}
+      />
+    </div>
   );
 }
