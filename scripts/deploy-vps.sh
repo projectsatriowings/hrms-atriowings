@@ -69,7 +69,7 @@ npm run build -w @hrms/api
 NEXT_PUBLIC_API_URL=/api/v1 npm run build -w @hrms/web
 
 echo "==> Starting / restarting PM2 processes..."
-if pm2 describe attenza-api >/dev/null 2>&1; then
+if pm2 describe hrms-api >/dev/null 2>&1; then
   pm2 restart ecosystem.config.cjs --update-env
 else
   pm2 start ecosystem.config.cjs
@@ -90,7 +90,7 @@ for i in $(seq 1 15); do
 done
 
 if [ "$HEALTH_OK" -ne 1 ]; then
-  echo "ERROR: API health check failed or database is down. Check 'pm2 logs attenza-api'." >&2
+  echo "ERROR: API health check failed or database is down. Check 'pm2 logs hrms-api'." >&2
   exit 1
 fi
 

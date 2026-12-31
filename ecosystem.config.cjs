@@ -4,7 +4,7 @@
 module.exports = {
   apps: [
     {
-      name: "attenza-api",
+      name: "hrms-api",
       cwd: "./apps/api",
       script: "dist/main.js",
       instances: 1,
@@ -16,7 +16,7 @@ module.exports = {
       max_memory_restart: "512M",
     },
     {
-      name: "attenza-web",
+      name: "hrms-web",
       cwd: "./apps/web",
       script: "../../node_modules/next/dist/bin/next",
       args: "start -p 5032 -H 127.0.0.1",
