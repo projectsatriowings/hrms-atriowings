@@ -195,16 +195,16 @@ India's Digital Personal Data Protection Act (DPDP Act, 2023) and its rules as n
 
 ## Deployment (VPS / Node.js)
 
-Deploy both apps (`@hrms/api` on `:4000`, `@hrms/web` on `:3000`) on your VPS behind a single-origin HTTPS reverse proxy (e.g. Nginx or Caddy) so the `SameSite=Lax` `refresh_token` cookie works reliably across browsers:
+Deploy both apps (`@hrms/api` on `:5033`, `@hrms/web` on `:5032`) on your VPS behind a single-origin HTTPS reverse proxy (e.g. Nginx or Caddy) so the `SameSite=Lax` `refresh_token` cookie works reliably across browsers:
 
-- Route `/api/v1/*` → `http://127.0.0.1:4000` (health check: `GET /api/v1/health` → `{ status: "ok", db: "up" | "down" }`)
-- Route everything else (`/*`) → `http://127.0.0.1:3000`
+- Route `/api/v1/*` → `http://127.0.0.1:5033` (health check: `GET /api/v1/health` → `{ status: "ok", db: "up" | "down" }`)
+- Route everything else (`/*`) → `http://127.0.0.1:5032`
 
 ### Environment & build steps
 
 1. Configure `apps/api/.env` (never commit it):
    - `NODE_ENV=production`
-   - `PORT=4000`
+   - `PORT=5033`
    - `DATABASE_URL=<production PostgreSQL URL>`
    - `FRONTEND_URL=https://your-domain.com`
    - `JWT_ACCESS_SECRET=<64-hex-char random secret>`

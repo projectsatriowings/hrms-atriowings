@@ -11,6 +11,7 @@ module.exports = {
       exec_mode: "fork",
       env: {
         NODE_ENV: "production",
+        PORT: "5033",
       },
       max_memory_restart: "512M",
     },
@@ -18,7 +19,7 @@ module.exports = {
       name: "attenza-web",
       cwd: "./apps/web",
       script: "../../node_modules/next/dist/bin/next",
-      args: "start -p 3000 -H 127.0.0.1",
+      args: "start -p 5032 -H 127.0.0.1",
       instances: 1,
       exec_mode: "fork",
       env: {
