@@ -3,7 +3,7 @@ import type { PayrollPeriodStatus } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../common/audit.service";
 import { NotificationService, type PayrollTransitionStatus } from "../notifications/notification.service";
-import { dateOnly, round2, toCsv, ymdOf } from "../common/utils";
+import { dateOnly, round2, toCsv, todayInTz, ymdOf } from "../common/utils";
 import { computePayroll, type SalaryComponents, type TaxDeclaration, type TaxRegime } from "./payroll.calc";
 import { buildPayslipPdf } from "./payslip.pdf";
 import { decryptBankDetails } from "../common/bank-crypto";
@@ -84,6 +84,17 @@ export class PayrollService {
   }
 
   async createPeriod(user: RequestUser, input: PayrollPeriodInput) {
+    const company = await this.prisma.company.findUnique({ where: { id: user.companyId }, select: { timezone: true } });
+    const today = todayInTz(company?.timezone ?? "Asia/Kolkata");
+    const [curYear, curMonth] = today.split("-").map(Number);
+    const curIndex = curYear * 12 + (curMonth - 1);
+    const reqIndex = input.year * 12 + (input.month - 1);
+    if (reqIndex > curIndex + 1) {
+      throw new BadRequestException({
+        code: "future_period_blocked",
+        message: "Cannot create a payroll period more than 1 month ahead of the current month",
+      });
+    }
     const dup = await this.prisma.payrollPeriod.findFirst({ where: { companyId: user.companyId, year: input.year, month: input.month } });
     if (dup) throw new ConflictException({ code: "duplicate_period", message: "Payroll period already exists" });
     const created = await this.prisma.payrollPeriod.create({ data: { companyId: user.companyId, year: input.year, month: input.month, status: "draft" } });

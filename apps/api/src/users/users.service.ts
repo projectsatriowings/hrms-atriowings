@@ -92,6 +92,14 @@ export class UsersService {
     const target = await this.prisma.user.findFirst({ where: { id, companyId: actor.companyId } });
     if (!target) throw new NotFoundException({ code: "not_found", message: "User not found" });
     if (target.id === actor.userId) throw new BadRequestException({ code: "cannot_change_self", message: "You cannot disable your own account" });
+    if (status === "disabled" && target.role === "md") {
+      const otherActiveMds = await this.prisma.user.count({
+        where: { companyId: actor.companyId, role: "md", status: "active", NOT: { id } },
+      });
+      if (otherActiveMds === 0) {
+        throw new BadRequestException({ code: "cannot_disable_last_md", message: "Cannot disable the last active MD account" });
+      }
+    }
     const updated = await this.prisma.user.update({ where: { id }, data: { status }, select: userSelect });
     if (status === "disabled") {
       await this.prisma.authSession.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });

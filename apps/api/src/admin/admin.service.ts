@@ -167,6 +167,38 @@ export class AdminService {
       this.prisma.auditLog.findMany({ where, orderBy: { createdAt: "desc" }, skip, take }),
       this.prisma.auditLog.count({ where }),
     ]);
-    return pageResult(data, total, page, pageSize);
+    const actorIds = [...new Set(data.map((d) => d.actorId).filter((id): id is string => Boolean(id)))];
+    const actors =
+      actorIds.length > 0
+        ? await this.prisma.user.findMany({
+            where: { companyId: user.companyId, id: { in: actorIds } },
+            select: { id: true, email: true, role: true, employeeId: true },
+          })
+        : [];
+    const empIds = [...new Set(actors.map((a) => a.employeeId).filter((id): id is string => Boolean(id)))];
+    const emps =
+      empIds.length > 0
+        ? await this.prisma.employee.findMany({
+            where: { companyId: user.companyId, id: { in: empIds } },
+            select: { id: true, fullName: true },
+          })
+        : [];
+    const empNameMap = new Map(emps.map((e) => [e.id, e.fullName]));
+    const actorMap = new Map(
+      actors.map((a) => [
+        a.id,
+        {
+          id: a.id,
+          name: (a.employeeId ? empNameMap.get(a.employeeId) : undefined) ?? a.email,
+          email: a.email,
+          role: a.role,
+        },
+      ]),
+    );
+    const enriched = data.map((d) => ({
+      ...d,
+      actor: d.actorId ? (actorMap.get(d.actorId) ?? null) : null,
+    }));
+    return pageResult(enriched, total, page, pageSize);
   }
 }

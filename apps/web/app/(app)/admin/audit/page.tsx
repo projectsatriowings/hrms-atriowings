@@ -18,6 +18,7 @@ import { useToast } from "@/components/ui/Toast";
 interface AuditLog {
   id: string;
   actorId: string;
+  actor?: { id: string; name: string; email: string; role: string } | null;
   action: string;
   entityType: string;
   entityId: string | null;
@@ -105,7 +106,7 @@ export default function AuditLogPage() {
           <Input
             value={entityType}
             onChange={(e) => setEntityType(e.target.value)}
-            placeholder="e.g. invoice"
+            placeholder="e.g. employee, leave, payroll"
             className="w-auto min-w-44"
           />
         </FormField>
@@ -131,6 +132,19 @@ export default function AuditLogPage() {
             key: "createdAt",
             header: "Time",
             render: (l) => <span className="whitespace-nowrap">{formatDateTime(l.createdAt)}</span>,
+          },
+          {
+            key: "actor",
+            header: "Actor",
+            render: (l) =>
+              l.actor ? (
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink">{l.actor.name}</p>
+                  <p className="truncate text-[11px] uppercase tracking-wide text-muted">{l.actor.role}</p>
+                </div>
+              ) : (
+                <span className="text-xs text-faint">System / Legacy</span>
+              ),
           },
           { key: "action", header: "Action", render: (l) => prettify(l.action) },
           { key: "entityType", header: "Entity type", render: (l) => prettify(l.entityType) },

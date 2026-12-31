@@ -200,10 +200,24 @@ export class DashboardService {
       this.prisma.employee.count({ where: { companyId, employmentStatus: "on_notice" } }),
     ]);
 
-    // Today's attendance snapshot
-    const [dayRecords, leavesToday, policy] = await Promise.all([
-      this.prisma.attendanceRecord.findMany({ where: { companyId, workDate: dateOnly(today) }, select: { status: true, lateMinutes: true, checkInAt: true, checkOutAt: true, employeeId: true } }),
-      this.prisma.leaveRequest.count({ where: { companyId, status: "approved", fromDate: { lte: dateOnly(today) }, toDate: { gte: dateOnly(today) } } }),
+    // Today's attendance snapshot (matches AttendanceService.daily() semantics)
+    const [activeEmployees, dayRecords, approvedLeavesToday, holidayToday, policy] = await Promise.all([
+      this.prisma.employee.findMany({
+        where: { companyId, employmentStatus: "active" },
+        select: { id: true },
+      }),
+      this.prisma.attendanceRecord.findMany({
+        where: { companyId, workDate: dateOnly(today) },
+        select: { status: true, lateMinutes: true, checkInAt: true, checkOutAt: true, employeeId: true },
+      }),
+      this.prisma.leaveRequest.findMany({
+        where: { companyId, status: "approved", fromDate: { lte: dateOnly(today) }, toDate: { gte: dateOnly(today) } },
+        select: { employeeId: true },
+      }),
+      this.prisma.holiday.findFirst({
+        where: { companyId, date: dateOnly(today) },
+        select: { id: true },
+      }),
       this.prisma.attendancePolicy.findFirst({ where: { companyId, isDefault: true } }),
     ]);
     // Verified bug: lateMinutes is only written at check-out (attendance
@@ -213,18 +227,40 @@ export class DashboardService {
     // back to the stored lateMinutes when there is no check-in time.
     const workStart = policy?.workStart ?? "09:30";
     const graceMinutes = policy?.graceMinutes ?? 10;
+    const weeklyOff = (policy?.weeklyOffs ?? [0]).includes(new Date(`${today}T00:00:00Z`).getUTCDay());
+    const isHoliday = Boolean(holidayToday);
+    const recordByEmp = new Map(dayRecords.map((r) => [r.employeeId, r]));
+    const leaveEmpSet = new Set(approvedLeavesToday.map((l) => l.employeeId));
+
+    let presentCount = 0;
+    let halfDayCount = 0;
+    let absentCount = 0;
+    let onLeaveCount = 0;
+    for (const emp of activeEmployees) {
+      const rec = recordByEmp.get(emp.id);
+      if (rec) {
+        if (rec.status === "present") presentCount++;
+        else if (rec.status === "half_day") halfDayCount++;
+        else if (rec.status === "absent") absentCount++;
+        else if (rec.status === "on_leave") onLeaveCount++;
+      } else if (!isHoliday && !weeklyOff) {
+        if (leaveEmpSet.has(emp.id)) onLeaveCount++;
+        else absentCount++;
+      }
+    }
+
     const todayStats = {
-      present: dayRecords.filter((r) => r.status === "present").length,
-      halfDay: dayRecords.filter((r) => r.status === "half_day").length,
-      absent: dayRecords.filter((r) => r.status === "absent").length,
-      onLeave: leavesToday,
+      present: presentCount,
+      halfDay: halfDayCount,
+      absent: absentCount,
+      onLeave: onLeaveCount,
       late: dayRecords.filter((r) =>
         r.checkInAt
           ? isLateFromCheckIn(r.checkInAt, today, workStart, graceMinutes, tz)
           : r.lateMinutes > 0,
       ).length,
       missingCheckout: dayRecords.filter((r) => !r.checkOutAt).length,
-      weeklyOff: (policy?.weeklyOffs ?? [0]).includes(new Date(`${today}T00:00:00Z`).getUTCDay()),
+      weeklyOff,
     };
 
     const pendingLeaves = await this.prisma.leaveRequest.count({
@@ -248,12 +284,25 @@ export class DashboardService {
       if (overdueInvoices > 0) exceptions.push({ kind: "overdue_invoices", label: `${overdueInvoices} overdue invoice${overdueInvoices > 1 ? "s" : ""}`, count: overdueInvoices, link: "/billing?status=overdue" });
     }
 
-    // Current payroll period
-    const payrollPeriod = await this.prisma.payrollPeriod.findFirst({
-      where: { companyId },
-      orderBy: [{ year: "desc" }, { month: "desc" }],
-      include: { records: { select: { netPay: true } } },
-    });
+    // Current payroll period: prefer the latest period at or before next month
+    // so accidental far-future drafts (e.g. Dec 2027) never hijack the current card.
+    const [curY, curM] = today.split("-").map(Number);
+    const maxY = curM === 12 ? curY + 1 : curY;
+    const maxM = curM === 12 ? 1 : curM + 1;
+    const payrollPeriod =
+      (await this.prisma.payrollPeriod.findFirst({
+        where: {
+          companyId,
+          OR: [{ year: { lt: maxY } }, { year: maxY, month: { lte: maxM } }],
+        },
+        orderBy: [{ year: "desc" }, { month: "desc" }],
+        include: { records: { select: { netPay: true } } },
+      })) ??
+      (await this.prisma.payrollPeriod.findFirst({
+        where: { companyId },
+        orderBy: [{ year: "desc" }, { month: "desc" }],
+        include: { records: { select: { netPay: true } } },
+      }));
     const payroll = payrollPeriod
       ? {
           year: payrollPeriod.year, month: payrollPeriod.month, status: payrollPeriod.status,

@@ -252,10 +252,18 @@ export type CorrectAttendanceInput = z.infer<typeof correctAttendanceSchema>;
 // ── Leave ──────────────────────────────────────────────────────────────
 
 export const applyLeaveSchema = z.object({
-  leaveTypeId: z.string().min(1),
-  fromDate: dateString,
-  toDate: dateString,
-  reason: z.string().min(3).max(500),
+  leaveTypeId: z.string({ required_error: "Please select a leave type" }).min(1, "Please select a leave type"),
+  fromDate: z
+    .string({ required_error: "Start date is required" })
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Start date is required"),
+  toDate: z
+    .string({ required_error: "End date is required" })
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "End date is required"),
+  reason: z
+    .string({ required_error: "Reason is required" })
+    .trim()
+    .min(3, "Please enter a reason (at least 3 characters)")
+    .max(500, "Reason must be 500 characters or less"),
 });
 export type ApplyLeaveInput = z.infer<typeof applyLeaveSchema>;
 

@@ -419,7 +419,7 @@ export function annualTdsOnOld(annualGross: number, declaration: TaxDeclaration 
 // ── Main computation (integer paise throughout) ──────────────────────────
 
 export function computePayroll(input: PayrollInput): PayrollComputation {
-  const { components, paidDays, lopDays, daysInMonth, statutory } = input;
+  const { components, paidDays, daysInMonth, statutory } = input;
   const c: ComputedComponent[] = [];
   const push = (componentKey: string, label: string, amountPaise: number, kind: ComputedComponent["kind"]) => {
     c.push({ componentKey, label, amount: toRupees(amountPaise), kind });
@@ -437,11 +437,16 @@ export function computePayroll(input: PayrollInput): PayrollComputation {
   for (const a of allowancePaise) push(`allowance:${a.label}`, a.label, a.paise, "earning");
   if (variablePaise > 0) push("variable_pay", "Variable Pay", variablePaise, "earning");
 
-  // Loss of pay: per-day = gross / days in month
-  const lopPaise = proratePaise(grossPaise, lopDays, daysInMonth);
-  if (lopPaise > 0) push("lop", `Loss of Pay (${lopDays}d)`, lopPaise, "deduction");
+  // Loss of pay: prorate payable gross by paidDays / daysInMonth so joiners,
+  // exiters, and full-month employees all follow one consistent formula:
+  // payableGross = round(gross * paidDays / daysInMonth), LOP = gross - payableGross.
+  // When paidDays === 0, payableGross is 0 and LOP equals 100% of gross.
+  const payableGrossPaise = proratePaise(grossPaise, paidDays, daysInMonth);
+  const lopPaise = Math.max(0, grossPaise - payableGrossPaise);
+  const unpaidDays = Math.max(0, Math.round((daysInMonth - paidDays) * 100) / 100);
+  if (lopPaise > 0) push("lop", `Loss of Pay (${unpaidDays}d)`, lopPaise, "deduction");
 
-  const wagesPaidPaise = grossPaise - lopPaise; // actual payable wages drive ESI/PT/TDS
+  const wagesPaidPaise = payableGrossPaise; // actual payable wages drive ESI/PT/TDS
 
   let employerExtraPaise = 0;
 

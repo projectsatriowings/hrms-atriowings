@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useRequireAuth } from "@/context/AuthContext";
 import { TopNav } from "./TopNav";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/Toast";
 import { canUseFieldVisits } from "@hrms/shared";
 import { canAccessPath } from "@/lib/nav";
 
@@ -33,19 +34,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const user = useRequireAuth();
   const rawPathname = usePathname();
   const pathname = rawPathname.replace(/\/+$/, "") || "/";
+  const router = useRouter();
+  const { toast } = useToast();
+  const deniedRef = useRef<string | null>(null);
 
   const allowed = user ? canAccessPath(user.role, pathname, user.employeeId, canUseFieldVisits(user)) : true;
 
   useEffect(() => {
-    if (user && !allowed && typeof window !== "undefined") {
-      window.location.replace("/dashboard");
+    if (user && !allowed) {
+      if (deniedRef.current !== pathname) {
+        deniedRef.current = pathname;
+        toast("Access denied — you do not have permission to view that page.", "error");
+      }
+      router.replace("/dashboard");
     }
-  }, [user, allowed]);
+  }, [user, allowed, pathname, router, toast]);
 
   if (!user || !allowed) return <ShellLoading />;
 
+  const buildCommit = process.env.NEXT_PUBLIC_APP_COMMIT || "dev";
+
   return (
-    <div className="crextio-canvas theme-fade min-h-screen text-ink">
+    <div className="crextio-canvas theme-fade flex min-h-screen flex-col text-ink">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-charcoal focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg"
@@ -56,10 +66,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="animate-rise mx-auto w-full max-w-[1440px] px-4 pb-10 pt-4 focus:outline-none sm:px-6"
+        className="animate-rise mx-auto w-full max-w-[1440px] flex-1 px-4 pb-10 pt-4 focus:outline-none sm:px-6"
       >
         {children}
       </main>
+      <footer className="no-print border-t border-line/70 px-4 py-3 text-center text-xs text-muted sm:px-6">
+        Attenza HRMS · Atriowings Technologies · Build{" "}
+        <span className="font-mono font-medium text-inksoft">{buildCommit}</span>
+      </footer>
     </div>
   );
 }

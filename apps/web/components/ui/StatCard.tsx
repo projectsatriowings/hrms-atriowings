@@ -6,10 +6,10 @@ import { Card } from "./Card";
 import { cn } from "@/lib/cn";
 import { useCountUp } from "@/lib/useCountUp";
 
-/** Counts 0 → value on mount for integer stats; renders en-IN grouping. */
+/** Counts integer stats smoothly; formats fractional numbers without rounding away decimals. */
 function CountUpValue({ value }: { value: number }) {
   const current = useCountUp(value);
-  return <>{new Intl.NumberFormat("en-IN").format(current)}</>;
+  return <>{new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(current)}</>;
 }
 
 export function StatCard({

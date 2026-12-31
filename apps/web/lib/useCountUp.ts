@@ -3,29 +3,32 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Animates a number from 0 to `target` over ~`duration`ms with an ease-out
- * curve. Respects prefers-reduced-motion by jumping straight to the value.
- * Returns the current (rounded) display value.
+ * Returns the numeric display value without flashing a false 0 on first paint.
  */
-export function useCountUp(target: number, duration = 700): number {
-  const [display, setDisplay] = useState(0);
+export function useCountUp(target: number, duration = 450): number {
+  const [display, setDisplay] = useState(target);
   const rafRef = useRef<number | null>(null);
+  const prevRef = useRef<number>(target);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
+    if (typeof window === "undefined" || !Number.isInteger(target)) {
       setDisplay(target);
+      prevRef.current = target;
       return;
     }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || target === 0) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || prevRef.current === target) {
       setDisplay(target);
+      prevRef.current = target;
       return;
     }
+    const from = prevRef.current;
+    prevRef.current = target;
     let start: number | null = null;
     const tick = (now: number) => {
       if (start === null) start = now;
       const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3); // cubic ease-out
-      setDisplay(Math.round(eased * target));
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(from + (target - from) * eased));
       if (t < 1) rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);

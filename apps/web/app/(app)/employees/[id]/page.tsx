@@ -757,8 +757,15 @@ export default function EmployeeProfilePage({ params }: { params: { id: string }
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 flex items-center justify-between rounded-2xl bg-soft px-4 py-3 text-sm">
-                    <span className="font-semibold text-inksoft">Net monthly</span>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-soft px-4 py-3 text-sm">
+                    <div>
+                      <span className="font-semibold text-inksoft">
+                        {dedTotal > 0 ? "Monthly before statutory" : "Gross monthly"}
+                      </span>
+                      <span className="block text-[11px] text-muted">
+                        Statutory deductions (PF/ESI/PT/TDS) apply at payroll run
+                      </span>
+                    </div>
                     <span className="text-base font-semibold tabular-nums text-ink">{formatINR(gross - dedTotal)}</span>
                   </div>
                 </Card>

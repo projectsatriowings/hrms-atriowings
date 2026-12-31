@@ -69,6 +69,19 @@ export function formatPolicyTime(hhmm: string): string {
   return format(dt, "hh:mm a");
 }
 
+/** Time-of-day greeting in the company's timezone ("Good morning" / "Good afternoon" / "Good evening"). */
+export function greetingInTZ(tz: string = DEFAULT_TZ, now: Date = new Date()): string {
+  const hourStr = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz,
+    hour12: false,
+    hour: "2-digit",
+  }).format(now);
+  const hour = Number(hourStr) % 24;
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 /** 507 -> "8h 27m" */
 export function formatMinutes(mins: number | null | undefined): string {
   if (mins === null || mins === undefined) return "—";
@@ -76,6 +89,19 @@ export function formatMinutes(mins: number | null | undefined): string {
   const m = Math.round(mins % 60);
   if (h === 0) return `${m}m`;
   return `${h}h ${m}m`;
+}
+
+/** Live elapsed time for an open check-in (no check-out yet), or final worked minutes. */
+export function formatLiveWorkingMinutes(
+  workingMinutes: number | null | undefined,
+  checkInAt: string | null | undefined,
+  checkOutAt: string | null | undefined,
+): string {
+  if (checkInAt && !checkOutAt) {
+    const elapsed = Math.max(0, Math.floor((Date.now() - new Date(checkInAt).getTime()) / 60000));
+    return `${formatMinutes(elapsed)} (In progress)`;
+  }
+  return formatMinutes(workingMinutes);
 }
 
 /** Inclusive day count between two YYYY-MM-DD dates */

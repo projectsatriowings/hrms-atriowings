@@ -190,4 +190,17 @@ describe("payroll review fixes", () => {
     expect(err).toBeDefined();
     expect(typeof err.getStatus === "function" ? err.getStatus() : err.status).toBe(403);
   });
+
+  test("0 paid days in month (e.g. late-month joiner with lopDays=2) nets 0 with 100% LOP", () => {
+    const res = computePayroll({
+      components: { basic: 25000, hra: 10000, allowances: [], deductions: [] },
+      paidDays: 0,
+      lopDays: 2,
+      daysInMonth: 31,
+      statutory: { pf: true, esi: false, pt: true, tds: false, ptState: "TN" },
+    });
+    expect(res.gross).toBe(35000);
+    expect(res.totalDeductions).toBe(35000);
+    expect(res.netPay).toBe(0);
+  });
 });

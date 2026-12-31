@@ -12,6 +12,7 @@ import { ApiError, apiGet, apiPost, downloadFile } from "@/lib/api";
 import {
   DEFAULT_TZ,
   formatDate,
+  formatLiveWorkingMinutes,
   formatMinutes,
   formatPolicyTime,
   formatTime,
@@ -374,7 +375,7 @@ function MyAttendance({ tz }: { tz: string }) {
           <div className="rounded-2xl bg-white/10 p-3.5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60">Worked</p>
             <p className="mt-1.5 text-lg font-light tabular-nums tracking-tight text-accent-2">
-              {formatMinutes(record?.workingMinutes)}
+              {formatLiveWorkingMinutes(record?.workingMinutes, record?.checkInAt, record?.checkOutAt)}
             </p>
           </div>
           <div className="rounded-2xl bg-white/10 p-3.5">
@@ -953,7 +954,11 @@ function TeamDaily({ tz, canCorrect }: { tz: string; canCorrect: boolean }) {
               {
                 key: "workingMinutes",
                 header: "Working",
-                render: (r) => <span className="tabular-nums">{formatMinutes(r.record?.workingMinutes)}</span>,
+                render: (r) => (
+                  <span className="tabular-nums">
+                    {formatLiveWorkingMinutes(r.record?.workingMinutes, r.record?.checkInAt, r.record?.checkOutAt)}
+                  </span>
+                ),
               },
               {
                 key: "displayStatus",

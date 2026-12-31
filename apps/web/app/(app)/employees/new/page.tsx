@@ -287,6 +287,22 @@ export default function NewEmployeePage() {
         setCheckingStep(false);
       }
     }
+    if (step === 1) {
+      let ok = true;
+      const values = getValues();
+      if (!values.departmentId) {
+        setError("departmentId", { type: "manual", message: "Department is required" });
+        ok = false;
+      } else clearErrors("departmentId");
+      if (!values.designationId) {
+        setError("designationId", { type: "manual", message: "Designation is required" });
+        ok = false;
+      } else clearErrors("designationId");
+      if (!ok) {
+        toast("Please select department and designation", "error");
+        return;
+      }
+    }
     if (step === 2 && !validatePins()) return;
     if (step === 3 && !(await validateBanking())) return;
     setStep((s) => Math.min(s + 1, LAST_STEP));
@@ -525,7 +541,7 @@ export default function NewEmployeePage() {
 
             {step === 1 && (
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField label="Department" error={errors.departmentId?.message}>
+                <FormField label="Department" required error={errors.departmentId?.message}>
                   <Select {...register("departmentId")} disabled={lookups.loading}>
                     <option value="">Select department…</option>
                     {lookups.departments.map((d) => (
@@ -535,7 +551,7 @@ export default function NewEmployeePage() {
                     ))}
                   </Select>
                 </FormField>
-                <FormField label="Designation" error={errors.designationId?.message}>
+                <FormField label="Designation" required error={errors.designationId?.message}>
                   <Select {...register("designationId")} disabled={lookups.loading}>
                     <option value="">Select designation…</option>
                     {lookups.designations.map((d) => (
@@ -631,6 +647,24 @@ export default function NewEmployeePage() {
 
             {step === 4 && (
               <div className="space-y-5">
+                {(() => {
+                  const missing: string[] = [];
+                  if (!review.managerId) missing.push("Reporting manager");
+                  if (currentLines.length === 0) missing.push("Current address");
+                  if (
+                    addBankLater ||
+                    (!review.bankDetails?.accountNumber && !review.bankDetails?.ifsc)
+                  ) {
+                    missing.push("Salary bank account (pending)");
+                  }
+                  if (missing.length === 0) return null;
+                  return (
+                    <div className="rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-xs text-inksoft">
+                      <span className="font-semibold text-ink">Optional details skipped: </span>
+                      {missing.join(" · ")}. You can complete these later from the Employee Profile.
+                    </div>
+                  );
+                })()}
                 <ReviewSection title="Personal" stepIndex={0} onEdit={setStep}>
                   <ReviewItem label="Full name" value={review.fullName || "—"} />
                   <ReviewItem label="Employee code" value={review.employeeCode || "—"} />

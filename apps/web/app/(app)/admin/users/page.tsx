@@ -50,7 +50,7 @@ const PAGE_SIZE = 20;
 
 export default function UsersPage() {
   const { toast } = useToast();
-  const { hasRole } = useAuth();
+  const { user: currentUser, hasRole } = useAuth();
   const isMd = hasRole("md");
 
   const [users, setUsers] = useState<AppUser[]>([]);
@@ -225,8 +225,14 @@ export default function UsersPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!isMd}
-                  title={isMd ? undefined : "MD only"}
+                  disabled={!isMd || u.id === currentUser?.id}
+                  title={
+                    !isMd
+                      ? "MD only"
+                      : u.id === currentUser?.id
+                        ? "Cannot deactivate your own account"
+                        : undefined
+                  }
                   onClick={() => toggleStatus(u)}
                 >
                   {u.status === "active" ? "Deactivate" : "Activate"}

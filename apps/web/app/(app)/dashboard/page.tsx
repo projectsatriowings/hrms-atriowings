@@ -35,7 +35,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Textarea } from "@/components/ui/Textarea";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageSkeleton, Skeleton } from "@/components/ui/Skeleton";
-import { formatDate, formatDateTime, formatINR, monthLabel, prettify, DEFAULT_TZ } from "@/lib/format";
+import { formatDate, formatDateTime, formatINR, greetingInTZ, monthLabel, prettify, DEFAULT_TZ } from "@/lib/format";
 
 interface DashboardData {
   headcount: { active: number; onNotice: number } | null;
@@ -292,7 +292,7 @@ export default function DashboardPage() {
               <span>{dateLine}</span>
             </div>
             <h1 className="text-3xl font-light tracking-tight text-ink sm:text-[40px] sm:leading-[1.12]">
-              Good Morning{firstName ? `, ${firstName}` : ""}
+              {greetingInTZ(tz)}{firstName ? `, ${firstName}` : ""}
             </h1>
             <p className="text-sm text-muted">{summaryLine}</p>
           </div>

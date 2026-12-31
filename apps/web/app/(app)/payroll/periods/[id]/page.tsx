@@ -316,7 +316,7 @@ export default function PayrollPeriodPage() {
           )}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Headcount" value={sums.headcount} />
+          <StatCard label="Employees in run" value={sums.headcount} sub="Matches register & dept cost" />
           <StatCard label="Gross" value={formatINR(sums.gross)} />
           <StatCard label="Deductions" value={formatINR(sums.deductions)} />
           <StatCard variant="charcoal" label="Net pay" value={formatINR(sums.net)} />
