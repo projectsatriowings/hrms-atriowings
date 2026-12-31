@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRequireAuth } from "@/context/AuthContext";
 import { TopNav } from "./TopNav";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { canUseFieldVisits } from "@hrms/shared";
 import { canAccessPath } from "@/lib/nav";
 
 function ShellLoading() {
@@ -33,7 +34,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const rawPathname = usePathname();
   const pathname = rawPathname.replace(/\/+$/, "") || "/";
 
-  const allowed = user ? canAccessPath(user.role, pathname, user.employeeId) : true;
+  const allowed = user ? canAccessPath(user.role, pathname, user.employeeId, canUseFieldVisits(user)) : true;
 
   useEffect(() => {
     if (user && !allowed && typeof window !== "undefined") {
