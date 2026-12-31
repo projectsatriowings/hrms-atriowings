@@ -116,14 +116,59 @@ export class EmployeesService {
     return `EMP${String(maxNum + 1).padStart(3, "0")}`;
   }
 
+  async checkAvailability(
+    companyId: string,
+    q: { email?: string; phone?: string; employeeCode?: string; excludeId?: string },
+  ) {
+    const email = q.email?.toLowerCase().trim() || undefined;
+    const phone = q.phone?.trim() || undefined;
+    const employeeCode = q.employeeCode?.trim() || undefined;
+    const notId = q.excludeId ? { NOT: { id: q.excludeId } } : {};
+
+    const [empEmail, userEmail, empPhone, empCode] = await Promise.all([
+      email
+        ? this.prisma.employee.findFirst({ where: { companyId, workEmail: email, ...notId }, select: { id: true } })
+        : null,
+      email
+        ? this.prisma.user.findFirst({
+            where: { email, ...(q.excludeId ? { NOT: { employeeId: q.excludeId } } : {}) },
+            select: { id: true },
+          })
+        : null,
+      phone
+        ? this.prisma.employee.findFirst({ where: { companyId, phone, ...notId }, select: { id: true } })
+        : null,
+      employeeCode
+        ? this.prisma.employee.findFirst({ where: { companyId, employeeCode, ...notId }, select: { id: true } })
+        : null,
+    ]);
+
+    return {
+      emailTaken: Boolean(empEmail || userEmail),
+      phoneTaken: Boolean(empPhone),
+      codeTaken: Boolean(empCode),
+    };
+  }
+
   async create(user: RequestUser, input: CreateEmployeeInput) {
     await this.assertRefs(user.companyId, input);
     const email = input.workEmail.toLowerCase().trim();
+    const phone = input.phone?.trim() || undefined;
     const employeeCode = input.employeeCode?.trim() || (await this.nextCode(user.companyId));
-    const dup = await this.prisma.employee.findFirst({
-      where: { companyId: user.companyId, OR: [{ employeeCode }, { workEmail: email }] },
-    });
-    if (dup) throw new ConflictException({ code: "duplicate_employee", message: "Employee code or email already exists" });
+
+    const [dupCode, dupEmail, dupUserEmail, dupPhone] = await Promise.all([
+      this.prisma.employee.findFirst({ where: { companyId: user.companyId, employeeCode }, select: { id: true } }),
+      this.prisma.employee.findFirst({ where: { companyId: user.companyId, workEmail: email }, select: { id: true } }),
+      this.prisma.user.findFirst({ where: { email }, select: { id: true } }),
+      phone ? this.prisma.employee.findFirst({ where: { companyId: user.companyId, phone }, select: { id: true } }) : null,
+    ]);
+    if (dupCode) throw new ConflictException({ code: "duplicate_code", message: "Employee code already exists" });
+    if (dupEmail || dupUserEmail) {
+      throw new ConflictException({ code: "duplicate_email", message: "An employee or login with this email already exists" });
+    }
+    if (dupPhone) {
+      throw new ConflictException({ code: "duplicate_phone", message: "An employee with this phone number already exists" });
+    }
 
     const created = await this.prisma.employee.create({
       data: {
@@ -284,10 +329,18 @@ export class EmployeesService {
     if (input.workEmail !== undefined) {
       const email = input.workEmail.toLowerCase().trim();
       const dup = await this.prisma.employee.findFirst({ where: { companyId: user.companyId, workEmail: email, NOT: { id } } });
-      if (dup) throw new ConflictException({ code: "duplicate_email", message: "Email already exists" });
+      if (dup) throw new ConflictException({ code: "duplicate_email", message: "An employee with this email already exists" });
       data.workEmail = email;
     }
-    for (const k of ["fullName", "phone", "departmentId", "designationId", "managerId", "employmentType", "emergencyContact"] as const) {
+    if (input.phone !== undefined) {
+      const phone = input.phone?.trim() || null;
+      if (phone) {
+        const dupPhone = await this.prisma.employee.findFirst({ where: { companyId: user.companyId, phone, NOT: { id } } });
+        if (dupPhone) throw new ConflictException({ code: "duplicate_phone", message: "An employee with this phone number already exists" });
+      }
+      data.phone = phone;
+    }
+    for (const k of ["fullName", "departmentId", "designationId", "managerId", "employmentType", "emergencyContact"] as const) {
       if (input[k] !== undefined) data[k] = input[k];
     }
     if (input.joiningDate !== undefined) data.joiningDate = dateOnly(input.joiningDate);
@@ -508,19 +561,23 @@ export class EmployeesService {
     const [departments, designations, existingEmployees] = await Promise.all([
       this.prisma.department.findMany({ where: { companyId: user.companyId } }),
       this.prisma.designation.findMany({ where: { companyId: user.companyId } }),
-      this.prisma.employee.findMany({ where: { companyId: user.companyId }, select: { employeeCode: true, workEmail: true } }),
+      this.prisma.employee.findMany({ where: { companyId: user.companyId }, select: { employeeCode: true, workEmail: true, phone: true } }),
     ]);
     const deptByName = new Map(departments.map((d) => [d.name.toLowerCase(), d.id]));
     const desigByTitle = new Map(designations.map((d) => [d.title.toLowerCase(), d.id]));
     const existingCodes = new Set(existingEmployees.map((e) => e.employeeCode.toLowerCase()));
     const existingEmails = new Set(existingEmployees.map((e) => e.workEmail.toLowerCase()));
+    const existingPhones = new Set(existingEmployees.map((e) => e.phone?.trim()).filter(Boolean) as string[]);
     const codesInFile = new Map<string, number>();
     const emailsInFile = new Map<string, number>();
+    const phonesInFile = new Map<string, number>();
     rows.forEach((r) => {
       const c = (r.employeeCode ?? "").toLowerCase();
       const e = (r.workEmail ?? "").toLowerCase();
+      const ph = (r.phone ?? "").trim();
       if (c) codesInFile.set(c, (codesInFile.get(c) ?? 0) + 1);
       if (e) emailsInFile.set(e, (emailsInFile.get(e) ?? 0) + 1);
+      if (ph) phonesInFile.set(ph, (phonesInFile.get(ph) ?? 0) + 1);
     });
     const managerCodes = new Set(rows.map((r) => (r.managerCode ?? "").toLowerCase()).filter(Boolean));
     const managersInDb = await this.prisma.employee.findMany({
@@ -546,7 +603,12 @@ export class EmployeesService {
       else if (existingEmails.has(email)) errors.push({ field: "workEmail", message: "Email already exists" });
       if (!r.joiningDate) errors.push({ field: "joiningDate", message: "Joining date is required" });
       else if (!DATE_RE.test(r.joiningDate)) errors.push({ field: "joiningDate", message: "Use YYYY-MM-DD" });
-      if (r.phone && !/^\d{10}$/.test(r.phone.trim())) errors.push({ field: "phone", message: "Phone number must be 10 digits" });
+      if (r.phone) {
+        const ph = r.phone.trim();
+        if (!/^\d{10}$/.test(ph)) errors.push({ field: "phone", message: "Phone number must be 10 digits" });
+        else if ((phonesInFile.get(ph) ?? 0) > 1) errors.push({ field: "phone", message: "Duplicate phone within the file" });
+        else if (existingPhones.has(ph)) errors.push({ field: "phone", message: "Phone number already exists" });
+      }
       if (r.department && !deptByName.has(r.department.toLowerCase())) errors.push({ field: "department", message: `Unknown department "${r.department}"` });
       if (r.designation && !desigByTitle.has(r.designation.toLowerCase())) errors.push({ field: "designation", message: `Unknown designation "${r.designation}"` });
       if (r.managerCode && !managerCodeSet.has(r.managerCode.toLowerCase())) errors.push({ field: "managerCode", message: `Unknown manager code "${r.managerCode}"` });

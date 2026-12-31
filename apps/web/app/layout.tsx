@@ -11,6 +11,9 @@ export const metadata: Metadata = {
     title: "Attenza",
     statusBarStyle: "default",
   },
+  other: {
+    "mobile-web-app-capable": "yes",
+  },
   icons: {
     apple: "/icons/apple-touch-icon.png",
     icon: "/icons/icon-192.png",

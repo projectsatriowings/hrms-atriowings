@@ -84,11 +84,17 @@ export interface LoginResponse {
 
 // ── Employees ──────────────────────────────────────────────────────────
 
+const blankToUndef = (v: unknown) =>
+  typeof v === "string" && v.trim() === "" ? undefined : typeof v === "string" ? v.trim() : v;
+
 export const postalAddressSchema = z.object({
   line: z.string().max(200).optional(),
   city: z.string().max(60).optional(),
   state: z.string().max(60).optional(),
-  pin: z.string().max(10).optional(),
+  pin: z.preprocess(
+    blankToUndef,
+    z.string().regex(/^\d{6}$/, "Enter a valid 6-digit PIN code").optional(),
+  ),
 });
 export type PostalAddress = z.infer<typeof postalAddressSchema>;
 
@@ -101,22 +107,31 @@ export type EmployeeAddress = z.infer<typeof employeeAddressSchema>;
 export const bankDetailsSchema = z.object({
   accountHolder: z.string().max(120).optional(),
   bankName: z.string().max(120).optional(),
-  accountNumber: z.string().max(34).optional(),
-  ifsc: z.string().max(11).optional(),
+  accountNumber: z.preprocess(
+    blankToUndef,
+    z.string().regex(/^\d{9,18}$/, "Account number must be 9 to 18 digits").optional(),
+  ),
+  ifsc: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : typeof v === "string" ? v.trim().toUpperCase() : v),
+    z.string().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Enter a valid 11-character IFSC (e.g. HDFC0001234)").optional(),
+  ),
   branch: z.string().max(120).optional(),
 });
 export type BankDetails = z.infer<typeof bankDetailsSchema>;
 
 /** 10-digit phone number (optional when blank/omitted). */
 export const phoneSchema = z.preprocess(
-  (v) => (typeof v === "string" && v.trim() === "" ? undefined : typeof v === "string" ? v.trim() : v),
+  blankToUndef,
   z.string().regex(/^\d{10}$/, "Phone number must be exactly 10 digits").optional(),
 );
 
 export const createEmployeeSchema = z.object({
-  employeeCode: z.string().trim().max(20).optional(),
-  fullName: z.string().min(2).max(120),
-  workEmail: z.string().email(),
+  employeeCode: z.preprocess(
+    blankToUndef,
+    z.string().regex(/^[A-Za-z0-9_-]{2,20}$/, "Code must be 2–20 letters, numbers, - or _").optional(),
+  ),
+  fullName: z.string().trim().min(2, "Full name must be at least 2 characters").max(120),
+  workEmail: z.string().trim().email("Enter a valid work email address"),
   phone: phoneSchema,
   joiningDate: dateString,
   departmentId: z.string().optional(),
