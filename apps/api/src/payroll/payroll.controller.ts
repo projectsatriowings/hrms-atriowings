@@ -9,10 +9,28 @@ import {
 } from "@hrms/shared";
 
 const periodQuery = z.object({ year: z.coerce.number().int(), month: z.coerce.number().int().min(1).max(12) });
+const previewSchema = z.object({
+  basic: z.number().nonnegative(),
+  hra: z.number().nonnegative(),
+  allowances: z.array(z.object({ label: z.string().min(1), amount: z.number().nonnegative() })).optional(),
+  paidDays: z.number().nonnegative().max(31),
+  daysInMonth: z.number().int().min(28).max(31).default(31),
+  pf: z.boolean().optional(),
+  esi: z.boolean().optional(),
+  pt: z.boolean().optional(),
+  tds: z.boolean().optional(),
+  ptState: z.string().min(2).max(30).optional(),
+});
 
 @Controller("payroll")
 export class PayrollController {
   constructor(private payroll: PayrollService) {}
+
+  @Post("preview")
+  @Roles("hr", "md")
+  preview(@Body(ZodBody(previewSchema)) body: z.infer<typeof previewSchema>) {
+    return this.payroll.preview(body);
+  }
 
   @Get("periods")
   @Roles("hr", "md")

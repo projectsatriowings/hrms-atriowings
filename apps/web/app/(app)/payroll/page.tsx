@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarClock, Plus } from "lucide-react";
+import { Calculator, CalendarClock, Plus } from "lucide-react";
 import { payrollPeriodSchema, type PayrollPeriodInput } from "@hrms/shared";
 import { apiGet, apiPost, ApiError } from "@/lib/api";
-import { formatDateTime, monthLabel } from "@/lib/format";
+import { formatDateTime, formatINR, monthLabel } from "@/lib/format";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -31,6 +31,16 @@ interface PayrollPeriod {
   _count: { records: number };
 }
 
+interface PreviewResult {
+  paidDays: number;
+  lopDays: number;
+  daysInMonth: number;
+  gross: number;
+  totalDeductions: number;
+  netPay: number;
+  components: Array<{ componentKey: string; label: string; amount: number; kind: "earning" | "deduction" | "employer" }>;
+}
+
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
 export default function PayrollPeriodsPage() {
@@ -40,6 +50,12 @@ export default function PayrollPeriodsPage() {
   const [periods, setPeriods] = useState<PayrollPeriod[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewPaidDays, setPreviewPaidDays] = useState(5);
+  const [previewBasic, setPreviewBasic] = useState(38000);
+  const [previewHra, setPreviewHra] = useState(15200);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewResult, setPreviewResult] = useState<PreviewResult | null>(null);
 
   const canManage = hasRole("hr", "md");
 
@@ -96,6 +112,34 @@ export default function PayrollPeriodsPage() {
     }
   };
 
+  const runPreview = async (paidDaysOverride?: number) => {
+    const days = paidDaysOverride ?? previewPaidDays;
+    if (paidDaysOverride !== undefined) setPreviewPaidDays(paidDaysOverride);
+    setPreviewLoading(true);
+    try {
+      const res = await apiPost<PreviewResult>("/payroll/preview", {
+        basic: Number(previewBasic) || 0,
+        hra: Number(previewHra) || 0,
+        allowances: [
+          { label: "Conveyance", amount: 1600 },
+          { label: "Medical", amount: 1250 },
+        ],
+        paidDays: days,
+        daysInMonth: 31,
+        pf: true,
+        esi: true,
+        pt: true,
+        tds: false,
+        ptState: "TN",
+      });
+      setPreviewResult(res);
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : "Failed to run preview", "error");
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
   if (authLoading || loading) return <PageSkeleton />;
   if (!canManage) {
     return (
@@ -126,9 +170,20 @@ export default function PayrollPeriodsPage() {
           ) : undefined
         }
         action={
-          <Button variant="accent" onClick={openDialog}>
-            <Plus className="h-4 w-4" /> New period
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setPreviewOpen(true);
+                runPreview(previewPaidDays);
+              }}
+            >
+              <Calculator className="h-4 w-4" /> Dry-run preview
+            </Button>
+            <Button variant="accent" onClick={openDialog}>
+              <Plus className="h-4 w-4" /> New period
+            </Button>
+          </div>
         }
       />
 
@@ -182,6 +237,73 @@ export default function PayrollPeriodsPage() {
           />
         }
       />
+
+      <Dialog
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        title="Payroll dry-run preview"
+        description="Read-only calculation using the current proration formula (no database records are created or modified)."
+      >
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            {[0, 5, 31].map((d) => (
+              <Button
+                key={d}
+                type="button"
+                size="sm"
+                variant={previewPaidDays === d ? "primary" : "outline"}
+                onClick={() => runPreview(d)}
+              >
+                {d} / 31 paid days
+              </Button>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <FormField label="Basic (₹)">
+              <Input type="number" value={previewBasic} onChange={(e) => setPreviewBasic(Number(e.target.value))} />
+            </FormField>
+            <FormField label="HRA (₹)">
+              <Input type="number" value={previewHra} onChange={(e) => setPreviewHra(Number(e.target.value))} />
+            </FormField>
+            <FormField label="Paid days (of 31)">
+              <Input type="number" min={0} max={31} value={previewPaidDays} onChange={(e) => setPreviewPaidDays(Number(e.target.value))} />
+            </FormField>
+          </div>
+          <div className="flex justify-end">
+            <Button type="button" size="sm" loading={previewLoading} onClick={() => runPreview()}>
+              Recalculate preview
+            </Button>
+          </div>
+          {previewResult && (
+            <div className="space-y-3 rounded-2xl border border-line bg-canvas-warm/70 p-4 text-sm">
+              <div className="flex flex-wrap justify-between gap-2 font-medium text-ink">
+                <span>Paid: {previewResult.paidDays} / {previewResult.daysInMonth}d (LOP {previewResult.lopDays}d)</span>
+                <span>Net pay: {formatINR(previewResult.netPay)}</span>
+              </div>
+              <div className="grid gap-3 border-t border-line pt-3 sm:grid-cols-2">
+                <div>
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Earnings ({formatINR(previewResult.gross)})</p>
+                  {previewResult.components.filter((c) => c.kind === "earning").map((c) => (
+                    <div key={c.componentKey} className="flex justify-between text-xs py-0.5">
+                      <span className="text-inksoft">{c.label}</span>
+                      <span className="tabular-nums text-ink">{formatINR(c.amount)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div>
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Deductions ({formatINR(previewResult.totalDeductions)})</p>
+                  {previewResult.components.filter((c) => c.kind === "deduction").map((c) => (
+                    <div key={c.componentKey} className="flex justify-between text-xs py-0.5">
+                      <span className="text-inksoft">{c.label}</span>
+                      <span className="tabular-nums text-ink">{formatINR(c.amount)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </Dialog>
 
       <Dialog
         open={dialogOpen}

@@ -284,32 +284,44 @@ export class DashboardService {
       if (overdueInvoices > 0) exceptions.push({ kind: "overdue_invoices", label: `${overdueInvoices} overdue invoice${overdueInvoices > 1 ? "s" : ""}`, count: overdueInvoices, link: "/billing?status=overdue" });
     }
 
-    // Current payroll period: prefer the latest period at or before next month
-    // so accidental far-future drafts (e.g. Dec 2027) never hijack the current card.
+    // Current payroll period: headline the latest finalized run (or current/past
+    // run if none finalized), and surface any pending draft/review run separately.
     const [curY, curM] = today.split("-").map(Number);
     const maxY = curM === 12 ? curY + 1 : curY;
     const maxM = curM === 12 ? 1 : curM + 1;
-    const payrollPeriod =
-      (await this.prisma.payrollPeriod.findFirst({
+    const [finalizedPeriod, pendingPeriod] = await Promise.all([
+      this.prisma.payrollPeriod.findFirst({
+        where: { companyId, status: "finalized" },
+        orderBy: [{ year: "desc" }, { month: "desc" }],
+        include: { records: { select: { netPay: true } } },
+      }),
+      this.prisma.payrollPeriod.findFirst({
         where: {
           companyId,
+          status: { in: ["draft", "in_review", "approved"] },
           OR: [{ year: { lt: maxY } }, { year: maxY, month: { lte: maxM } }],
         },
         orderBy: [{ year: "desc" }, { month: "desc" }],
         include: { records: { select: { netPay: true } } },
-      })) ??
-      (await this.prisma.payrollPeriod.findFirst({
-        where: { companyId },
-        orderBy: [{ year: "desc" }, { month: "desc" }],
-        include: { records: { select: { netPay: true } } },
-      }));
-    const payroll = payrollPeriod
+      }),
+    ]);
+    const headline = finalizedPeriod ?? pendingPeriod;
+    const payroll = headline
       ? {
-          year: payrollPeriod.year, month: payrollPeriod.month, status: payrollPeriod.status,
-          headcount: payrollPeriod.records.length,
-          total: round2(payrollPeriod.records.reduce((s, r) => s + Number(r.netPay), 0)),
+          year: headline.year, month: headline.month, status: headline.status,
+          headcount: headline.records.length,
+          total: round2(headline.records.reduce((s, r) => s + Number(r.netPay), 0)),
         }
       : null;
+    const pendingPayroll =
+      finalizedPeriod && pendingPeriod && pendingPeriod.id !== finalizedPeriod.id
+        ? {
+            year: pendingPeriod.year,
+            month: pendingPeriod.month,
+            status: pendingPeriod.status,
+            headcount: pendingPeriod.records.length,
+          }
+        : null;
 
     // Outstanding invoices (hr/md)
     let outstanding: { count: number; total: number } | null = null;
@@ -335,6 +347,7 @@ export class DashboardService {
       pendingLeaves,
       exceptions,
       payroll,
+      pendingPayroll,
       outstandingInvoices: outstanding,
       recentActivity: activity.map((a) => ({ action: a.action, entityType: a.entityType, at: a.createdAt })),
       serverTime: new Date().toISOString(),

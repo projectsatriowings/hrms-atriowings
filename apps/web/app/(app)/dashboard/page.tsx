@@ -51,6 +51,7 @@ interface DashboardData {
   pendingLeaves: number;
   exceptions: Array<{ kind: string; label: string; count: number; link: string }>;
   payroll: { year: number; month: number; status: string; headcount: number; total: number } | null;
+  pendingPayroll?: { year: number; month: number; status: string; headcount: number } | null;
   outstandingInvoices: { count: number; total: number } | null;
   recentActivity: Array<{ action: string; entityType: string; at: string }>;
   my?: {
@@ -695,6 +696,14 @@ export default function DashboardPage() {
                       dark
                       height="md"
                     />
+                    {data.pendingPayroll && (
+                      <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-xs text-white/75">
+                        <span>
+                          Upcoming: {monthLabel(data.pendingPayroll.year, data.pendingPayroll.month)}
+                        </span>
+                        <StatusBadge status={data.pendingPayroll.status} />
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="rounded-2xl border border-white/10 bg-charcoal-soft p-4">

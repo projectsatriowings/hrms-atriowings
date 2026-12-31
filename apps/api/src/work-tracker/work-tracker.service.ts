@@ -1587,7 +1587,7 @@ export class WorkTrackerService {
         fullName: emp.fullName,
         department: emp.department?.name ?? "Unassigned",
         designation: emp.designation?.title ?? "—",
-        checkedIn: Boolean(att?.checkInAt),
+        checkedIn: Boolean(att?.checkInAt && !att?.checkOutAt),
         checkInAt: att?.checkInAt ?? null,
         checkOutAt: att?.checkOutAt ?? null,
         sessionStatus: sess?.status ?? "not_started",

@@ -75,6 +75,42 @@ export class PayrollService {
 
   // ── Periods ────────────────────────────────────────────────────
 
+  preview(input: {
+    basic: number;
+    hra: number;
+    allowances?: Array<{ label: string; amount: number }>;
+    paidDays: number;
+    daysInMonth: number;
+    pf?: boolean;
+    esi?: boolean;
+    pt?: boolean;
+    tds?: boolean;
+    ptState?: string;
+  }) {
+    const daysInMonth = Math.max(1, Math.min(31, Math.round(input.daysInMonth || 31)));
+    const paidDays = Math.max(0, Math.min(daysInMonth, input.paidDays));
+    const lopDays = Math.max(0, round2(daysInMonth - paidDays));
+    const result = computePayroll({
+      components: {
+        basic: Math.max(0, input.basic),
+        hra: Math.max(0, input.hra),
+        allowances: (input.allowances ?? []).map((a) => ({ label: a.label, amount: Math.max(0, a.amount) })),
+        deductions: [],
+      },
+      paidDays,
+      lopDays,
+      daysInMonth,
+      statutory: {
+        pf: input.pf ?? true,
+        esi: input.esi ?? true,
+        pt: input.pt ?? true,
+        tds: input.tds ?? false,
+        ptState: input.ptState ?? "TN",
+      },
+    });
+    return { paidDays, lopDays, daysInMonth, ...result };
+  }
+
   async listPeriods(user: RequestUser) {
     return this.prisma.payrollPeriod.findMany({
       where: { companyId: user.companyId },

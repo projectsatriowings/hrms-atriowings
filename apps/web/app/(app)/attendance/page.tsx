@@ -186,12 +186,13 @@ function MyAttendance({ tz }: { tz: string }) {
 
   const loadLists = useCallback(async () => {
     const { monday, sunday } = weekRange(todayInTZ(tz));
-    const [week, hist] = await Promise.all([
-      apiGet<MeResponse>("/attendance/me", { from: monday, to: sunday, page: 1, pageSize: 100 }),
-      apiGet<MeResponse>("/attendance/me", { page: 1, pageSize: 10 }),
-    ]);
-    setWeekRows(week.data ?? []);
-    setRecent(hist.data ?? []);
+    const res = await apiGet<MeResponse>("/attendance/me", { page: 1, pageSize: 50 });
+    const rows = res.data ?? [];
+    setWeekRows(rows.filter((r) => {
+      const ymd = r.workDate.slice(0, 10);
+      return ymd >= monday && ymd <= sunday;
+    }));
+    setRecent(rows.slice(0, 10));
   }, [tz]);
 
   useEffect(() => {
@@ -986,7 +987,9 @@ function TeamDaily({ tz, canCorrect }: { tz: string; canCorrect: boolean }) {
                     {r.record?.checkInAt &&
                       !r.record.locationVerified &&
                       (r.record.checkInLat != null || r.record.checkInLng != null) && (
-                        <Badge variant="amber">Unverified</Badge>
+                        <span title="Location outside office geofence (informational; attendance status is based on worked hours)">
+                          <Badge variant="amber">Unverified</Badge>
+                        </span>
                       )}
                   </div>
                 ),
