@@ -391,8 +391,10 @@ export class EmployeesService {
     const exitDate = ymdOf(emp.dateOfExit ?? new Date());
     const buffer = await buildExperienceLetterPdf({
       legalName: legal.legalName || emp.company.name,
+      cin: legal.cin,
       employeeName: emp.fullName,
       employeeCode: emp.employeeCode,
+      employmentType: emp.employmentType,
       designation: emp.designation?.title,
       department: emp.department?.name,
       joiningDate: ymdOf(emp.joiningDate),

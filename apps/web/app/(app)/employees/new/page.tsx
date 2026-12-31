@@ -142,9 +142,10 @@ export default function NewEmployeePage() {
   const [step, setStep] = useState(0);
   const [sameAddress, setSameAddress] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [reviewReady, setReviewReady] = useState(false);
   const [createdLogin, setCreatedLogin] = useState<CreatedLogin | null>(null);
   const [copied, setCopied] = useState(false);
-  const submitBtnRef = useRef<HTMLButtonElement>(null);
+  const reviewHeadingRef = useRef<HTMLDivElement>(null);
 
   const {
     register,
@@ -191,12 +192,21 @@ export default function NewEmployeePage() {
 
   useEffect(() => {
     if (lookups.loading) return;
+    if (step === LAST_STEP) {
+      setReviewReady(false);
+      const timer = setTimeout(() => setReviewReady(true), 300);
+      const frame = requestAnimationFrame(() => reviewHeadingRef.current?.focus());
+      return () => {
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+      };
+    }
+    setReviewReady(false);
     const id = requestAnimationFrame(() => {
       if (step === 0) setFocus("fullName");
       else if (step === 1) setFocus("departmentId");
       else if (step === 2) setFocus("address.current.line");
       else if (step === 3) setFocus("bankDetails.accountHolder");
-      else if (step === LAST_STEP) submitBtnRef.current?.focus();
     });
     return () => cancelAnimationFrame(id);
   }, [step, lookups.loading, setFocus]);
@@ -275,11 +285,13 @@ export default function NewEmployeePage() {
   };
 
   const onSubmit = async (values: CreateEmployeeInput) => {
-    // Pressing Enter mid-wizard advances instead of submitting early.
+    // Pressing Enter mid-wizard advances instead of submitting early;
+    // also guard against key/click bleed-through right as Review step mounts.
     if (step < LAST_STEP) {
       void goNext();
       return;
     }
+    if (!reviewReady) return;
     setSubmitting(true);
     try {
       const assembled: CreateEmployeeInput = sameAddress
@@ -357,7 +369,7 @@ export default function NewEmployeePage() {
       <Card variant="charcoal" className="mb-4 px-4 py-3.5 lg:hidden">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-medium text-white">
-            Step {step + 1} of {STEPS.length} · <span className="text-accent-2">{STEPS[step].title}</span>
+            Step {step + 1} of {STEPS.length} · <span className="text-sky-300">{STEPS[step].title}</span>
           </p>
           <div className="flex shrink-0 gap-1.5">
             {STEPS.map((s, i) => (
@@ -397,18 +409,18 @@ export default function NewEmployeePage() {
                       onKeyDown={handleStepKeyDown}
                       className={cn(
                         "flex w-full items-start gap-3 rounded-2xl px-3 py-3 text-left transition-colors duration-150",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-2",
-                        current && "bg-white/10",
-                        !current && i <= step && "hover:bg-white/5",
-                        i > step && "cursor-default opacity-60",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300",
+                        current && "bg-white/15 ring-1 ring-white/20",
+                        !current && i <= step && "hover:bg-white/10",
+                        i > step && "cursor-default",
                       )}
                     >
                       <span
                         className={cn(
                           "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-all",
-                          done && "bg-accent text-charcoal",
-                          current && "bg-white text-charcoal ring-4 ring-accent/30",
-                          !done && !current && "border border-white/20 text-white/60",
+                          done && "bg-accent text-white",
+                          current && "bg-accent text-white ring-4 ring-accent/30",
+                          !done && !current && "border border-white/30 text-white/85",
                         )}
                       >
                         {done ? <Check className="h-4 w-4" /> : i + 1}
@@ -417,13 +429,13 @@ export default function NewEmployeePage() {
                         <span
                           className={cn(
                             "flex items-center gap-1.5 text-sm font-semibold",
-                            current ? "text-accent-2" : done ? "text-white" : "text-white/70",
+                            current ? "text-white" : done ? "text-white" : "text-white/90",
                           )}
                         >
                           <Icon className="h-4 w-4 shrink-0" />
                           {s.title}
                         </span>
-                        <span className="mt-0.5 block text-xs leading-relaxed text-white/60">
+                        <span className={cn("mt-0.5 block text-xs leading-relaxed", current ? "text-white/85" : "text-white/70")}>
                           {s.description}
                         </span>
                       </span>
@@ -436,7 +448,7 @@ export default function NewEmployeePage() {
 
           {/* Step content */}
           <Card className="p-5 md:p-6">
-            <div className="mb-5 flex items-start justify-between gap-4">
+            <div ref={reviewHeadingRef} tabIndex={-1} className="mb-5 flex items-start justify-between gap-4 focus:outline-none">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
                   <StepIcon className="h-5 w-5" />
@@ -670,11 +682,11 @@ export default function NewEmployeePage() {
                 <span />
               )}
               {step < LAST_STEP ? (
-                <Button type="button" variant="accent" data-wizard-next="true" onClick={() => void goNext()}>
+                <Button key="wizard-next" type="button" variant="accent" data-wizard-next="true" onClick={() => void goNext()}>
                   Continue <ChevronRight className="h-4 w-4" />
                 </Button>
               ) : (
-                <Button ref={submitBtnRef} type="submit" variant="accent" loading={submitting}>
+                <Button key="wizard-submit" type="submit" variant="accent" loading={submitting} disabled={!reviewReady}>
                   Add employee
                 </Button>
               )}
