@@ -31,7 +31,10 @@ export class FieldVisitService {
   constructor(private prisma: PrismaService, private audit: AuditService) {}
 
   private uploadRoot() {
-    return path.resolve(process.cwd(), "uploads", "field-visits");
+    const base = process.env.UPLOAD_DIR?.trim()
+      ? path.resolve(process.env.UPLOAD_DIR.trim())
+      : path.resolve(process.cwd(), "uploads");
+    return path.join(base, "field-visits");
   }
 
   private async companyOf(companyId: string) {

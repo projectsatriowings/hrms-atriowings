@@ -11,14 +11,25 @@ import {
 } from "@hrms/shared";
 
 const COOKIE_NAME = "refresh_token";
-const isProd = process.env.NODE_ENV === "production";
+
+function isCookieSecure(): boolean {
+  if (process.env.COOKIE_SECURE === "true") return true;
+  if (process.env.COOKIE_SECURE === "false") return false;
+  return process.env.NODE_ENV === "production";
+}
+
+function cookieBaseOptions() {
+  return {
+    httpOnly: true,
+    secure: isCookieSecure(),
+    sameSite: "lax" as const,
+    path: "/api/v1/auth",
+  };
+}
 
 function setRefreshCookie(res: Response, token: string) {
   res.cookie(COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: "lax",
-    path: "/api/v1/auth",
+    ...cookieBaseOptions(),
     maxAge: Number(process.env.JWT_REFRESH_TTL ?? 30 * 24 * 3600) * 1000,
   });
 }
@@ -103,7 +114,7 @@ export class AuthController {
   @Post("logout")
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response, @CurrentUser() user: RequestUser) {
     await this.auth.logout(req.cookies?.[COOKIE_NAME], user.userId);
-    res.clearCookie(COOKIE_NAME, { path: "/api/v1/auth" });
+    res.clearCookie(COOKIE_NAME, cookieBaseOptions());
     return { ok: true };
   }
 
